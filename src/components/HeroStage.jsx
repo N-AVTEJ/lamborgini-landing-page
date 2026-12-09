@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowRight, Pause, Play } from 'lucide-react';
+import AtmosphericHero from './AtmosphericHero';
 
 const heroSlides = [
   {
@@ -7,25 +8,39 @@ const heroSlides = [
     eyebrow: 'MASTER OF EXTREMES',
     title: 'DEFENDER OCTA',
     subtitle: 'THE MOST POWERFUL & CAPABLE DEFENDER EVER BUILT — 635 PS TWIN-TURBO V8',
+    mediaType: 'image',
     image: '/images/defender-octa-yellow-spotlight.jpg',
     actionText: 'EXPLORE DEFENDER OCTA',
-    targetSection: '#showroom-spotlight'
+    targetSection: '#showroom-spotlight',
+    glowHotspots: [
+      { left: '34%', top: '54%', size: 180, color: 'rgba(255, 248, 220, 0.22)' },
+      { left: '56%', top: '52%', size: 160, color: 'rgba(255, 192, 0, 0.16)' }
+    ]
   },
   {
     id: 'defender-110',
     eyebrow: 'UNSTOPPABLE BY DESIGN',
     title: 'DEFENDER 110',
     subtitle: 'PURPOSEFUL GEOMETRY, 525 PS SUPERCHARGED V8 AND WORLD-CONQUERING 4X4',
+    mediaType: 'video',
+    videoSrc: '/videos/hero-coastal-road.mp4',
+    poster: '/videos/hero-coastal-road-poster.jpg',
     image: '/images/defender-110-hero-night.jpg',
     actionText: 'DISCOVER DEFENDER 110',
-    targetSection: '#models'
+    targetSection: '#models',
+    glowHotspots: [
+      { left: '38%', top: '56%', size: 170, color: 'rgba(255, 250, 235, 0.24)' },
+      { left: '60%', top: '55%', size: 170, color: 'rgba(255, 250, 235, 0.20)' },
+      { left: '22%', top: '42%', size: 120, color: 'rgba(255, 192, 0, 0.12)' }
+    ]
   }
 ];
 
-export default function HeroStage() {
+export default function HeroStage({ forceReducedMotion } = {}) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [scrollY, setScrollY] = useState(0);
+  const prefersReducedMotion = forceReducedMotion !== undefined ? forceReducedMotion : false;
 
   useEffect(() => {
     if (isPaused) return;
@@ -38,7 +53,6 @@ export default function HeroStage() {
   // Scroll-linked parallax across background, midground atmospheric depth, and foreground typography
   useEffect(() => {
     const isTest = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
-    const prefersReducedMotion = typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
     if (isTest || prefersReducedMotion) return;
 
     let ticking = false;
@@ -54,7 +68,7 @@ export default function HeroStage() {
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [prefersReducedMotion]);
 
   const slide = heroSlides[currentSlide];
 
@@ -73,32 +87,20 @@ export default function HeroStage() {
         paddingTop: '64px' // navbar offset
       }}
     >
-      {/* Background Cinematic Imagery Layer 1: Slow-rate Parallax */}
+      {/* Background Atmospheric Imagery Layer 1: Video on Slide 1 + Atmospheric Parallax/Ken Burns */}
       {heroSlides.map((item, index) => (
-        <div
+        <AtmosphericHero
           key={item.id}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage: `url(${item.image})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            opacity: index === currentSlide ? 1 : 0,
-            transform: `translate3d(0, ${scrollY * 0.35}px, 0) ${index === currentSlide ? 'scale(1.035)' : 'scale(1.0)'}`,
-            transition: 'opacity 0.8s ease-in-out, transform 6s cubic-bezier(0.16, 1, 0.3, 1)',
-            zIndex: 1,
-            willChange: 'transform'
-          }}
-        >
-          {/* Subtle dark vignette to maximize contrast for typography */}
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'linear-gradient(to right, rgba(24, 24, 24, 0.88) 0%, rgba(24, 24, 24, 0.42) 48%, rgba(0, 0, 0, 0.2) 100%), linear-gradient(to top, rgba(24, 24, 24, 0.96) 0%, transparent 40%)'
-            }}
-          />
-        </div>
+          mediaType={item.mediaType || 'image'}
+          src={item.mediaType === 'video' ? item.videoSrc : item.image}
+          poster={item.poster || item.image}
+          alt={item.title}
+          isActive={index === currentSlide}
+          slideDurationMs={6000}
+          scrollY={scrollY}
+          prefersReducedMotion={prefersReducedMotion}
+          glowHotspots={item.glowHotspots}
+        />
       ))}
 
       {/* Midground Atmospheric Depth & Lighting Highlight Layer 2: Medium-rate Parallax */}
@@ -197,7 +199,7 @@ export default function HeroStage() {
             </div>
           </div>
 
-          {/* Carousel Navigation Pips & Hexagonal Pause Button anchored bottom-right */}
+          {/* Carousel Navigation Pips, Slide Counter & Hexagonal Pause Button anchored bottom-right */}
           <div
             style={{
               display: 'flex',
@@ -206,7 +208,23 @@ export default function HeroStage() {
               paddingBottom: '8px'
             }}
           >
-            {/* Horizontal short lines with hairline precision */}
+            {/* Monolithic Slide Counter */}
+            <div
+              aria-live="polite"
+              style={{
+                fontSize: '12px',
+                letterSpacing: '0.0230em',
+                color: 'var(--color-pearl-white)',
+                fontVariantNumeric: 'tabular-nums',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              <span>{`0${currentSlide + 1}`}</span>
+              <span style={{ color: 'var(--color-steel-mid)', margin: '0 6px' }}>/</span>
+              <span style={{ color: 'var(--color-steel-mid)' }}>{`0${heroSlides.length}`}</span>
+            </div>
+
+            {/* Horizontal short lines with smooth 6s linear progress */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
               {heroSlides.map((_, idx) => (
                 <button
@@ -217,23 +235,28 @@ export default function HeroStage() {
                     position: 'relative',
                     width: '40px',
                     height: '2px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.35)',
+                    backgroundColor: 'rgba(255, 255, 255, 0.28)',
                     border: 'none',
                     padding: 0,
-                    cursor: 'pointer'
+                    cursor: 'pointer',
+                    overflow: 'hidden'
                   }}
                 >
-                  <span
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      bottom: 0,
-                      width: idx === currentSlide ? '100%' : '0%',
-                      backgroundColor: 'var(--color-pearl-white)',
-                      transition: 'width 0.4s ease'
-                    }}
-                  />
+                  {idx === currentSlide && (
+                    <span
+                      key={`pip-${currentSlide}`}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        bottom: 0,
+                        width: '100%',
+                        backgroundColor: 'var(--color-pearl-white)',
+                        animation: prefersReducedMotion ? 'none' : 'heroPipProgress 6s linear forwards',
+                        animationPlayState: isPaused ? 'paused' : 'running'
+                      }}
+                    />
+                  )}
                 </button>
               ))}
             </div>
@@ -271,6 +294,41 @@ export default function HeroStage() {
           </div>
         </div>
       </div>
+
+      {/* Bottom-center editorial scroll indicator */}
+      <a
+        href="#models"
+        className="hero-scroll-cue"
+        aria-label="Scroll to explore models"
+        style={{
+          position: 'absolute',
+          bottom: '16px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 10,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '8px',
+          color: 'var(--color-pearl-white)',
+          fontSize: '10px',
+          letterSpacing: '0.0230em',
+          opacity: 0.78
+        }}
+      >
+        <span>SCROLL TO EXPLORE</span>
+        <span
+          className="hero-scroll-line"
+          style={{
+            width: '1px',
+            height: '24px',
+            backgroundColor: 'var(--color-pearl-white)',
+            display: 'block',
+            transformOrigin: 'top center',
+            animation: prefersReducedMotion ? 'none' : 'heroScrollLine 2.4s ease-in-out infinite'
+          }}
+        />
+      </a>
     </section>
   );
 }

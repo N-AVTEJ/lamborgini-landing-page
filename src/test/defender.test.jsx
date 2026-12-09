@@ -150,15 +150,24 @@ describe('Hero Stage Component', () => {
     expect(cta).toHaveClass('btn-giallo');
   });
 
-  it('renders carousel navigation pips with 2 horizontal lines and hexagonal pause control', () => {
-    render(<HeroStage />);
+  it('renders carousel navigation pips with 2 horizontal lines, slide counter, and hexagonal pause control', () => {
+    const { container } = render(<HeroStage />);
     const slide1Btn = screen.getByRole('button', { name: /go to slide 1/i });
     const slide2Btn = screen.getByRole('button', { name: /go to slide 2/i });
     expect(slide1Btn).toBeInTheDocument();
     expect(slide2Btn).toBeInTheDocument();
 
+    // Slide 1 is Yellow Defender OCTA with atmospheric layers, counter 01 / 02
+    expect(screen.getByText('01')).toBeInTheDocument();
+    expect(screen.getByText('02')).toBeInTheDocument();
+    expect(container.querySelector('.atmospheric-cloud-layer')).toBeInTheDocument();
+
+    // Slide 2 switches to DEFENDER 110 with coastal road video
     fireEvent.click(slide2Btn);
     expect(screen.getByRole('heading', { level: 1, name: /DEFENDER 110/i })).toBeInTheDocument();
+    const heroVideo = container.querySelector('video.atmospheric-hero-video');
+    expect(heroVideo).toBeInTheDocument();
+    expect(heroVideo.querySelector('source')).toHaveAttribute('src', '/videos/hero-coastal-road.mp4');
 
     const pauseBtn = screen.getByRole('button', { name: /pause slide carousel/i });
     fireEvent.click(pauseBtn);

@@ -62,13 +62,15 @@ export default function Navbar() {
           left: 0,
           right: 0,
           height: '64px',
-          backgroundColor: 'var(--color-carbony-black)',
+          backgroundColor: 'rgba(24, 24, 24, 0.92)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
           zIndex: 1000,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '0 32px',
-          borderBottom: 'none'
+          borderBottom: '1px solid rgba(255, 255, 255, 0.06)'
         }}
       >
         {/* Left: Hamburger + MENU */}

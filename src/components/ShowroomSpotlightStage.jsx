@@ -3,6 +3,7 @@ import { ArrowRight, Play, Square, Activity } from 'lucide-react';
 import { defenderV8Engine } from '../utils/engineAudio';
 import CockpitSequence from './CockpitSequence';
 import StudioConfigurator from './StudioConfigurator';
+import AeroShowreelStage from './AeroShowreelStage';
 
 // Smooth Count-Up Telemetry Metric Component
 function TelemetryCard({ label, unit, subtext, targetNumber, decimals = 0 }) {
@@ -354,7 +355,7 @@ export default function ShowroomSpotlightStage() {
               backgroundColor: '#000000'
             }}
           >
-            {/* Perspective Layer 1: AERO Exterior 3/4 Front Stance */}
+            {/* Perspective Layer 1: AERO Exterior 3/4 Front Showreel */}
             <div
               style={{
                 position: 'absolute',
@@ -366,19 +367,10 @@ export default function ShowroomSpotlightStage() {
                 zIndex: currentAngle === 'aero' ? 4 : (previousAngle === 'aero' ? 3 : 1)
               }}
             >
-              <img
-                src={angleImages.aero.url}
-                alt={angleImages.aero.label}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  filter: spotlightMode === 'stealth' ? 'contrast(1.25) brightness(0.8)' : 'contrast(1.08) brightness(1.02)',
-                  transition: 'filter 0.4s ease, transform 0.6s ease'
-                }}
+              <AeroShowreelStage
+                isActive={currentAngle === 'aero'}
+                spotlightMode={spotlightMode}
               />
-              {/* Floor reflection gradient overlay */}
-              <div className="showroom-floor-reflection" />
             </div>
 
             {/* Perspective Layer 2: COCKPIT Scripted Sequence */}

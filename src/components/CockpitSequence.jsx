@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { RotateCcw, CheckCircle, ShieldCheck, Compass, Zap } from 'lucide-react';
+import { RotateCcw, Zap } from 'lucide-react';
 
 function safePlay(video, name = 'video') {
   if (!video || typeof video.play !== 'function') {
@@ -42,12 +42,9 @@ export default function CockpitSequence({
   const prefersReducedMotion = forceReducedMotion !== undefined ? forceReducedMotion : false;
   const startStatic = propStartStatic !== undefined ? propStartStatic : (isTest || prefersReducedMotion);
 
-  // States: 'door-open' -> 'cluster-boot' -> 'screen-boot' -> 'ambient-strip' -> 'idle'
+  // States: 'door-open' -> 'ambient-strip' -> 'idle'
   const [phase, setPhase] = useState(startStatic ? 'idle' : 'door-open');
   const [showInterior, setShowInterior] = useState(startStatic);
-  const [clusterLit, setClusterLit] = useState(startStatic);
-  const [screenBooting, setScreenBooting] = useState(false);
-  const [screenOnline, setScreenOnline] = useState(startStatic);
   const [ambientLit, setAmbientLit] = useState(startStatic);
 
   const doorVideoRef = useRef(null);
@@ -63,25 +60,15 @@ export default function CockpitSequence({
 
   const triggerPowerUpSequence = useCallback(() => {
     clearAllTimers();
-    // Step 1: Instrument cluster backlight illuminates
-    setPhase('cluster-boot');
-    setClusterLit(true);
-    setScreenBooting(true);
+    setPhase('ambient-strip');
 
     const t1 = setTimeout(() => {
-      // Step 2: Center Pivi Pro screen boots with logo flash -> online
-      setScreenBooting(false);
-      setScreenOnline(true);
-      setPhase('ambient-strip');
-    }, 600);
-
-    const t2 = setTimeout(() => {
-      // Step 3: Ambient interior LED light strip fades in last
+      // Ambient interior LED light strip fades in
       setAmbientLit(true);
       setPhase('idle');
-    }, 1200);
+    }, 600);
 
-    timersRef.current.push(t1, t2);
+    timersRef.current.push(t1);
   }, [clearAllTimers]);
 
   // Handle cockpit-door video ended: immediately play interior video & trigger power-up
@@ -113,9 +100,6 @@ export default function CockpitSequence({
     clearAllTimers();
     setPhase('door-open');
     setShowInterior(false);
-    setClusterLit(false);
-    setScreenBooting(false);
-    setScreenOnline(false);
     setAmbientLit(false);
 
     if (doorVideoRef.current) {
@@ -356,183 +340,7 @@ export default function CockpitSequence({
           }}
         />
 
-        {/* 1. Instrument Cluster Backlight & Digital HUD Graphic */}
-        <div
-          className="cockpit-cluster-hud"
-          style={{
-            position: 'absolute',
-            top: '36%',
-            left: '18%',
-            width: '22%',
-            height: '24%',
-            backgroundColor: clusterLit ? 'rgba(8, 16, 24, 0.88)' : 'rgba(0, 0, 0, 0.92)',
-            border: clusterLit ? '1px solid var(--color-pearl-white)' : '1px solid var(--color-graphite-border)',
-            boxShadow: clusterLit ? '0 0 24px rgba(255, 255, 255, 0.22)' : 'none',
-            opacity: clusterLit ? 1 : 0.2,
-            transition: 'opacity 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            padding: '10px 14px',
-            zIndex: 10,
-            pointerEvents: 'none'
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '9px', color: 'var(--color-steel-mid)', letterSpacing: '0.04em' }}>
-              DEFENDER V8 CLUSTER
-            </span>
-            <span style={{ fontSize: '9px', color: 'var(--color-giallo-vivo)' }}>
-              {clusterLit ? 'READY · SPORT' : 'STANDBY'}
-            </span>
-          </div>
-
-          {/* Dials Graphic */}
-          <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', margin: '4px 0' }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '18px', color: 'var(--color-pearl-white)', lineHeight: 1 }}>
-                {clusterLit ? '0' : '--'}
-              </div>
-              <div style={{ fontSize: '8px', color: 'var(--color-steel-mid)' }}>KM/H</div>
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              <Compass size={18} color={clusterLit ? 'var(--color-giallo-vivo)' : 'var(--color-steel-mid)'} />
-              <div style={{ fontSize: '8px', color: 'var(--color-steel-mid)' }}>NW 315°</div>
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '18px', color: 'var(--color-pearl-white)', lineHeight: 1 }}>
-                {clusterLit ? '850' : '--'}
-              </div>
-              <div style={{ fontSize: '8px', color: 'var(--color-steel-mid)' }}>RPM</div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '8px', color: 'var(--color-steel-mid)' }}>
-            <span>AIR SUSPENSION: +75MM</span>
-            <span style={{ color: 'var(--color-giallo-vivo)' }}>6D ACTIVE</span>
-          </div>
-        </div>
-
-        {/* 2. Pivi Pro Center Screen (Boot Flash -> Navigation & Off-Road Telemetry) */}
-        <div
-          className="cockpit-center-screen"
-          style={{
-            position: 'absolute',
-            top: '40%',
-            left: '46%',
-            width: '26%',
-            height: '32%',
-            backgroundColor: '#0a0d11',
-            border: '1px solid var(--color-graphite-border)',
-            zIndex: 10,
-            overflow: 'hidden',
-            display: 'flex',
-            flexDirection: 'column'
-          }}
-        >
-          {/* Screen Boot Flash Banner */}
-          {screenBooting && (
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                backgroundColor: '#000000',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                zIndex: 12,
-                animation: 'monolithicReveal 0.4s ease forwards'
-              }}
-            >
-              <div
-                style={{
-                  width: '38px',
-                  height: '38px',
-                  backgroundColor: 'var(--color-giallo-vivo)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginBottom: '8px'
-                }}
-              >
-                <ShieldCheck size={24} color="#000000" />
-              </div>
-              <div style={{ fontSize: '11px', color: 'var(--color-pearl-white)', letterSpacing: '0.04em' }}>
-                LAND ROVER DEFENDER
-              </div>
-              <div style={{ fontSize: '8px', color: 'var(--color-steel-mid)', marginTop: '2px' }}>
-                PIVI PRO BOOTING...
-              </div>
-            </div>
-          )}
-
-          {/* Active Pivi Pro Interface */}
-          {screenOnline && (
-            <div
-              style={{
-                width: '100%',
-                height: '100%',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                padding: '12px 14px',
-                backgroundColor: 'rgba(10, 14, 20, 0.95)',
-                boxShadow: 'inset 0 0 16px rgba(0, 0, 0, 0.8)'
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <div style={{ width: '6px', height: '6px', backgroundColor: 'var(--color-giallo-vivo)' }} />
-                  <span style={{ fontSize: '9px', color: 'var(--color-pearl-white)', letterSpacing: '0.03em' }}>
-                    DEFENDER 4X4i TERRAIN RESPONSE
-                  </span>
-                </div>
-                <span style={{ fontSize: '9px', color: 'var(--color-steel-mid)' }}>12:48 PM</span>
-              </div>
-
-              {/* 3D Topographical Gradient / Off-Road Grid Graphic */}
-              <div
-                style={{
-                  flex: 1,
-                  margin: '8px 0',
-                  backgroundColor: 'rgba(20, 26, 34, 0.8)',
-                  border: '1px solid var(--color-graphite-border)',
-                  padding: '8px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'center',
-                  gap: '4px'
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '8px', color: 'var(--color-steel-mid)' }}>
-                  <span>WADE SENSING DEPTH</span>
-                  <span style={{ color: 'var(--color-giallo-vivo)' }}>0.12M / 1.0M MAX</span>
-                </div>
-                <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--color-carbony-black)' }}>
-                  <div style={{ width: '12%', height: '100%', backgroundColor: 'var(--color-giallo-vivo)' }} />
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '8px', color: 'var(--color-steel-mid)', marginTop: '4px' }}>
-                  <span>LOCKING DIFFERENTIALS</span>
-                  <span style={{ color: 'var(--color-pearl-white)' }}>CENTER: LOCKED · REAR: AUTO</span>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '8px', color: 'var(--color-steel-mid)' }}>
-                  <CheckCircle size={10} color="var(--color-giallo-vivo)" />
-                  <span>SYSTEMS NOMINAL · ALL VALVES ARMED</span>
-                </div>
-                <div style={{ fontSize: '8px', color: 'var(--color-pearl-white)' }}>
-                  635 PS OCTA TUNE
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* 3. Ambient Interior Light Strip under Structural Magnesium Cross Beam */}
+        {/* Ambient Interior Light Strip under Structural Magnesium Cross Beam */}
         <div
           className="cockpit-ambient-strip"
           style={{

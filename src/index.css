@@ -710,3 +710,86 @@ img, video {
   transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* AtmosphericHero Motion Layers */
+@keyframes atmosphericKenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes atmosphericSkyDrift {
+  0% {
+    transform: translate3d(-0.6%, 0, 0) scale(1.02);
+  }
+  100% {
+    transform: translate3d(0.6%, -0.4%, 0) scale(1.02);
+  }
+}
+
+@keyframes atmosphericCloudDrift {
+  0% {
+    transform: translate3d(-6%, 0, 0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(4%, -1.5%, 0);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(-6%, 0, 0);
+    opacity: 0.7;
+  }
+}
+
+@keyframes atmosphericGlowPulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atmospheric-ken-burns-inner,
+  .atmospheric-hero-bg-layer > div,
+  .atmospheric-cloud-layer,
+  .atmospheric-glow-hotspot {
+    animation: none !important;
+  }
+}
+
+/* Hero Carousel Progress & Scroll Cue */
+@keyframes heroPipProgress {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  100% {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+@keyframes heroScrollLine {
+  0%, 100% {
+    transform: scaleY(0.35);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-scroll-cue {
+    display: none !important;
+  }
+}
+

@@ -38,16 +38,17 @@ describe('Problem 2: Cockpit Scripted Sequence Component', () => {
     sessionStorage.clear();
   });
 
-  it('renders CockpitSequence with driver door, HUD cluster, center screen, and ambient lighting', () => {
+  it('renders CockpitSequence with driver door, ambient lighting, and replay control without fake cluster/Pivi Pro overlays', () => {
     render(<CockpitSequence />);
     // Replay control should always be accessible
     expect(screen.getByRole('button', { name: /replay sequence/i })).toBeInTheDocument();
+    expect(screen.getByText('COCKPIT SYSTEM ONLINE')).toBeInTheDocument();
 
-    // Verification of powered-up state elements
-    expect(screen.getByText('DEFENDER V8 CLUSTER')).toBeInTheDocument();
-    expect(screen.getByText(/DEFENDER 4X4i TERRAIN RESPONSE/i)).toBeInTheDocument();
-    expect(screen.getByText(/WADE SENSING DEPTH/i)).toBeInTheDocument();
-    expect(screen.getByText(/635 PS OCTA TUNE/i)).toBeInTheDocument();
+    // Removed fake cluster & Pivi Pro overlays must NOT be present
+    expect(screen.queryByText('DEFENDER V8 CLUSTER')).not.toBeInTheDocument();
+    expect(screen.queryByText(/DEFENDER 4X4i TERRAIN RESPONSE/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/WADE SENSING DEPTH/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/635 PS OCTA TUNE/i)).not.toBeInTheDocument();
   });
 
   it('allows clicking replay sequence button to re-trigger the sequence', () => {

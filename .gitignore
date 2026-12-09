@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Large raw master recordings (keep locally, do not push to Git)
+recordings/*.mp4
+recordings/*.webm

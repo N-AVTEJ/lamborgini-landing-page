@@ -5,6 +5,8 @@ import ShowroomSpotlightStage from '../components/ShowroomSpotlightStage';
 import CockpitSequence from '../components/CockpitSequence';
 import StudioConfigurator from '../components/StudioConfigurator';
 import EventBannerSection from '../components/EventBannerSection';
+import AeroShowreelStage from '../components/AeroShowreelStage';
+import AtmosphericHero from '../components/AtmosphericHero';
 
 describe('Defender Showroom Video Assets Integration Suite', () => {
   beforeEach(() => {
@@ -37,7 +39,7 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
       expect(sources[1]).toHaveAttribute('type', 'video/mp4');
     });
 
-    it('initiates with cockpit-door visible and power-up cluster in STANDBY before door ends', () => {
+    it('initiates with cockpit-door visible and excludes removed cluster/Pivi Pro HUD overlays', () => {
       const { container } = render(<CockpitSequence startStatic={false} />);
       const doorVideo = container.querySelector('video.cockpit-door-video');
       const interiorVideo = container.querySelector('video.cockpit-interior-video');
@@ -45,11 +47,13 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
       expect(doorVideo).toHaveStyle({ opacity: '1' });
       expect(interiorVideo).toHaveStyle({ opacity: '0' });
 
-      // Before ended, cluster is in STANDBY, not READY · SPORT
-      expect(screen.getByText('STANDBY')).toBeInTheDocument();
+      // Removed fake cluster & Pivi Pro overlays must not appear
+      expect(screen.queryByText('DEFENDER V8 CLUSTER')).not.toBeInTheDocument();
       expect(screen.queryByText('READY · SPORT')).not.toBeInTheDocument();
-      // Pivi Pro center screen is not yet online
+      expect(screen.queryByText('STANDBY')).not.toBeInTheDocument();
       expect(screen.queryByText(/DEFENDER 4X4i TERRAIN RESPONSE/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/WADE SENSING DEPTH/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/635 PS OCTA TUNE/i)).not.toBeInTheDocument();
     });
 
     it('upgrades cockpit-door preload to "auto" on COCKPIT tab hover and focus in Showroom stage', () => {
@@ -69,16 +73,15 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
       expect(doorVideo).toHaveAttribute('preload', 'auto');
     });
 
-    it('triggers power-up sequence and interior view when cockpit-door video fires ended event', () => {
+    it('triggers ambient power-up sequence and interior view when cockpit-door video fires ended event', () => {
       vi.useFakeTimers();
       const { container } = render(<CockpitSequence startStatic={false} />);
       const doorVideo = container.querySelector('video.cockpit-door-video');
       const interiorVideo = container.querySelector('video.cockpit-interior-video');
       expect(doorVideo).toBeInTheDocument();
 
-      // Before ended event: cluster in standby
-      expect(screen.getByText('STANDBY')).toBeInTheDocument();
-      expect(screen.queryByText('READY · SPORT')).not.toBeInTheDocument();
+      // Before ended event: initializing door-open
+      expect(screen.getByText(/INITIALIZING · DOOR-OPEN/i)).toBeInTheDocument();
 
       // Fire ended event on door video
       act(() => {
@@ -88,21 +91,15 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
       // Interior video becomes visible and door fades
       expect(doorVideo).toHaveStyle({ opacity: '0' });
       expect(interiorVideo).toHaveStyle({ opacity: '1' });
+      expect(screen.getByText(/INITIALIZING · AMBIENT-STRIP/i)).toBeInTheDocument();
 
-      // Cluster boots up immediately to READY · SPORT
-      expect(screen.getByText('DEFENDER V8 CLUSTER')).toBeInTheDocument();
-      expect(screen.getByText('READY · SPORT')).toBeInTheDocument();
-      expect(screen.getByText('PIVI PRO BOOTING...')).toBeInTheDocument();
+      // Removed fake cluster & Pivi Pro HUD remain absent
+      expect(screen.queryByText('DEFENDER V8 CLUSTER')).not.toBeInTheDocument();
+      expect(screen.queryByText(/DEFENDER 4X4i TERRAIN RESPONSE/i)).not.toBeInTheDocument();
 
-      // Step 2: After 600ms, Pivi Pro completes boot sequence
+      // After 600ms, ambient strip fades in and phase becomes idle
       act(() => {
         vi.advanceTimersByTime(650);
-      });
-      expect(screen.getByText(/DEFENDER 4X4i TERRAIN RESPONSE/i)).toBeInTheDocument();
-
-      // Step 3: After 1200ms total, phase becomes idle
-      act(() => {
-        vi.advanceTimersByTime(600);
       });
       expect(screen.getByText('COCKPIT SYSTEM ONLINE')).toBeInTheDocument();
     });
@@ -115,7 +112,7 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
       act(() => {
         fireEvent.ended(doorVideo);
       });
-      expect(screen.getByText('READY · SPORT')).toBeInTheDocument();
+      expect(screen.getByText(/INITIALIZING · AMBIENT-STRIP/i)).toBeInTheDocument();
 
       // User navigates away
       rerender(<CockpitSequence isActive={false} startStatic={false} />);
@@ -125,11 +122,10 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
 
       // Sequence resets to door-open
       expect(doorVideo).toHaveStyle({ opacity: '1' });
-      expect(screen.getByText('STANDBY')).toBeInTheDocument();
-      expect(screen.queryByText('READY · SPORT')).not.toBeInTheDocument();
+      expect(screen.getByText(/INITIALIZING · DOOR-OPEN/i)).toBeInTheDocument();
     });
 
-    it('falls through to interior sequence and powers up cluster on video media error', () => {
+    it('falls through to interior sequence on video media error', () => {
       vi.useFakeTimers();
       const { container } = render(<CockpitSequence startStatic={false} />);
       const doorVideo = container.querySelector('video.cockpit-door-video');
@@ -140,11 +136,11 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
         fireEvent.error(doorVideo);
       });
 
-      // Recovers gracefully into interior view and activates cluster
+      // Recovers gracefully into interior view
       const interiorVideo = container.querySelector('video.cockpit-interior-video');
       expect(interiorVideo).toHaveStyle({ opacity: '1' });
-      expect(screen.getByText('DEFENDER V8 CLUSTER')).toBeInTheDocument();
-      expect(screen.getByText('READY · SPORT')).toBeInTheDocument();
+      expect(screen.getByText(/INITIALIZING · AMBIENT-STRIP/i)).toBeInTheDocument();
+      expect(screen.queryByText('DEFENDER V8 CLUSTER')).not.toBeInTheDocument();
     });
 
     it('pauses video elements when isActive transitions to false', () => {
@@ -288,7 +284,7 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
       expect(posterImg).toHaveAttribute('src', '/videos/cockpit-door-poster.jpg');
     });
 
-    it('advances from door-poster to interior-poster and powers up cluster under reduced motion without freezing', () => {
+    it('advances from door-poster to interior-poster under reduced motion without freezing', () => {
       vi.useFakeTimers();
       const { container } = render(<CockpitSequence forceReducedMotion={true} startStatic={false} />);
       expect(container.querySelector('img.cockpit-door-poster')).toBeInTheDocument();
@@ -298,10 +294,15 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
         vi.advanceTimersByTime(450);
       });
 
-      // Interior poster is displayed
+      // Interior poster is displayed cleanly without fake HUD overlays
       expect(container.querySelector('img.cockpit-interior-poster')).toBeInTheDocument();
-      expect(screen.getByText('DEFENDER V8 CLUSTER')).toBeInTheDocument();
-      expect(screen.getByText('READY · SPORT')).toBeInTheDocument();
+      expect(screen.queryByText('DEFENDER V8 CLUSTER')).not.toBeInTheDocument();
+
+      // Advances to idle online state
+      act(() => {
+        vi.advanceTimersByTime(650);
+      });
+      expect(screen.getByText('COCKPIT SYSTEM ONLINE')).toBeInTheDocument();
     });
 
     it('handles replay sequence cleanly without freezing under reduced motion', () => {
@@ -322,7 +323,6 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
         vi.advanceTimersByTime(450);
       });
       expect(container.querySelector('img.cockpit-interior-poster')).toBeInTheDocument();
-      expect(screen.getByText('READY · SPORT')).toBeInTheDocument();
     });
 
     it('mounts poster <img> and ZERO <video> elements in DOM for Studio turntable when reduced motion is preferred', () => {
@@ -365,6 +365,107 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
       const posterImg = container.querySelector('img.event-banner-bg-poster');
       expect(posterImg).toBeInTheDocument();
       expect(posterImg).toHaveAttribute('src', '/videos/desert-expedition-poster.jpg');
+    });
+  });
+
+  describe('6. AERO showreel video integration', () => {
+    it('lazy-mounts poster-only before intersection and mounts 1080p showreel video with required attributes once visible', () => {
+      const { container } = render(<AeroShowreelStage forceMount={false} />);
+      // Before intersection: poster image only, zero video elements
+      expect(container.querySelector('video.aero-showreel-video')).not.toBeInTheDocument();
+      const posterOnly = container.querySelector('img.aero-showreel-poster');
+      expect(posterOnly).toBeInTheDocument();
+      expect(posterOnly).toHaveAttribute('src', '/videos/defender-aero-showreel-poster.jpg');
+
+      // When mounted: video element with H.264 1080p source
+      const { container: mountedContainer } = render(<AeroShowreelStage forceMount={true} />);
+      const video = mountedContainer.querySelector('video.aero-showreel-video');
+      expect(video).toBeInTheDocument();
+      expect(video).toHaveAttribute('poster', '/videos/defender-aero-showreel-poster.jpg');
+      expect(video).toHaveAttribute('preload', 'metadata');
+      expect(video.muted).toBe(true);
+      expect(video.loop).toBe(true);
+      expect(video.playsInline).toBe(true);
+
+      const source = video.querySelector('source');
+      expect(source).toHaveAttribute('src', '/videos/defender-aero-showreel-1080p.mp4');
+      expect(source).toHaveAttribute('type', 'video/mp4');
+    });
+
+    it('pauses AERO showreel video when isActive transitions to false', () => {
+      const { container, rerender } = render(<AeroShowreelStage forceMount={true} isActive={true} />);
+      const video = container.querySelector('video.aero-showreel-video');
+      const pauseSpy = vi.spyOn(video, 'pause');
+
+      rerender(<AeroShowreelStage forceMount={true} isActive={false} />);
+      expect(pauseSpy).toHaveBeenCalled();
+    });
+
+    it('mounts poster <img> and ZERO <video> elements for AERO showreel under prefers-reduced-motion', () => {
+      const { container } = render(<AeroShowreelStage forceMount={true} forceReducedMotion={true} />);
+      expect(container.querySelectorAll('video').length).toBe(0);
+      const poster = container.querySelector('img.aero-showreel-poster');
+      expect(poster).toBeInTheDocument();
+      expect(poster).toHaveAttribute('src', '/videos/defender-aero-showreel-poster.jpg');
+    });
+  });
+
+  describe('7. AtmosphericHero reusable wrapper', () => {
+    it('renders parallax sky/foreground layers, Ken Burns, cloud drift, and headlight glow hotspots in image mode', () => {
+      const { container } = render(
+        <AtmosphericHero
+          mediaType="image"
+          src="/images/defender-octa-yellow-spotlight.jpg"
+          alt="DEFENDER OCTA"
+          isActive={true}
+          slideDurationMs={6000}
+          scrollY={100}
+          prefersReducedMotion={false}
+          glowHotspots={[{ left: '34%', top: '54%', size: 180 }]}
+        />
+      );
+
+      expect(container.querySelector('.atmospheric-hero-bg-layer')).toBeInTheDocument();
+      expect(container.querySelector('.atmospheric-hero-fg-layer')).toBeInTheDocument();
+      expect(container.querySelector('.atmospheric-ken-burns')).toBeInTheDocument();
+      expect(container.querySelector('.atmospheric-cloud-layer')).toBeInTheDocument();
+      expect(container.querySelectorAll('.atmospheric-glow-hotspot').length).toBe(1);
+      expect(container.querySelector('video')).not.toBeInTheDocument();
+    });
+
+    it('disables atmospheric animations under prefers-reduced-motion', () => {
+      const { container } = render(
+        <AtmosphericHero
+          mediaType="image"
+          src="/images/defender-octa-yellow-spotlight.jpg"
+          isActive={true}
+          prefersReducedMotion={true}
+          glowHotspots={[{ left: '34%', top: '54%' }]}
+        />
+      );
+
+      expect(container.querySelector('.atmospheric-ken-burns')).not.toBeInTheDocument();
+      expect(container.querySelector('.atmospheric-cloud-layer')).not.toBeInTheDocument();
+      expect(container.querySelector('.atmospheric-glow-hotspot')).not.toBeInTheDocument();
+    });
+
+    it('supports one-line mediaType="video" swap', () => {
+      const { container } = render(
+        <AtmosphericHero
+          mediaType="video"
+          src="/videos/desert-expedition.mp4"
+          poster="/videos/desert-expedition-poster.jpg"
+          isActive={true}
+          prefersReducedMotion={false}
+        />
+      );
+
+      const video = container.querySelector('video.atmospheric-hero-video');
+      expect(video).toBeInTheDocument();
+      expect(video).toHaveAttribute('poster', '/videos/desert-expedition-poster.jpg');
+      expect(video.muted).toBe(true);
+      expect(video.loop).toBe(true);
+      expect(video.playsInline).toBe(true);
     });
   });
 });
