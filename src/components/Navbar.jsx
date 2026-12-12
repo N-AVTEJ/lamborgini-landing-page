@@ -1,21 +1,103 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Menu, X, Search, Camera, ArrowRight } from 'lucide-react';
+
+const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function getFocusableElements(container) {
+  if (!container) return [];
+  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+    (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true'
+  );
+}
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
+  const menuTriggerRef = useRef(null);
+  const searchTriggerRef = useRef(null);
+  const menuDialogRef = useRef(null);
+  const searchDialogRef = useRef(null);
+  const searchInputRef = useRef(null);
+
+  const closeMenu = useCallback((restoreFocus = true) => {
+    setMenuOpen(false);
+    if (restoreFocus) {
+      queueMicrotask(() => {
+        menuTriggerRef.current?.focus();
+      });
+    }
+  }, []);
+
+  const closeSearch = useCallback((restoreFocus = true) => {
+    setSearchOpen(false);
+    if (restoreFocus) {
+      queueMicrotask(() => {
+        searchTriggerRef.current?.focus();
+      });
+    }
+  }, []);
+
+  // Move initial focus into Menu dialog on open
   useEffect(() => {
+    if (!menuOpen || !menuDialogRef.current) return;
+    const focusables = getFocusableElements(menuDialogRef.current);
+    if (focusables.length > 0) {
+      focusables[0].focus();
+    }
+  }, [menuOpen]);
+
+  // Move initial focus into Search dialog input on open
+  useEffect(() => {
+    if (!searchOpen) return;
+    if (searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [searchOpen]);
+
+  // Escape dismissal + real Tab/Shift+Tab focus trapping for active modal dialog
+  useEffect(() => {
+    if (!menuOpen && !searchOpen) return;
+
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        if (searchOpen) setSearchOpen(false);
-        if (menuOpen) setMenuOpen(false);
+        e.preventDefault();
+        if (searchOpen) {
+          closeSearch(true);
+        } else if (menuOpen) {
+          closeMenu(true);
+        }
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        const activeDialog = searchOpen ? searchDialogRef.current : menuDialogRef.current;
+        if (!activeDialog) return;
+        const focusables = getFocusableElements(activeDialog);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const current = document.activeElement;
+
+        if (e.shiftKey) {
+          if (current === first || !activeDialog.contains(current)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (current === last || !activeDialog.contains(current)) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
+
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [searchOpen, menuOpen]);
+  }, [searchOpen, menuOpen, closeMenu, closeSearch]);
 
   const menuItems = [
     {
@@ -66,103 +148,116 @@ export default function Navbar() {
           backdropFilter: 'blur(12px)',
           WebkitBackdropFilter: 'blur(12px)',
           zIndex: 1000,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0 32px',
           borderBottom: '1px solid rgba(255, 255, 255, 0.06)'
         }}
       >
-        {/* Left: Hamburger + MENU */}
-        <button
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle navigation menu"
+        <nav
+          aria-label="Primary Navigation"
           style={{
+            height: '100%',
             display: 'flex',
             alignItems: 'center',
-            gap: '12px',
-            color: 'var(--color-pearl-white)',
-            background: 'none',
-            border: 'none',
-            padding: '8px 0',
-            cursor: 'pointer'
+            justifyContent: 'space-between',
+            padding: '0 32px'
           }}
         >
-          {menuOpen ? <X size={20} color="#ffffff" strokeWidth={1.5} /> : <Menu size={20} color="#ffffff" strokeWidth={1.5} />}
-          <span style={{ fontSize: '12px', letterSpacing: '0.0230em', color: '#ffffff' }}>
-            {menuOpen ? 'CLOSE' : 'MENU'}
-          </span>
-        </button>
-
-        {/* Center: Land Rover Defender Emblem & Wordmark (White Monochrome) */}
-        <a
-          href="#"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            color: '#ffffff'
-          }}
-          aria-label="Defender Homepage"
-        >
-          {/* Authentic Defender Geometric Shield Vector */}
-          <svg width="30" height="30" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            {/* Outer Defender Octagonal/Geometric Shield */}
-            <polygon points="50,4 96,22 96,78 50,96 4,78 4,22" stroke="#ffffff" strokeWidth="4" fill="#202020" />
-            {/* Inner Bold Geometric 4x4 Grid Icon */}
-            <rect x="22" y="32" width="56" height="36" rx="0" stroke="#ffffff" strokeWidth="3.5" fill="none" />
-            <line x1="22" y1="50" x2="78" y2="50" stroke="#ffffff" strokeWidth="3" />
-            <line x1="42" y1="32" x2="42" y2="68" stroke="#ffffff" strokeWidth="3" />
-            <line x1="58" y1="32" x2="58" y2="68" stroke="#ffffff" strokeWidth="3" />
-            <circle cx="50" cy="50" r="3" fill="#ffc000" />
-          </svg>
-          <span style={{ fontSize: '16px', letterSpacing: '0.08em', fontWeight: 400 }} className="brand-text">
-            DEFENDER
-          </span>
-        </a>
-
-        {/* Right: Camera icon + Search icon */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+          {/* Left: Hamburger + MENU */}
           <button
-            onClick={() => {
-              const el = document.getElementById('showroom-spotlight');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-            title="Jump to Showroom Spotlight"
-            aria-label="Showroom Camera View"
+            ref={menuTriggerRef}
+            type="button"
+            onClick={() => (menuOpen ? closeMenu(true) : setMenuOpen(true))}
+            aria-label="Toggle navigation menu"
+            aria-expanded={menuOpen}
+            aria-controls="main-nav-drawer"
+            className="nav-control-btn"
             style={{
+              gap: '12px',
+              color: 'var(--color-pearl-white)',
               background: 'none',
               border: 'none',
-              color: '#ffffff',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center'
+              padding: '8px 12px 8px 0',
+              cursor: 'pointer'
             }}
           >
-            <Camera size={19} color="#ffffff" strokeWidth={1.5} />
+            {menuOpen ? <X size={20} color="#ffffff" strokeWidth={1.5} /> : <Menu size={20} color="#ffffff" strokeWidth={1.5} />}
+            <span style={{ fontSize: '12px', letterSpacing: '0.0230em', color: '#ffffff' }}>
+              {menuOpen ? 'CLOSE' : 'MENU'}
+            </span>
           </button>
 
-          <button
-            onClick={() => setSearchOpen(true)}
-            title="Search Defender Catalog"
-            aria-label="Open search dialog"
+          {/* Center: Land Rover Defender Emblem & Wordmark (White Monochrome) */}
+          <a
+            href="#"
+            className="nav-control-btn"
             style={{
-              background: 'none',
-              border: 'none',
+              gap: '10px',
               color: '#ffffff',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center'
+              padding: '0 8px'
             }}
+            aria-label="Defender Homepage"
           >
-            <Search size={19} color="#ffffff" strokeWidth={1.5} />
-          </button>
-        </div>
+            {/* Authentic Defender Geometric Shield Vector */}
+            <svg width="30" height="30" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              {/* Outer Defender Octagonal/Geometric Shield */}
+              <polygon points="50,4 96,22 96,78 50,96 4,78 4,22" stroke="#ffffff" strokeWidth="4" fill="#202020" />
+              {/* Inner Bold Geometric 4x4 Grid Icon */}
+              <rect x="22" y="32" width="56" height="36" rx="0" stroke="#ffffff" strokeWidth="3.5" fill="none" />
+              <line x1="22" y1="50" x2="78" y2="50" stroke="#ffffff" strokeWidth="3" />
+              <line x1="42" y1="32" x2="42" y2="68" stroke="#ffffff" strokeWidth="3" />
+              <line x1="58" y1="32" x2="58" y2="68" stroke="#ffffff" strokeWidth="3" />
+              <circle cx="50" cy="50" r="3" fill="#ffc000" />
+            </svg>
+            <span style={{ fontSize: '16px', letterSpacing: '0.08em', fontWeight: 400 }} className="brand-text">
+              DEFENDER
+            </span>
+          </a>
+
+          {/* Right: Camera icon + Search icon */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              onClick={() => {
+                const el = document.getElementById('showroom-spotlight');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+              title="Jump to Showroom Spotlight"
+              aria-label="Showroom Camera View"
+              className="nav-control-btn"
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#ffffff',
+                cursor: 'pointer'
+              }}
+            >
+              <Camera size={19} color="#ffffff" strokeWidth={1.5} />
+            </button>
+
+            <button
+              ref={searchTriggerRef}
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              title="Search Defender Catalog"
+              aria-label="Open search dialog"
+              className="nav-control-btn"
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#ffffff',
+                cursor: 'pointer'
+              }}
+            >
+              <Search size={19} color="#ffffff" strokeWidth={1.5} />
+            </button>
+          </div>
+        </nav>
       </header>
 
       {/* Slide-out Full Drawer Menu */}
       {menuOpen && (
         <div
+          id="main-nav-drawer"
+          ref={menuDialogRef}
           role="dialog"
           aria-modal="true"
           aria-label="Main Navigation Menu"
@@ -180,6 +275,18 @@ export default function Navbar() {
           }}
         >
           <div className="defender-container lambo-container" style={{ padding: 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '24px' }}>
+              <button
+                type="button"
+                onClick={() => closeMenu(true)}
+                aria-label="Close navigation menu"
+                className="btn-outlined"
+                style={{ fontSize: '11px', padding: '10px 16px', color: 'var(--color-pearl-white)' }}
+              >
+                <X size={16} aria-hidden="true" />
+                <span>CLOSE MENU</span>
+              </button>
+            </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '48px' }}>
               {menuItems.map((sec, idx) => (
                 <div key={idx}>
@@ -200,8 +307,8 @@ export default function Navbar() {
                       <li key={lIdx} style={{ marginBottom: '24px' }}>
                         <a
                           href="#models"
-                          onClick={() => setMenuOpen(false)}
-                          style={{ display: 'block', color: 'var(--color-pearl-white)' }}
+                          onClick={() => closeMenu(false)}
+                          style={{ display: 'block', minHeight: '44px', color: 'var(--color-pearl-white)' }}
                         >
                           <div
                             style={{
@@ -214,7 +321,7 @@ export default function Navbar() {
                             }}
                           >
                             <span>{link.name}</span>
-                            <ArrowRight size={16} color="var(--color-steel-mid)" />
+                            <ArrowRight size={16} color="var(--color-steel-mid)" aria-hidden="true" />
                           </div>
                           <div
                             style={{
@@ -252,7 +359,7 @@ export default function Navbar() {
               <div style={{ display: 'flex', gap: '24px' }}>
                 <a
                   href="#showroom-spotlight"
-                  onClick={() => setMenuOpen(false)}
+                  onClick={() => closeMenu(false)}
                   className="btn-outlined"
                   style={{ fontSize: '11px', padding: '10px 18px' }}
                 >
@@ -267,6 +374,7 @@ export default function Navbar() {
       {/* Search Modal */}
       {searchOpen && (
         <div
+          ref={searchDialogRef}
           role="dialog"
           aria-modal="true"
           aria-label="Search Catalog"
@@ -290,8 +398,10 @@ export default function Navbar() {
                 SEARCH SOLIHULL ARCHIVE &amp; LINEUP
               </span>
               <button
-                onClick={() => setSearchOpen(false)}
+                type="button"
+                onClick={() => closeSearch(true)}
                 aria-label="Close search"
+                className="nav-control-btn"
                 style={{ color: '#ffffff', background: 'none', border: 'none', cursor: 'pointer' }}
               >
                 <X size={24} />
@@ -300,13 +410,16 @@ export default function Navbar() {
 
             <div style={{ position: 'relative', width: '100%', marginBottom: '32px' }}>
               <input
+                ref={searchInputRef}
                 type="text"
                 autoFocus
+                aria-label="Search Defender catalog"
                 placeholder="TYPE MODEL NAME, HORSEPOWER, OR EXPEDITION..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{
                   width: '100%',
+                  minHeight: '44px',
                   backgroundColor: 'var(--color-carbon-deep)',
                   border: '1px solid var(--color-graphite-border)',
                   color: '#ffffff',
@@ -314,8 +427,7 @@ export default function Navbar() {
                   fontFamily: 'var(--font-defendertype, var(--font-lambotype))',
                   letterSpacing: '0.0230em',
                   textTransform: 'uppercase',
-                  padding: '16px 20px',
-                  outline: 'none'
+                  padding: '16px 20px'
                 }}
               />
             </div>
@@ -324,22 +436,28 @@ export default function Navbar() {
               <div style={{ backgroundColor: 'var(--color-carbony-black)', border: '1px solid var(--color-graphite-border)', maxHeight: '360px', overflowY: 'auto' }}>
                 {filteredLinks.length > 0 ? (
                   filteredLinks.map((item, idx) => (
-                    <div
+                    <button
                       key={idx}
+                      type="button"
                       onClick={() => {
-                        setSearchOpen(false);
+                        closeSearch(false);
                         const el = document.getElementById('models');
                         if (el) el.scrollIntoView({ behavior: 'smooth' });
                       }}
                       style={{
+                        display: 'block',
+                        width: '100%',
+                        minHeight: '44px',
+                        textAlign: 'left',
                         padding: '16px 20px',
                         borderBottom: '1px solid var(--color-graphite-border)',
+                        background: 'transparent',
                         cursor: 'pointer'
                       }}
                     >
-                      <div style={{ fontSize: '18px', color: '#ffffff', marginBottom: '4px' }}>{item.name}</div>
-                      <div style={{ fontSize: '12px', color: 'var(--color-steel-mid)' }}>{item.desc}</div>
-                    </div>
+                      <span style={{ display: 'block', fontSize: '18px', color: '#ffffff', marginBottom: '4px' }}>{item.name}</span>
+                      <span style={{ display: 'block', fontSize: '12px', color: 'var(--color-steel-mid)' }}>{item.desc}</span>
+                    </button>
                   ))
                 ) : (
                   <div style={{ padding: '24px', fontSize: '14px', color: 'var(--color-steel-mid)', textAlign: 'center' }}>
