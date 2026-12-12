@@ -134,7 +134,7 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
         }}
       />
 
-      <div className="defender-container lambo-container" style={{ position: 'relative', zIndex: 2 }}>
+      <div className="defender-container" style={{ position: 'relative', zIndex: 2 }}>
         <div
           style={{
             display: 'grid',
