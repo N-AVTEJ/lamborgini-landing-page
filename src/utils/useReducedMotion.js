@@ -19,7 +19,6 @@ export function useReducedMotion() {
     }
 
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(Boolean(mediaQuery?.matches));
     const updateMotionPreference = (event) => {
       setPrefersReducedMotion(Boolean(event.matches));
     };
