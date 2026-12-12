@@ -147,6 +147,7 @@ export default function AeroShowreelStage({
             }}
             style={mediaStyle}
           >
+            <source src="/videos/defender-aero-showreel-1080p.webm" type="video/webm" />
             <source src="/videos/defender-aero-showreel-1080p.mp4" type="video/mp4" />
           </video>
 
