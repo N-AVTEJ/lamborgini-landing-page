@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowRight, Pause, Play } from 'lucide-react';
 import AtmosphericHero from './AtmosphericHero';
+import { useReducedMotion } from '../utils/useReducedMotion';
 
 const heroSlides = [
   {
@@ -40,20 +41,25 @@ export default function HeroStage({ forceReducedMotion } = {}) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [scrollY, setScrollY] = useState(0);
-  const prefersReducedMotion = forceReducedMotion !== undefined ? forceReducedMotion : false;
+  const systemReducedMotion = useReducedMotion();
+  const prefersReducedMotion = forceReducedMotion !== undefined ? forceReducedMotion : systemReducedMotion;
+  const effectiveScrollY = prefersReducedMotion ? 0 : scrollY;
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || prefersReducedMotion) return;
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
     }, 6000);
     return () => clearInterval(interval);
-  }, [isPaused]);
+  }, [isPaused, prefersReducedMotion]);
 
   // Scroll-linked parallax across background, midground atmospheric depth, and foreground typography
   useEffect(() => {
     const isTest = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
-    if (isTest || prefersReducedMotion) return;
+    if (isTest || prefersReducedMotion) {
+      setScrollY(0);
+      return;
+    }
 
     let ticking = false;
     const handleScroll = () => {
@@ -97,7 +103,7 @@ export default function HeroStage({ forceReducedMotion } = {}) {
           alt={item.title}
           isActive={index === currentSlide}
           slideDurationMs={6000}
-          scrollY={scrollY}
+          scrollY={effectiveScrollY}
           prefersReducedMotion={prefersReducedMotion}
           glowHotspots={item.glowHotspots}
         />
@@ -109,10 +115,10 @@ export default function HeroStage({ forceReducedMotion } = {}) {
           position: 'absolute',
           inset: 0,
           pointerEvents: 'none',
-          transform: `translate3d(0, ${scrollY * 0.18}px, 0)`,
+          transform: prefersReducedMotion ? 'none' : `translate3d(0, ${effectiveScrollY * 0.18}px, 0)`,
           background: 'radial-gradient(ellipse at 70% 40%, rgba(255, 192, 0, 0.08) 0%, transparent 60%)',
           zIndex: 2,
-          willChange: 'transform'
+          willChange: prefersReducedMotion ? 'auto' : 'transform'
         }}
       />
 
@@ -124,8 +130,8 @@ export default function HeroStage({ forceReducedMotion } = {}) {
           zIndex: 10,
           width: '100%',
           paddingBottom: '80px',
-          transform: `translate3d(0, ${scrollY * 0.06}px, 0)`,
-          willChange: 'transform'
+          transform: prefersReducedMotion ? 'none' : `translate3d(0, ${effectiveScrollY * 0.06}px, 0)`,
+          willChange: prefersReducedMotion ? 'auto' : 'transform'
         }}
       >
         <div
@@ -139,7 +145,7 @@ export default function HeroStage({ forceReducedMotion } = {}) {
           }}
         >
           {/* Content Column: Max 50% viewport width with sleek reveal */}
-          <div key={slide.id} className="animate-monolithic-reveal" style={{ maxWidth: '640px', width: '100%' }}>
+          <div key={slide.id} className={prefersReducedMotion ? undefined : 'animate-monolithic-reveal'} style={{ maxWidth: '640px', width: '100%' }}>
             {/* Eyebrow Label: 12-16px Defender Condensed UPPERCASE */}
             <div
               style={{
