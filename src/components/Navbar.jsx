@@ -300,7 +300,7 @@ export default function Navbar() {
             borderTop: '1px solid var(--color-graphite-border)'
           }}
         >
-          <div className="defender-container lambo-container" style={{ padding: 0 }}>
+          <div className="defender-container" style={{ padding: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '24px' }}>
               <button
                 type="button"
@@ -456,7 +456,7 @@ export default function Navbar() {
                   border: '1px solid var(--color-graphite-border)',
                   color: '#ffffff',
                   fontSize: '18px',
-                  fontFamily: 'var(--font-defendertype, var(--font-lambotype))',
+                  fontFamily: 'var(--font-defendertype)',
                   letterSpacing: '0.0230em',
                   textTransform: 'uppercase',
                   padding: '16px 20px'
