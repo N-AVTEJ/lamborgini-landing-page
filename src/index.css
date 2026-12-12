@@ -91,6 +91,12 @@
   --surface-carbony: #202020;
   --surface-carbon-deep: #181818;
   --surface-pure-black: #000000;
+
+  /* Accessibility Tokens */
+  --focus-ring-color: var(--color-giallo-vivo);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --tap-target-min: 44px;
 }
 
 /* Strict Brand Resets */
@@ -114,6 +120,7 @@ html {
 }
 
 body {
+  --color-steel-mid: #a3a3a3;
   font-family: var(--font-lambotype);
   font-weight: var(--font-weight-regular);
   letter-spacing: 0.0230em;
@@ -124,6 +131,31 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Skip to main content link — first focusable control on page */
+.skip-to-content {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 2000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target-min);
+  padding: 10px 20px;
+  background-color: var(--color-giallo-vivo);
+  color: var(--color-pure-black);
+  border: 2px solid var(--color-pure-black);
+  font-size: 13px;
+  letter-spacing: 0.0230em;
+  text-transform: uppercase;
+  transition: top 0.15s ease;
+}
+
+.skip-to-content:focus,
+.skip-to-content:focus-visible {
+  top: 10px;
 }
 
 /* Typography Headings */
@@ -153,8 +185,62 @@ button {
   border: none;
   background: transparent;
   cursor: pointer;
-  outline: none;
   transition: all 0.2s ease;
+}
+
+/* Unified Sitewide Focus-Visible Ring */
+:is(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-steel-mid);
+  opacity: 1;
+}
+
+/* Shared Tap-Target Utility Classes (>=44px) */
+.nav-control-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-target-min);
+  min-height: var(--tap-target-min);
+}
+
+.hero-pip-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-target-min);
+  min-height: var(--tap-target-min);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hero-pause-btn {
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  min-width: var(--tap-target-min);
+  min-height: var(--tap-target-min);
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target-min);
+  padding: 6px 0;
+}
+
+.studio-color-input {
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  min-width: var(--tap-target-min);
+  min-height: var(--tap-target-min);
 }
 
 img, video {
@@ -185,11 +271,15 @@ img, video {
 
 /* Surfaces */
 .surface-canvas {
+  --color-steel-mid: #595959;
+  --focus-ring-color: var(--color-carbony-black);
   background-color: var(--surface-canvas-white);
   color: var(--color-carbony-black);
 }
 
 .surface-marble {
+  --color-steel-mid: #595959;
+  --focus-ring-color: var(--color-carbony-black);
   background-color: var(--surface-marble);
   color: var(--color-pure-black);
 }
@@ -238,6 +328,7 @@ img, video {
   font-weight: 400;
   display: inline-flex;
   align-items: center;
+  min-height: var(--tap-target-min);
   gap: var(--spacing-8);
   padding-bottom: 6px;
   border-bottom: 1px solid transparent;
@@ -268,9 +359,10 @@ img, video {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: var(--tap-target-min);
   gap: var(--spacing-16);
   background-color: var(--color-giallo-vivo);
-  color: var(--color-pearl-white);
+  color: var(--color-pure-black);
   font-size: 14px;
   font-weight: 400;
   letter-spacing: 0.0230em;
@@ -284,7 +376,7 @@ img, video {
 
 .btn-giallo:hover {
   background-color: var(--color-giallo-ombra);
-  color: var(--color-pearl-white);
+  color: var(--color-pure-black);
   transform: translateY(-2px) scale(1.02);
   box-shadow: 0 10px 24px rgba(255, 192, 0, 0.28) !important;
 }
@@ -298,6 +390,7 @@ img, video {
 .btn-ghost {
   display: inline-flex;
   align-items: center;
+  min-height: var(--tap-target-min);
   gap: var(--spacing-8);
   background: transparent;
   border: none;
@@ -339,6 +432,7 @@ img, video {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: var(--tap-target-min);
   gap: var(--spacing-8);
   background: transparent;
   border: 1px solid var(--color-steel-mid);
