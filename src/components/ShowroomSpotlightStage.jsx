@@ -359,6 +359,8 @@ export default function ShowroomSpotlightStage() {
           >
             {/* Perspective Layer 1: AERO Exterior 3/4 Front Showreel */}
             <div
+              inert={currentAngle !== 'aero'}
+              aria-hidden={currentAngle !== 'aero' || undefined}
               style={{
                 position: 'absolute',
                 inset: 0,
@@ -377,6 +379,8 @@ export default function ShowroomSpotlightStage() {
 
             {/* Perspective Layer 2: COCKPIT Scripted Sequence */}
             <div
+              inert={currentAngle !== 'cockpit'}
+              aria-hidden={currentAngle !== 'cockpit' || undefined}
               style={{
                 position: 'absolute',
                 inset: 0,
@@ -397,6 +401,8 @@ export default function ShowroomSpotlightStage() {
             {/* Perspective Layer 3: STUDIO 3D Configurator (Lazy-loaded on first tab open) */}
             <div
               className={`staging-layer-studio${currentAngle === 'studio' ? ' is-active' : ''}`}
+              inert={currentAngle !== 'studio'}
+              aria-hidden={currentAngle !== 'studio' || undefined}
               style={{
                 opacity: currentAngle === 'studio' ? 1 : 0,
                 transform: currentAngle === 'studio' ? 'scale(1)' : 'scale(1.02)',
