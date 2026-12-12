@@ -95,6 +95,60 @@ describe('Phase 2 Accessibility (WCAG 2.1 AA)', () => {
       expect(document.activeElement).toBe(searchBtn);
     });
 
+    it('closes Menu dialog when Search is opened so two aria-modal dialogs never overlap, and traps focus with 0 search results', async () => {
+      render(<Navbar />);
+      const menuBtn = screen.getByRole('button', { name: /toggle navigation menu/i });
+      const searchBtn = screen.getByRole('button', { name: /open search dialog/i });
+
+      fireEvent.click(menuBtn);
+      expect(screen.getByRole('dialog', { name: /main navigation menu/i })).toBeInTheDocument();
+
+      // Opening Search while Menu is open must close Menu
+      fireEvent.click(searchBtn);
+      expect(screen.queryByRole('dialog', { name: /main navigation menu/i })).not.toBeInTheDocument();
+      const searchDialog = screen.getByRole('dialog', { name: /search catalog/i });
+      expect(searchDialog).toBeInTheDocument();
+
+      // 0-result search still traps Tab/Shift+Tab cleanly between close button and input
+      const searchInput = screen.getByRole('textbox', { name: /search defender catalog/i });
+      const closeBtn = screen.getByRole('button', { name: /close search/i });
+      fireEvent.change(searchInput, { target: { value: 'ZZZZZ_NO_MATCH' } });
+      expect(screen.getByText(/NO MATCHING SPECIFICATIONS OR MODELS FOUND/i)).toBeInTheDocument();
+
+      searchInput.focus();
+      fireEvent.keyDown(window, { key: 'Tab', shiftKey: false });
+      expect(document.activeElement).toBe(closeBtn);
+      fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+      expect(document.activeElement).toBe(searchInput);
+
+      // Escape closes Search and restores focus to Search trigger with no modal left behind
+      fireEvent.keyDown(window, { key: 'Escape' });
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      await Promise.resolve();
+      expect(document.activeElement).toBe(searchBtn);
+    });
+
+    it('moves programmatic focus to #models instead of dropping to document.body when activating a search result', async () => {
+      render(<App />);
+      const searchBtn = screen.getByRole('button', { name: /open search dialog/i });
+      fireEvent.click(searchBtn);
+
+      const searchInput = screen.getByRole('textbox', { name: /search defender catalog/i });
+      fireEvent.change(searchInput, { target: { value: 'OCTA' } });
+
+      const searchDialog = screen.getByRole('dialog', { name: /search catalog/i });
+      const resultBtn = searchDialog.querySelector('button[type="button"]:not([aria-label="Close search"])');
+      expect(resultBtn).toBeTruthy();
+
+      fireEvent.click(resultBtn);
+      expect(screen.queryByRole('dialog', { name: /search catalog/i })).not.toBeInTheDocument();
+      await Promise.resolve();
+
+      const modelsSection = document.getElementById('models');
+      expect(modelsSection).toHaveAttribute('tabindex', '-1');
+      expect(document.activeElement).toBe(modelsSection);
+    });
+
     it('marks inactive perspective layers inert in ShowroomSpotlightStage', () => {
       const { container } = render(<ShowroomSpotlightStage />);
       const canvas = container.querySelector('.shared-staging-canvas');
