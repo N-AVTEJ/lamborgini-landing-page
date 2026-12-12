@@ -56,7 +56,7 @@ export default function Footer() {
         paddingBottom: 'var(--spacing-48)'
       }}
     >
-      <div className="defender-container lambo-container">
+      <div className="defender-container">
         {/* Brand Header */}
         <div
           style={{
