@@ -307,6 +307,7 @@ export default function ModelLineupSection({ onSelectModel }) {
     <section
       id="models"
       ref={sectionRef}
+      tabIndex={-1}
       className="surface-canvas"
       style={{
         width: '100%',
