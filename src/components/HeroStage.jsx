@@ -56,10 +56,7 @@ export default function HeroStage({ forceReducedMotion } = {}) {
   // Scroll-linked parallax across background, midground atmospheric depth, and foreground typography
   useEffect(() => {
     const isTest = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
-    if (isTest || prefersReducedMotion) {
-      setScrollY(0);
-      return;
-    }
+    if (isTest || prefersReducedMotion) return;
 
     let ticking = false;
     const handleScroll = () => {
