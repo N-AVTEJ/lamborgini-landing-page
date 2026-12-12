@@ -21,6 +21,19 @@ export default function Navbar() {
   const searchDialogRef = useRef(null);
   const searchInputRef = useRef(null);
 
+  const focusSectionTarget = useCallback((sectionId, shouldScroll = false) => {
+    queueMicrotask(() => {
+      const el = document.getElementById(sectionId);
+      if (!el) return;
+      if (shouldScroll && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+      if (typeof el.focus === 'function') {
+        el.focus({ preventScroll: true });
+      }
+    });
+  }, []);
+
   const closeMenu = useCallback((restoreFocus = true) => {
     setMenuOpen(false);
     if (restoreFocus) {
@@ -165,7 +178,14 @@ export default function Navbar() {
           <button
             ref={menuTriggerRef}
             type="button"
-            onClick={() => (menuOpen ? closeMenu(true) : setMenuOpen(true))}
+            onClick={() => {
+              if (menuOpen) {
+                closeMenu(true);
+              } else {
+                setSearchOpen(false);
+                setMenuOpen(true);
+              }
+            }}
             aria-label="Toggle navigation menu"
             aria-expanded={menuOpen}
             aria-controls="main-nav-drawer"
@@ -188,6 +208,9 @@ export default function Navbar() {
           {/* Center: Land Rover Defender Emblem & Wordmark (White Monochrome) */}
           <a
             href="#"
+            onClick={() => {
+              if (menuOpen) closeMenu(false);
+            }}
             className="nav-control-btn"
             style={{
               gap: '10px',
@@ -217,8 +240,8 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => {
-                const el = document.getElementById('showroom-spotlight');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
+                if (menuOpen) closeMenu(false);
+                focusSectionTarget('showroom-spotlight', true);
               }}
               title="Jump to Showroom Spotlight"
               aria-label="Showroom Camera View"
@@ -236,7 +259,10 @@ export default function Navbar() {
             <button
               ref={searchTriggerRef}
               type="button"
-              onClick={() => setSearchOpen(true)}
+              onClick={() => {
+                setMenuOpen(false);
+                setSearchOpen(true);
+              }}
               title="Search Defender Catalog"
               aria-label="Open search dialog"
               className="nav-control-btn"
@@ -307,7 +333,10 @@ export default function Navbar() {
                       <li key={lIdx} style={{ marginBottom: '24px' }}>
                         <a
                           href="#models"
-                          onClick={() => closeMenu(false)}
+                          onClick={() => {
+                            closeMenu(false);
+                            focusSectionTarget('models', false);
+                          }}
                           style={{ display: 'block', minHeight: '44px', color: 'var(--color-pearl-white)' }}
                         >
                           <div
@@ -359,7 +388,10 @@ export default function Navbar() {
               <div style={{ display: 'flex', gap: '24px' }}>
                 <a
                   href="#showroom-spotlight"
-                  onClick={() => closeMenu(false)}
+                  onClick={() => {
+                    closeMenu(false);
+                    focusSectionTarget('showroom-spotlight', false);
+                  }}
                   className="btn-outlined"
                   style={{ fontSize: '11px', padding: '10px 18px' }}
                 >
@@ -441,8 +473,7 @@ export default function Navbar() {
                       type="button"
                       onClick={() => {
                         closeSearch(false);
-                        const el = document.getElementById('models');
-                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                        focusSectionTarget('models', true);
                       }}
                       style={{
                         display: 'block',
