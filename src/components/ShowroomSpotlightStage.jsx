@@ -253,6 +253,7 @@ export default function ShowroomSpotlightStage() {
     <section
       id="showroom-spotlight"
       ref={stageRef}
+      tabIndex={-1}
       onMouseMove={handleStageMouseMove}
       onMouseLeave={handleStageMouseLeave}
       aria-label="Showroom Spotlight Stage"
