@@ -71,10 +71,7 @@ function VehicleTile({ model, onSelectModel }) {
   // Scroll-linked parallax layer for gallery vehicle cards
   React.useEffect(() => {
     const isTest = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
-    if (isTest || prefersReducedMotion) {
-      setScrollParallax(0);
-      return;
-    }
+    if (isTest || prefersReducedMotion) return;
 
     let ticking = false;
     const calculateParallax = () => {
@@ -276,10 +273,7 @@ export default function ModelLineupSection({ onSelectModel }) {
   // Gallery multi-layer scroll-linked parallax (background & midground atmospheric depth)
   React.useEffect(() => {
     const isTest = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
-    if (isTest || prefersReducedMotion) {
-      setSectionScroll(0);
-      return;
-    }
+    if (isTest || prefersReducedMotion) return;
 
     let ticking = false;
     const handleScroll = () => {
