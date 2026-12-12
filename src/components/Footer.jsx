@@ -126,9 +126,10 @@ export default function Footer() {
               </div>
               <ul style={{ listStyle: 'none' }}>
                 {col.links.map((link, lIdx) => (
-                  <li key={lIdx} style={{ marginBottom: '12px' }}>
+                  <li key={lIdx} style={{ marginBottom: '0' }}>
                     <a
                       href="#models"
+                      className="footer-link"
                       style={{
                         fontSize: '13px',
                         color: 'var(--color-pearl-white)',
@@ -194,11 +195,11 @@ export default function Footer() {
           <div>
             © 2026 DEFENDER. JAGUAR LAND ROVER LIMITED. REGISTERED IN ENGLAND. ALL RIGHTS RESERVED.
           </div>
-          <div style={{ display: 'flex', gap: '20px' }}>
-            <a href="#" style={{ color: 'var(--color-steel-mid)' }}>PRIVACY STATEMENT</a>
-            <a href="#" style={{ color: 'var(--color-steel-mid)' }}>COOKIE POLICY</a>
-            <a href="#" style={{ color: 'var(--color-steel-mid)' }}>LEGAL NOTICE</a>
-            <a href="#" style={{ color: 'var(--color-steel-mid)' }}>WHISTLEBLOWING</a>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px' }}>
+            <a href="#" className="footer-link" style={{ color: 'var(--color-steel-mid)' }}>PRIVACY STATEMENT</a>
+            <a href="#" className="footer-link" style={{ color: 'var(--color-steel-mid)' }}>COOKIE POLICY</a>
+            <a href="#" className="footer-link" style={{ color: 'var(--color-steel-mid)' }}>LEGAL NOTICE</a>
+            <a href="#" className="footer-link" style={{ color: 'var(--color-steel-mid)' }}>WHISTLEBLOWING</a>
           </div>
         </div>
       </div>
