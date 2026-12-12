@@ -190,6 +190,25 @@ describe('Defender 3D Studio Configurator Integration Suite', () => {
       expect(screen.queryByTestId('studio-webgl-fallback')).not.toBeInTheDocument();
     });
 
+    it('keeps visible fallback banner when RETRY 3D VIEW is clicked and WebGL remains unavailable', () => {
+      const { container } = render(<StudioConfigurator />);
+      const canvas = container.querySelector('canvas.studio-3d-canvas');
+
+      act(() => {
+        canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+      });
+      expect(screen.getByTestId('studio-webgl-fallback')).toBeInTheDocument();
+
+      // In JSDOM, WebGLRenderingContext is unavailable; clicking RETRY must keep fallback visible
+      const retryBtn = screen.getByRole('button', { name: /RETRY 3D VIEW/i });
+      act(() => {
+        fireEvent.click(retryBtn);
+      });
+
+      expect(screen.getByTestId('studio-webgl-fallback')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /RETRY 3D VIEW/i })).toBeInTheDocument();
+    });
+
     it('renders with reduced motion awareness without throwing exceptions', () => {
       const { container } = render(<StudioConfigurator forceReducedMotion={true} />);
       expect(container.querySelector('canvas.studio-3d-canvas')).toBeInTheDocument();

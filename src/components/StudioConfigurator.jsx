@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Palette, Check, Sliders, Sparkles, RotateCw, Compass } from 'lucide-react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import { DRACOLoader, DRACO_GLTF_CONFIG } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { useReducedMotion } from '../utils/useReducedMotion';
 import { DEFENDER_PALETTE, parseSafeColor } from '../utils/defenderStudioConfig';
@@ -24,17 +24,67 @@ function safePlay(video, name = 'turntableVideo') {
   }
 }
 
-function isWebGLAvailable() {
-  if (typeof window === 'undefined') return false;
-  try {
-    const canvas = document.createElement('canvas');
-    return Boolean(
-      window.WebGLRenderingContext &&
-      (canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-    );
-  } catch {
-    return false;
+function isWebGLSupported() {
+  return typeof window !== 'undefined' && Boolean(window.WebGLRenderingContext);
+}
+
+const MATERIAL_TEXTURE_KEYS = [
+  'map',
+  'normalMap',
+  'roughnessMap',
+  'metalnessMap',
+  'aoMap',
+  'emissiveMap',
+  'alphaMap',
+  'bumpMap',
+  'displacementMap',
+  'envMap',
+  'lightMap',
+  'clearcoatMap',
+  'clearcoatNormalMap',
+  'clearcoatRoughnessMap',
+  'sheenColorMap',
+  'sheenRoughnessMap',
+  'specularIntensityMap',
+  'specularColorMap',
+  'transmissionMap',
+  'thicknessMap'
+];
+
+function disposeMaterial(mat, disposedTextures, disposedMaterials) {
+  if (!mat || disposedMaterials.has(mat)) return;
+  disposedMaterials.add(mat);
+  for (const key of MATERIAL_TEXTURE_KEYS) {
+    const tex = mat[key];
+    if (tex && typeof tex.dispose === 'function' && !disposedTextures.has(tex)) {
+      disposedTextures.add(tex);
+      tex.dispose();
+    }
   }
+  if (typeof mat.dispose === 'function') {
+    mat.dispose();
+  }
+}
+
+function disposeObject3D(root) {
+  if (!root) return;
+  const disposedGeometries = new Set();
+  const disposedMaterials = new Set();
+  const disposedTextures = new Set();
+  root.traverse((child) => {
+    if (!child.isMesh) return;
+    if (child.geometry && !disposedGeometries.has(child.geometry)) {
+      disposedGeometries.add(child.geometry);
+      child.geometry.dispose();
+    }
+    if (child.material) {
+      if (Array.isArray(child.material)) {
+        child.material.forEach((m) => disposeMaterial(m, disposedTextures, disposedMaterials));
+      } else {
+        disposeMaterial(child.material, disposedTextures, disposedMaterials);
+      }
+    }
+  });
 }
 
 function createContactShadowTexture() {
@@ -247,7 +297,7 @@ export default function StudioConfigurator({
   // Initialize Three.js Studio Scene, Lights, Controls, and Model
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !isWebGLAvailable()) return;
+    if (!canvas || !isWebGLSupported()) return;
 
     let disposed = false;
     isContextLostRef.current = false;
@@ -278,6 +328,10 @@ export default function StudioConfigurator({
       });
     } catch (err) {
       console.warn('[StudioConfigurator] WebGLRenderer creation fallback:', err);
+      isContextLostRef.current = true;
+      queueMicrotask(() => {
+        if (!disposed) setWebglContextLost(true);
+      });
       return;
     }
 
@@ -400,25 +454,15 @@ export default function StudioConfigurator({
 
     // 7. Load Draco-compressed 3D Defender GLB Model
     const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('/draco/gltf/');
+    dracoLoader.setDecoderPath(DRACO_GLTF_CONFIG);
+    dracoLoader.setWorkerLimit(isNarrowViewport ? 1 : 2);
     const loader = new GLTFLoader();
     loader.setDRACOLoader(dracoLoader);
     loader.load(
       modelUrl,
       (gltf) => {
         if (disposed) {
-          gltf.scene.traverse((child) => {
-            if (child.isMesh) {
-              if (child.geometry) child.geometry.dispose();
-              if (child.material) {
-                if (Array.isArray(child.material)) {
-                  child.material.forEach((m) => m.dispose());
-                } else {
-                  child.material.dispose();
-                }
-              }
-            }
-          });
+          disposeObject3D(gltf.scene);
           return;
         }
         const model = gltf.scene;
@@ -437,6 +481,7 @@ export default function StudioConfigurator({
 
         // Extract and configure car body paint materials
         const paintMats = [];
+        const replacedOriginals = new Set();
         const currentSpec = DEFENDER_PALETTE.find((s) => s.id === selectedPresetIdRef.current) || {};
         const initialThreeColor = parseSafeColor(currentColorRef.current);
 
@@ -445,7 +490,9 @@ export default function StudioConfigurator({
             const matName = (child.material.name || '').toLowerCase();
             // bodypaint_A__tinted and fuel cap
             if (matName.includes('bodypaint') || matName.includes('petro_cap')) {
-              const m = child.material.clone();
+              const original = child.material;
+              replacedOriginals.add(original);
+              const m = original.clone();
               // Remove baked cyan diffuse texture map so custom hex swatches are pure and vibrant
               m.map = null;
               m.color.copy(initialThreeColor);
@@ -455,6 +502,33 @@ export default function StudioConfigurator({
               child.material = m;
               paintMats.push(m);
             }
+          }
+        });
+
+        // Dispose replaced original paint materials and detached diffuse maps
+        const retainedTextures = new Set();
+        const retainedMaterials = new Set();
+        model.traverse((child) => {
+          if (child.isMesh && child.material) {
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            for (const mat of mats) {
+              retainedMaterials.add(mat);
+              for (const key of MATERIAL_TEXTURE_KEYS) {
+                if (mat[key]) retainedTextures.add(mat[key]);
+              }
+            }
+          }
+        });
+        replacedOriginals.forEach((orig) => {
+          if (!retainedMaterials.has(orig)) {
+            for (const key of MATERIAL_TEXTURE_KEYS) {
+              const tex = orig[key];
+              if (tex && !retainedTextures.has(tex) && typeof tex.dispose === 'function') {
+                retainedTextures.add(tex);
+                tex.dispose();
+              }
+            }
+            if (typeof orig.dispose === 'function') orig.dispose();
           }
         });
 
@@ -474,6 +548,8 @@ export default function StudioConfigurator({
       (err) => {
         if (disposed) return;
         console.error('[StudioConfigurator] Error loading 3D Defender model:', err);
+        setLoadingProgress(0);
+        setWebglContextLost(true);
       }
     );
 
@@ -560,18 +636,7 @@ export default function StudioConfigurator({
 
       if (modelRef.current) {
         scene.remove(modelRef.current);
-        modelRef.current.traverse((child) => {
-          if (child.isMesh) {
-            if (child.geometry) child.geometry.dispose();
-            if (child.material) {
-              if (Array.isArray(child.material)) {
-                child.material.forEach((m) => m.dispose());
-              } else {
-                child.material.dispose();
-              }
-            }
-          }
-        });
+        disposeObject3D(modelRef.current);
         modelRef.current = null;
       }
 
@@ -596,10 +661,16 @@ export default function StudioConfigurator({
   }, [isActive, webglContextLost]);
 
   const handleRetryWebGL = useCallback(() => {
+    if (!isWebGLSupported()) {
+      isContextLostRef.current = true;
+      setWebglContextLost(true);
+      return;
+    }
     isContextLostRef.current = false;
     setWebglContextLost(false);
     setIs3DReady(false);
     setLoadingProgress(0);
+    setCameraAngleIndex(0);
     setWebglRetryKey((prev) => prev + 1);
   }, []);
 
