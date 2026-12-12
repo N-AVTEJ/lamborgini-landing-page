@@ -1,7 +1,7 @@
 import React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import StageErrorBoundary from '../components/StageErrorBoundary';
 import App from '../App';
@@ -95,8 +95,9 @@ describe('Phase 4 cleanup, error boundary, video consistency & click-path fixes'
   it('Task E (CLICK-PATH-001): clicking EXPLORE MODEL DETAILS on a model card updates ShowroomSpotlightStage telemetry & label', () => {
     render(<App />);
 
+    const showroom = screen.getByLabelText('Showroom Spotlight Stage');
     expect(screen.getByTestId('showroom-active-model')).toHaveTextContent('SPECIAL VEHICLE OPERATIONS · SOLIHULL');
-    expect(screen.getByText('635 PS')).toBeInTheDocument();
+    expect(within(showroom).getByText('635 PS')).toBeInTheDocument();
 
     const exploreLinks = screen.getAllByRole('link', { name: /explore model details/i });
     expect(exploreLinks.length).toBe(5);
@@ -104,14 +105,14 @@ describe('Phase 4 cleanup, error boundary, video consistency & click-path fixes'
     // Index 1 = DEFENDER 110 (525 PS, 240 KM/H)
     fireEvent.click(exploreLinks[1]);
     expect(screen.getByTestId('showroom-active-model')).toHaveTextContent('DEFENDER 110 · SOLIHULL');
-    expect(screen.getByText('525 PS')).toBeInTheDocument();
-    expect(screen.getByText('240 KM/H')).toBeInTheDocument();
+    expect(within(showroom).getByText('525 PS')).toBeInTheDocument();
+    expect(within(showroom).getByText('240 KM/H')).toBeInTheDocument();
 
     // Index 4 = DEFENDER WORKS TROPHY (405 PS, 170 KM/H)
     fireEvent.click(exploreLinks[4]);
     expect(screen.getByTestId('showroom-active-model')).toHaveTextContent('DEFENDER WORKS TROPHY · SOLIHULL');
-    expect(screen.getByText('405 PS')).toBeInTheDocument();
-    expect(screen.getByText('170 KM/H')).toBeInTheDocument();
+    expect(within(showroom).getByText('405 PS')).toBeInTheDocument();
+    expect(within(showroom).getByText('170 KM/H')).toBeInTheDocument();
   });
 
   it('Task E (CLICK-PATH-004): clears pending rev-throttle timeout on unmount and engine shutdown', async () => {
