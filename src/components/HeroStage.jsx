@@ -189,8 +189,7 @@ export default function HeroStage({ forceReducedMotion } = {}) {
                 className="btn-giallo"
                 style={{
                   fontSize: '14px',
-                  padding: '16px 24px',
-                  color: 'var(--color-pearl-white)'
+                  padding: '16px 24px'
                 }}
               >
                 <span>{slide.actionText}</span>
@@ -225,50 +224,53 @@ export default function HeroStage({ forceReducedMotion } = {}) {
             </div>
 
             {/* Horizontal short lines with smooth 6s linear progress */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               {heroSlides.map((_, idx) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => setCurrentSlide(idx)}
                   aria-label={`Go to slide ${idx + 1}`}
-                  style={{
-                    position: 'relative',
-                    width: '40px',
-                    height: '2px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.28)',
-                    border: 'none',
-                    padding: 0,
-                    cursor: 'pointer',
-                    overflow: 'hidden'
-                  }}
+                  className="hero-pip-btn"
                 >
-                  {idx === currentSlide && (
-                    <span
-                      key={`pip-${currentSlide}`}
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        bottom: 0,
-                        width: '100%',
-                        backgroundColor: 'var(--color-pearl-white)',
-                        animation: prefersReducedMotion ? 'none' : 'heroPipProgress 6s linear forwards',
-                        animationPlayState: isPaused ? 'paused' : 'running'
-                      }}
-                    />
-                  )}
+                  <span
+                    style={{
+                      position: 'relative',
+                      display: 'block',
+                      width: '40px',
+                      height: '2px',
+                      backgroundColor: 'rgba(255, 255, 255, 0.28)',
+                      overflow: 'hidden'
+                    }}
+                  >
+                    {idx === currentSlide && (
+                      <span
+                        key={`pip-${currentSlide}`}
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          bottom: 0,
+                          width: '100%',
+                          backgroundColor: 'var(--color-pearl-white)',
+                          animation: prefersReducedMotion ? 'none' : 'heroPipProgress 6s linear forwards',
+                          animationPlayState: isPaused ? 'paused' : 'running'
+                        }}
+                      />
+                    )}
+                  </span>
                 </button>
               ))}
             </div>
 
             {/* Hexagonal Pause Button outlined in #ffffff */}
             <button
+              type="button"
               onClick={() => setIsPaused(!isPaused)}
               title={isPaused ? "Resume Carousel" : "Pause Carousel"}
               aria-label={isPaused ? "Play slide carousel" : "Pause slide carousel"}
+              className="hero-pause-btn"
               style={{
-                width: '36px',
-                height: '36px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -279,7 +281,7 @@ export default function HeroStage({ forceReducedMotion } = {}) {
               }}
             >
               {/* Hexagon outline SVG */}
-              <svg width="36" height="36" viewBox="0 0 40 40" style={{ position: 'absolute', inset: 0 }}>
+              <svg width="44" height="44" viewBox="0 0 40 40" style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
                 <polygon
                   points="20,2 36,11 36,29 20,38 4,29 4,11"
                   stroke="#ffffff"
@@ -287,7 +289,7 @@ export default function HeroStage({ forceReducedMotion } = {}) {
                   fill="transparent"
                 />
               </svg>
-              <span style={{ position: 'relative', zIndex: 2, color: '#ffffff' }}>
+              <span style={{ position: 'relative', zIndex: 2, color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                 {isPaused ? <Play size={14} fill="#ffffff" /> : <Pause size={14} fill="#ffffff" />}
               </span>
             </button>
@@ -309,6 +311,10 @@ export default function HeroStage({ forceReducedMotion } = {}) {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '44px',
+          minWidth: '44px',
+          padding: '4px 8px',
           gap: '8px',
           color: 'var(--color-pearl-white)',
           fontSize: '10px',
