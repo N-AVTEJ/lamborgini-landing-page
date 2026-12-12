@@ -433,7 +433,7 @@ export default function Navbar() {
             </div>
 
             {searchQuery && (
-              <div style={{ backgroundColor: 'var(--color-carbony-black)', border: '1px solid var(--color-graphite-border)', maxHeight: '360px', overflowY: 'auto' }}>
+              <div style={{ backgroundColor: 'var(--color-carbony-black)', border: '1px solid var(--color-graphite-border)', maxHeight: '360px', overflowY: 'auto', padding: '4px' }}>
                 {filteredLinks.length > 0 ? (
                   filteredLinks.map((item, idx) => (
                     <button
