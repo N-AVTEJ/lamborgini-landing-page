@@ -274,55 +274,29 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
       expect(posterImg).toHaveAttribute('src', '/videos/cockpit-interior-poster.jpg');
     });
 
-    it('mounts cockpit-door poster <img> when reduced motion is preferred before interior view', () => {
+    it('skips door-open phase immediately and mounts interior-poster under reduced motion even if startStatic={false}', () => {
       const { container } = render(<CockpitSequence forceReducedMotion={true} startStatic={false} />);
       const videos = container.querySelectorAll('video');
       expect(videos.length).toBe(0);
 
-      const posterImg = container.querySelector('img.cockpit-door-poster');
+      const posterImg = container.querySelector('img.cockpit-interior-poster');
       expect(posterImg).toBeInTheDocument();
-      expect(posterImg).toHaveAttribute('src', '/videos/cockpit-door-poster.jpg');
-    });
-
-    it('advances from door-poster to interior-poster under reduced motion without freezing', () => {
-      vi.useFakeTimers();
-      const { container } = render(<CockpitSequence forceReducedMotion={true} startStatic={false} />);
-      expect(container.querySelector('img.cockpit-door-poster')).toBeInTheDocument();
-
-      // Advance past reduced motion non-motion delay (400ms)
-      act(() => {
-        vi.advanceTimersByTime(450);
-      });
-
-      // Interior poster is displayed cleanly without fake HUD overlays
-      expect(container.querySelector('img.cockpit-interior-poster')).toBeInTheDocument();
-      expect(screen.queryByText('DEFENDER V8 CLUSTER')).not.toBeInTheDocument();
-
-      // Advances to idle online state
-      act(() => {
-        vi.advanceTimersByTime(650);
-      });
+      expect(posterImg).toHaveAttribute('src', '/videos/cockpit-interior-poster.jpg');
+      expect(container.querySelector('img.cockpit-door-poster')).not.toBeInTheDocument();
       expect(screen.getByText('COCKPIT SYSTEM ONLINE')).toBeInTheDocument();
+      expect(screen.queryByText('DEFENDER V8 CLUSTER')).not.toBeInTheDocument();
     });
 
-    it('handles replay sequence cleanly without freezing under reduced motion', () => {
-      vi.useFakeTimers();
+    it('keeps cockpit active at COCKPIT SYSTEM ONLINE on REPLAY SEQUENCE under reduced motion with zero animation', () => {
       const { container } = render(<CockpitSequence forceReducedMotion={true} />);
       const replayBtn = screen.getByRole('button', { name: /replay sequence/i });
 
-      // Click replay
-      act(() => {
-        fireEvent.click(replayBtn);
-      });
+      fireEvent.click(replayBtn);
 
-      // Resets to door poster briefly
-      expect(container.querySelector('img.cockpit-door-poster')).toBeInTheDocument();
-
-      // Advances to interior view cleanly
-      act(() => {
-        vi.advanceTimersByTime(450);
-      });
+      expect(container.querySelectorAll('video').length).toBe(0);
       expect(container.querySelector('img.cockpit-interior-poster')).toBeInTheDocument();
+      expect(container.querySelector('img.cockpit-door-poster')).not.toBeInTheDocument();
+      expect(screen.getByText('COCKPIT SYSTEM ONLINE')).toBeInTheDocument();
     });
 
     it('mounts poster <img> and ZERO <video> elements in DOM for Studio turntable when reduced motion is preferred', () => {
