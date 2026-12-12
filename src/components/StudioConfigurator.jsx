@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Palette, Check, Sliders, Sparkles, RotateCw, Compass } from 'lucide-react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { useReducedMotion } from '../utils/useReducedMotion';
 import { DEFENDER_PALETTE, parseSafeColor } from '../utils/defenderStudioConfig';
@@ -80,6 +81,8 @@ export default function StudioConfigurator({
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [isInteracting, setIsInteracting] = useState(false);
   const [cameraAngleIndex, setCameraAngleIndex] = useState(0);
+  const [webglContextLost, setWebglContextLost] = useState(false);
+  const [webglRetryKey, setWebglRetryKey] = useState(0);
 
   const colorInputRef = useRef(null);
   const turntableVideoRef = useRef(null);
@@ -117,6 +120,8 @@ export default function StudioConfigurator({
   const colorAnimIdRef = useRef(null);
   const cameraTransitionAnimIdRef = useRef(null);
   const current3DColorRef = useRef(parseSafeColor(initialColor));
+  const isContextLostRef = useRef(false);
+  const startRenderLoopRef = useRef(null);
 
   // Pause background turntable video when tab is inactive to preserve CPU, GPU & battery
   useEffect(() => {
@@ -206,14 +211,51 @@ export default function StudioConfigurator({
     };
   }, [currentColor, selectedPresetId, prefersReducedMotion]);
 
+  // WebGL Context Loss & Restoration Recovery (attached to canvas regardless of WebGL init state)
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const handleContextLost = (e) => {
+      e.preventDefault();
+      isContextLostRef.current = true;
+      if (animFrameIdRef.current) {
+        cancelAnimationFrame(animFrameIdRef.current);
+        animFrameIdRef.current = null;
+      }
+      setWebglContextLost(true);
+      console.warn('[StudioConfigurator] WebGL context lost — falling back to 2D studio configurator.');
+    };
+
+    const handleContextRestored = () => {
+      isContextLostRef.current = false;
+      setWebglContextLost(false);
+      if (isActiveRef.current && startRenderLoopRef.current) {
+        startRenderLoopRef.current();
+      }
+    };
+
+    canvas.addEventListener('webglcontextlost', handleContextLost, false);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored, false);
+
+    return () => {
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+    };
+  }, [webglRetryKey]);
+
   // Initialize Three.js Studio Scene, Lights, Controls, and Model
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !isWebGLAvailable()) return;
 
+    let disposed = false;
+    isContextLostRef.current = false;
+
     const stage = stageContainerRef.current || canvas.parentElement;
     const width = stage ? stage.clientWidth || 800 : 800;
     const height = stage ? stage.clientHeight || 500 : 500;
+    const isNarrowViewport = typeof window !== 'undefined' && window.innerWidth <= 768;
 
     // 1. Scene
     const scene = new THREE.Scene();
@@ -225,21 +267,21 @@ export default function StudioConfigurator({
     camera.lookAt(0, 0.75, 0);
     cameraRef.current = camera;
 
-    // 3. Renderer with high performance & alpha transparency over turntable video
+    // 3. Renderer with mobile-safe pixelRatio & alpha transparency over turntable video
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
         alpha: true,
         antialias: true,
-        powerPreference: 'high-performance'
+        powerPreference: isNarrowViewport ? 'default' : 'high-performance'
       });
     } catch (err) {
       console.warn('[StudioConfigurator] WebGLRenderer creation fallback:', err);
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isNarrowViewport ? 1.5 : 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -317,11 +359,12 @@ export default function StudioConfigurator({
 
     // Contact shadow texture on floor under Defender tires
     const shadowTex = createContactShadowTexture();
+    let shadowGeo = null;
+    let shadowMat = null;
     if (shadowTex) {
-      const shadowPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(6.6, 4.0),
-        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.88, depthWrite: false })
-      );
+      shadowGeo = new THREE.PlaneGeometry(6.6, 4.0);
+      shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.88, depthWrite: false });
+      const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
       shadowPlane.rotation.x = -Math.PI / 2;
       shadowPlane.position.y = 0.005;
       scene.add(shadowPlane);
@@ -355,22 +398,29 @@ export default function StudioConfigurator({
     controls.addEventListener('end', handleEnd);
     controlsRef.current = controls;
 
-    // WebGL Context Loss Recovery
-    const handleContextLost = (e) => {
-      e.preventDefault();
-      console.warn('[StudioConfigurator] WebGL context lost.');
-    };
-    const handleContextRestored = () => {
-      console.log('[StudioConfigurator] WebGL context restored.');
-    };
-    canvas.addEventListener('webglcontextlost', handleContextLost, false);
-    canvas.addEventListener('webglcontextrestored', handleContextRestored, false);
-
-    // 7. Load 3D Defender GLB Model
+    // 7. Load Draco-compressed 3D Defender GLB Model
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('/draco/gltf/');
     const loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
     loader.load(
       modelUrl,
       (gltf) => {
+        if (disposed) {
+          gltf.scene.traverse((child) => {
+            if (child.isMesh) {
+              if (child.geometry) child.geometry.dispose();
+              if (child.material) {
+                if (Array.isArray(child.material)) {
+                  child.material.forEach((m) => m.dispose());
+                } else {
+                  child.material.dispose();
+                }
+              }
+            }
+          });
+          return;
+        }
         const model = gltf.scene;
 
         // Auto-scale and center model so tires sit precisely at Y = 0 on turntable disc
@@ -416,32 +466,45 @@ export default function StudioConfigurator({
         setLoadingProgress(100);
       },
       (xhr) => {
+        if (disposed) return;
         if (xhr.total && xhr.total > 0) {
           setLoadingProgress(Math.min(99, Math.round((xhr.loaded / xhr.total) * 100)));
         }
       },
       (err) => {
+        if (disposed) return;
         console.error('[StudioConfigurator] Error loading 3D Defender model:', err);
       }
     );
 
-    // 8. Render & Turntable Loop
-    const renderLoop = () => {
-      if (controlsRef.current) {
-        controlsRef.current.update();
-      }
-      if (rendererRef.current && sceneRef.current && cameraRef.current) {
-        rendererRef.current.render(sceneRef.current, cameraRef.current);
-      }
+    // 8. Render & Turntable Loop (guarded against context loss and inactive tabs)
+    const startRenderLoop = () => {
+      if (disposed || isContextLostRef.current || animFrameIdRef.current) return;
+      const renderLoop = () => {
+        if (disposed || isContextLostRef.current) {
+          animFrameIdRef.current = null;
+          return;
+        }
+        if (controlsRef.current) {
+          controlsRef.current.update();
+        }
+        if (rendererRef.current && sceneRef.current && cameraRef.current) {
+          rendererRef.current.render(sceneRef.current, cameraRef.current);
+        }
+        animFrameIdRef.current = requestAnimationFrame(renderLoop);
+      };
       animFrameIdRef.current = requestAnimationFrame(renderLoop);
     };
+    startRenderLoopRef.current = startRenderLoop;
 
-    animFrameIdRef.current = requestAnimationFrame(renderLoop);
+    if (isActiveRef.current) {
+      startRenderLoop();
+    }
 
     // 9. Resize Observer
     const handleResize = () => {
       const stage = stageContainerRef.current || canvas.parentElement;
-      if (!stage || !cameraRef.current || !rendererRef.current) return;
+      if (!stage || !cameraRef.current || !rendererRef.current || isContextLostRef.current) return;
       const w = stage.clientWidth || 800;
       const h = stage.clientHeight || 500;
       cameraRef.current.aspect = w / h;
@@ -458,6 +521,8 @@ export default function StudioConfigurator({
 
     // Cleanup on unmount
     return () => {
+      disposed = true;
+      startRenderLoopRef.current = null;
       if (animFrameIdRef.current) {
         cancelAnimationFrame(animFrameIdRef.current);
         animFrameIdRef.current = null;
@@ -474,8 +539,17 @@ export default function StudioConfigurator({
         resizeObserver.disconnect();
       }
       window.removeEventListener('resize', handleResize);
-      canvas.removeEventListener('webglcontextlost', handleContextLost);
-      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+
+      dracoLoader.dispose();
+      stageDiscGeo.dispose();
+      stageDiscMat.dispose();
+      rimGeo.dispose();
+      rimMat.dispose();
+      floorGeo.dispose();
+      floorMat.dispose();
+      if (shadowGeo) shadowGeo.dispose();
+      if (shadowMat) shadowMat.dispose();
+      if (shadowTex) shadowTex.dispose();
 
       if (controlsRef.current) {
         controlsRef.current.removeEventListener('start', handleStart);
@@ -508,29 +582,26 @@ export default function StudioConfigurator({
         rendererRef.current = null;
       }
     };
-  }, [modelUrl]);
+  }, [modelUrl, webglRetryKey]);
 
-  // Pause render loop when inactive to conserve resources
+  // Pause render loop when inactive or context lost to conserve resources
   useEffect(() => {
     if (!rendererRef.current || !sceneRef.current || !cameraRef.current) return;
-    if (isActive) {
-      if (!animFrameIdRef.current) {
-        const renderLoop = () => {
-          if (controlsRef.current) controlsRef.current.update();
-          if (rendererRef.current && sceneRef.current && cameraRef.current) {
-            rendererRef.current.render(sceneRef.current, cameraRef.current);
-          }
-          animFrameIdRef.current = requestAnimationFrame(renderLoop);
-        };
-        animFrameIdRef.current = requestAnimationFrame(renderLoop);
-      }
-    } else {
-      if (animFrameIdRef.current) {
-        cancelAnimationFrame(animFrameIdRef.current);
-        animFrameIdRef.current = null;
-      }
+    if (isActive && !isContextLostRef.current) {
+      startRenderLoopRef.current?.();
+    } else if (animFrameIdRef.current) {
+      cancelAnimationFrame(animFrameIdRef.current);
+      animFrameIdRef.current = null;
     }
-  }, [isActive]);
+  }, [isActive, webglContextLost]);
+
+  const handleRetryWebGL = useCallback(() => {
+    isContextLostRef.current = false;
+    setWebglContextLost(false);
+    setIs3DReady(false);
+    setLoadingProgress(0);
+    setWebglRetryKey((prev) => prev + 1);
+  }, []);
 
   const handleSelectPreset = (swatch) => {
     if (onSelectPreset) {
@@ -617,6 +688,8 @@ export default function StudioConfigurator({
     badge: 'SPECIAL VEHICLE OPERATIONS BESPOKE SPEC'
   };
 
+  const show3DLayer = is3DReady && !webglContextLost;
+
   return (
     <div
       ref={containerRef}
@@ -624,12 +697,9 @@ export default function StudioConfigurator({
       style={{
         position: 'relative',
         width: '100%',
-        height: '100%',
         backgroundColor: '#0c0c0c',
-        overflow: 'hidden',
         display: 'flex',
-        flexDirection: 'column',
-        touchAction: 'none'
+        flexDirection: 'column'
       }}
     >
       {/* Studio Turntable Stage Visual Canvas */}
@@ -639,15 +709,13 @@ export default function StudioConfigurator({
         style={{
           position: 'relative',
           width: '100%',
-          flex: 1,
-          minHeight: '380px',
           overflow: 'hidden',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center'
         }}
       >
-        {/* Layer 1: studio-turntable background loop video / poster (Active before 3D loads & as JSDOM fallback) */}
+        {/* Layer 1: studio-turntable background loop video / poster (Active before 3D loads, on WebGL context loss, & as JSDOM fallback) */}
         <div
           className="studio-turntable-base-layer"
           style={{
@@ -655,7 +723,7 @@ export default function StudioConfigurator({
             inset: 0,
             overflow: 'hidden',
             zIndex: 1,
-            opacity: is3DReady ? 0 : 1,
+            opacity: show3DLayer ? 0 : 1,
             transition: 'opacity 0.6s ease'
           }}
         >
@@ -723,7 +791,7 @@ export default function StudioConfigurator({
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 2,
-            opacity: is3DReady ? 0 : 1,
+            opacity: show3DLayer ? 0 : 1,
             pointerEvents: 'none',
             transition: 'opacity 0.5s ease'
           }}
@@ -803,6 +871,7 @@ export default function StudioConfigurator({
 
         {/* Layer 3: Interactive Three.js 3D WebGL Canvas */}
         <canvas
+          key={webglRetryKey}
           ref={canvasRef}
           className="studio-3d-canvas"
           data-testid="studio-3d-canvas"
@@ -812,14 +881,63 @@ export default function StudioConfigurator({
             width: '100%',
             height: '100%',
             zIndex: 4,
+            opacity: webglContextLost ? 0 : 1,
+            pointerEvents: webglContextLost ? 'none' : 'auto',
             cursor: isInteracting ? 'grabbing' : 'grab',
             touchAction: 'none'
           }}
           aria-label="Interactive 3D Land Rover Defender Canvas with OrbitControls"
         />
 
+        {/* Visible WebGL Context Lost Recovery Banner */}
+        {webglContextLost && (
+          <div
+            className="studio-webgl-fallback"
+            data-testid="studio-webgl-fallback"
+            role="status"
+            style={{
+              position: 'absolute',
+              bottom: '12px',
+              left: '12px',
+              right: '12px',
+              zIndex: 18,
+              backgroundColor: 'rgba(12, 12, 12, 0.92)',
+              border: '1px solid var(--color-giallo-vivo)',
+              padding: '10px 14px',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px'
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+              <span style={{ fontSize: '11px', color: 'var(--color-giallo-vivo)', letterSpacing: '0.04em' }}>
+                3D GPU CONTEXT PAUSED · 2D STUDIO FALLBACK ACTIVE
+              </span>
+              <span style={{ fontSize: '10px', color: 'var(--color-steel-mid)', letterSpacing: '0.03em' }}>
+                PAINT SWATCHES REMAIN FULLY INTERACTIVE
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleRetryWebGL}
+              className="btn-outlined spec-chip-tactile"
+              style={{
+                padding: '6px 12px',
+                fontSize: '10px',
+                color: 'var(--color-pearl-white)',
+                borderColor: 'var(--color-pearl-white)',
+                cursor: 'pointer'
+              }}
+            >
+              RETRY 3D VIEW
+            </button>
+          </div>
+        )}
+
         {/* 3D Model Loading HUD Badge */}
-        {!is3DReady && loadingProgress > 0 && loadingProgress < 100 && (
+        {!is3DReady && !webglContextLost && loadingProgress > 0 && loadingProgress < 100 && (
           <div
             className="studio-3d-loading-hud"
             style={{
@@ -854,130 +972,117 @@ export default function StudioConfigurator({
           </div>
         )}
 
-        {/* Studio Top Paintwork Telemetry HUD Badge */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '24px',
-            left: '24px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '6px',
-            zIndex: 15,
-            pointerEvents: 'none'
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: 'rgba(20, 20, 20, 0.88)',
-              border: '1px solid var(--color-graphite-border)',
-              padding: '8px 14px',
-              fontSize: '11px',
-              color: 'var(--color-pearl-white)',
-              letterSpacing: '0.0230em',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}
-          >
-            <span
+        {/* Unified Studio Top HUD Bar — prevents left/right badge overlap on narrow viewports */}
+        <div className="studio-hud-top-bar">
+          {/* Studio Top Paintwork Telemetry HUD Badge */}
+          <div className="studio-hud-paint-badge">
+            <div
               style={{
-                width: '10px',
-                height: '10px',
-                backgroundColor: currentColor,
-                border: '1px solid rgba(255, 255, 255, 0.4)',
-                transition: 'background-color 400ms ease'
+                backgroundColor: 'rgba(20, 20, 20, 0.88)',
+                border: '1px solid var(--color-graphite-border)',
+                padding: '7px 12px',
+                fontSize: '11px',
+                color: 'var(--color-pearl-white)',
+                letterSpacing: '0.0230em',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px'
               }}
-            />
-            <span>{currentSwatchInfo.name}</span>
-          </div>
-          <div style={{ fontSize: '10px', color: 'var(--color-steel-mid)', letterSpacing: '0.04em' }}>
-            {currentSwatchInfo.badge}
-          </div>
-        </div>
-
-        {/* 2D Studio Photography & 3D Interactive Badge */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '20px',
-            right: '20px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            zIndex: 15
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: 'rgba(0, 0, 0, 0.75)',
-              border: '1px solid var(--color-graphite-border)',
-              padding: '6px 12px',
-              fontSize: '10px',
-              color: 'var(--color-steel-mid)',
-              letterSpacing: '0.03em',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            <Sparkles size={11} color="var(--color-giallo-vivo)" />
-            <span>
-              {is3DReady
-                ? 'SOLIHULL STUDIO SPECIFICATION · 3D REAL-TIME CONFIGURATOR'
-                : 'SOLIHULL STUDIO SPECIFICATION · 2D BESPOKE COLOR CONFIGURATOR'}
-            </span>
-          </div>
-
-          {/* 3D Orbit & Camera Switcher Controls */}
-          {is3DReady && (
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <button
-                onClick={handleCycleCameraView}
-                className="btn-outlined spec-chip-tactile"
-                title="Cycle Camera Viewpoints"
-                aria-label="Cycle 3D camera angles"
+            >
+              <span
                 style={{
-                  padding: '6px 10px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  fontSize: '10px',
-                  color: 'var(--color-pearl-white)',
-                  backgroundColor: 'rgba(20, 20, 20, 0.85)',
-                  cursor: 'pointer'
+                  width: '10px',
+                  height: '10px',
+                  backgroundColor: currentColor,
+                  border: '1px solid rgba(255, 255, 255, 0.4)',
+                  transition: 'background-color 400ms ease',
+                  flexShrink: 0
                 }}
-              >
-                <Compass size={11} color="var(--color-giallo-vivo)" />
-                <span>VIEW ANGLE</span>
-              </button>
-
-              <button
-                onClick={handleResetCamera}
-                className="btn-outlined spec-chip-tactile"
-                title="Reset Camera to Front 3/4 Stance"
-                aria-label="Reset 3D camera to default angle"
-                style={{
-                  padding: '6px 10px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                  fontSize: '10px',
-                  color: 'var(--color-steel-mid)',
-                  backgroundColor: 'rgba(20, 20, 20, 0.85)',
-                  cursor: 'pointer'
-                }}
-              >
-                <RotateCw size={11} />
-                <span>RESET</span>
-              </button>
+              />
+              <span>{currentSwatchInfo.name}</span>
             </div>
-          )}
+            <div
+              className="studio-hud-paint-subtext"
+              style={{ fontSize: '10px', color: 'var(--color-steel-mid)', letterSpacing: '0.04em' }}
+            >
+              {currentSwatchInfo.badge}
+            </div>
+          </div>
+
+          {/* 2D Studio Photography & 3D Interactive Badge + Camera Controls */}
+          <div className="studio-hud-spec-group">
+            <div
+              className="studio-hud-spec-label"
+              style={{
+                backgroundColor: 'rgba(0, 0, 0, 0.75)',
+                border: '1px solid var(--color-graphite-border)',
+                padding: '6px 12px',
+                fontSize: '10px',
+                color: 'var(--color-steel-mid)',
+                letterSpacing: '0.03em',
+                alignItems: 'center',
+                gap: '6px'
+              }}
+            >
+              <Sparkles size={11} color="var(--color-giallo-vivo)" />
+              <span>
+                {show3DLayer
+                  ? 'SOLIHULL STUDIO SPECIFICATION · 3D REAL-TIME CONFIGURATOR'
+                  : 'SOLIHULL STUDIO SPECIFICATION · 2D BESPOKE COLOR CONFIGURATOR'}
+              </span>
+            </div>
+
+            {/* 3D Orbit & Camera Switcher Controls */}
+            {show3DLayer && (
+              <div className="studio-hud-camera-controls" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <button
+                  onClick={handleCycleCameraView}
+                  className="btn-outlined spec-chip-tactile"
+                  title="Cycle Camera Viewpoints"
+                  aria-label="Cycle 3D camera angles"
+                  style={{
+                    padding: '6px 10px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    fontSize: '10px',
+                    color: 'var(--color-pearl-white)',
+                    backgroundColor: 'rgba(20, 20, 20, 0.85)',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Compass size={11} color="var(--color-giallo-vivo)" />
+                  <span>VIEW ANGLE</span>
+                </button>
+
+                <button
+                  onClick={handleResetCamera}
+                  className="btn-outlined spec-chip-tactile"
+                  title="Reset Camera to Front 3/4 Stance"
+                  aria-label="Reset 3D camera to default angle"
+                  style={{
+                    padding: '6px 10px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    fontSize: '10px',
+                    color: 'var(--color-steel-mid)',
+                    backgroundColor: 'rgba(20, 20, 20, 0.85)',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <RotateCw size={11} />
+                  <span>RESET</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* 3D Orbit Interaction Guide Pill */}
-        {is3DReady && (
+        {show3DLayer && (
           <div
+            className="studio-orbit-hint"
             style={{
               position: 'absolute',
               bottom: '16px',

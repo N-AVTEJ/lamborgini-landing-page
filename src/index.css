@@ -793,3 +793,186 @@ img, video {
   }
 }
 
+/* Showroom Stage, Studio, Cockpit & Control Bar Responsive Layout */
+.shared-staging-canvas {
+  aspect-ratio: 16 / 9;
+  max-height: 680px;
+  overflow: hidden;
+}
+
+.staging-layer-studio {
+  position: absolute;
+  inset: 0;
+}
+
+.studio-configurator-wrap {
+  height: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.studio-turntable-stage {
+  flex: 1;
+  min-height: 0;
+}
+
+.stage-perspective-badge-wrap {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+}
+
+.stage-perspective-badge {
+  padding: 8px 14px;
+  font-size: 11px;
+}
+
+.cockpit-hud-controls {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 20;
+}
+
+.cockpit-replay-btn,
+.cockpit-status-badge {
+  font-size: 11px;
+  padding: 8px 14px;
+}
+
+.studio-hud-top-bar {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.studio-hud-paint-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.studio-hud-spec-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.studio-hud-spec-label {
+  display: inline-flex;
+}
+
+.showroom-control-bar {
+  padding: 24px 32px;
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .shared-staging-canvas {
+    min-height: 220px;
+  }
+
+  .shared-staging-canvas.studio-active {
+    aspect-ratio: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .staging-layer-studio.is-active {
+    position: relative;
+    inset: auto;
+    height: auto;
+  }
+
+  .studio-configurator-wrap {
+    height: auto;
+    overflow: visible;
+    touch-action: pan-y;
+  }
+
+  .studio-turntable-stage {
+    flex: none;
+    aspect-ratio: 4 / 3;
+    min-height: 260px;
+    max-height: 360px;
+  }
+
+  .studio-configurator-toolbar {
+    padding: 14px 16px !important;
+    gap: 12px !important;
+  }
+
+  .stage-perspective-badge-wrap {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+  }
+
+  .stage-perspective-badge {
+    padding: 6px 10px;
+    font-size: 10px;
+  }
+
+  .cockpit-hud-controls {
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .cockpit-replay-btn,
+  .cockpit-status-badge {
+    font-size: 10px;
+    padding: 6px 10px;
+  }
+
+  .studio-hud-top-bar {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .studio-hud-spec-group {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .studio-hud-spec-label {
+    display: none;
+  }
+
+  .studio-orbit-hint {
+    bottom: 10px !important;
+    right: 10px !important;
+    font-size: 9px !important;
+    padding: 4px 8px !important;
+  }
+
+  .showroom-control-bar {
+    padding: 16px;
+    gap: 16px;
+  }
+}
+
+

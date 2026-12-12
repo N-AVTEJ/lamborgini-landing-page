@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { ArrowRight, Play, Square, Activity } from 'lucide-react';
 import { defenderV8Engine } from '../utils/engineAudio';
 import CockpitSequence from './CockpitSequence';
-import StudioConfigurator from './StudioConfigurator';
 import AeroShowreelStage from './AeroShowreelStage';
+
+const StudioConfigurator = lazy(() => import('./StudioConfigurator'));
 
 // Smooth Count-Up Telemetry Metric Component
 function TelemetryCard({ label, unit, subtext, targetNumber, decimals = 0 }) {
@@ -112,6 +113,7 @@ export default function ShowroomSpotlightStage() {
   const [peakRPM, setPeakRPM] = useState(0);
   const [studioColor, setStudioColor] = useState('#ffc000');
   const [studioPresetId, setStudioPresetId] = useState('giallo-vivo');
+  const [hasOpenedStudio, setHasOpenedStudio] = useState(false);
   const [cockpitDoorPreload, setCockpitDoorPreload] = useState('metadata');
   const [cockpitReplayTrigger, setCockpitReplayTrigger] = useState(0);
   const switchTimerRef = useRef(null);
@@ -146,6 +148,9 @@ export default function ShowroomSpotlightStage() {
   };
 
   const handleSelectAngle = (newAngle) => {
+    if (newAngle === 'studio') {
+      setHasOpenedStudio(true);
+    }
     if (newAngle === currentAngleRef.current) return;
     const prev = currentAngleRef.current;
     currentAngleRef.current = newAngle;
@@ -345,13 +350,10 @@ export default function ShowroomSpotlightStage() {
         >
           {/* Main Visual Display: Shared-Element Staging Canvas with Zero-Blank Crossfade */}
           <div
-            className="shared-staging-canvas"
+            className={`shared-staging-canvas${currentAngle === 'studio' ? ' studio-active' : ''}`}
             style={{
               position: 'relative',
               width: '100%',
-              aspectRatio: '16/9',
-              maxHeight: '680px',
-              overflow: 'hidden',
               backgroundColor: '#000000'
             }}
           >
@@ -392,11 +394,10 @@ export default function ShowroomSpotlightStage() {
               />
             </div>
 
-            {/* Perspective Layer 3: STUDIO 2D Configurator */}
+            {/* Perspective Layer 3: STUDIO 3D Configurator (Lazy-loaded on first tab open) */}
             <div
+              className={`staging-layer-studio${currentAngle === 'studio' ? ' is-active' : ''}`}
               style={{
-                position: 'absolute',
-                inset: 0,
                 opacity: currentAngle === 'studio' ? 1 : 0,
                 transform: currentAngle === 'studio' ? 'scale(1)' : 'scale(1.02)',
                 transition: 'opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1)',
@@ -404,27 +405,52 @@ export default function ShowroomSpotlightStage() {
                 zIndex: currentAngle === 'studio' ? 4 : (previousAngle === 'studio' ? 3 : 1)
               }}
             >
-              <StudioConfigurator
-                isActive={currentAngle === 'studio'}
-                currentColor={studioColor}
-                onColorChange={(hex) => {
-                  setStudioColor(hex);
-                  setStudioPresetId('custom');
-                }}
-                selectedPresetId={studioPresetId}
-                onSelectPreset={(swatch) => {
-                  setStudioPresetId(swatch.id);
-                  setStudioColor(swatch.hex);
-                }}
-              />
+              {hasOpenedStudio && (
+                <Suspense
+                  fallback={
+                    <div
+                      className="studio-suspense-fallback"
+                      role="status"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        minHeight: '300px',
+                        backgroundColor: '#0c0c0c',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '10px',
+                        color: 'var(--color-pearl-white)',
+                        fontSize: '11px',
+                        letterSpacing: '0.04em'
+                      }}
+                    >
+                      <span>LOADING SOLIHULL 3D STUDIO...</span>
+                    </div>
+                  }
+                >
+                  <StudioConfigurator
+                    isActive={currentAngle === 'studio'}
+                    currentColor={studioColor}
+                    onColorChange={(hex) => {
+                      setStudioColor(hex);
+                      setStudioPresetId('custom');
+                    }}
+                    selectedPresetId={studioPresetId}
+                    onSelectPreset={(swatch) => {
+                      setStudioPresetId(swatch.id);
+                      setStudioColor(swatch.hex);
+                    }}
+                  />
+                </Suspense>
+              )}
             </div>
 
             {/* Stage Mode & Perspective Badges */}
             <div
+              className={`stage-perspective-badge-wrap${currentAngle === 'cockpit' ? ' is-cockpit' : ''}`}
               style={{
-                position: 'absolute',
-                top: '24px',
-                left: '24px',
                 display: currentAngle === 'studio' ? 'none' : 'flex',
                 gap: '12px',
                 zIndex: 10,
@@ -432,11 +458,10 @@ export default function ShowroomSpotlightStage() {
               }}
             >
               <div
+                className="stage-perspective-badge"
                 style={{
                   backgroundColor: 'rgba(24, 24, 24, 0.85)',
                   border: '1px solid var(--color-graphite-border)',
-                  padding: '8px 14px',
-                  fontSize: '11px',
                   color: 'var(--color-pearl-white)',
                   letterSpacing: '0.0230em'
                 }}
@@ -537,15 +562,14 @@ export default function ShowroomSpotlightStage() {
 
           {/* Interactive Showroom Control Bar */}
           <div
+            className="showroom-control-bar"
             style={{
-              padding: '24px 32px',
               backgroundColor: 'var(--color-carbony-black)',
               borderTop: '1px solid var(--color-graphite-border)',
               display: 'flex',
               flexWrap: 'wrap',
               justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: '24px'
+              alignItems: 'center'
             }}
           >
             {/* Camera / Angle Selector */}
@@ -584,7 +608,10 @@ export default function ShowroomSpotlightStage() {
             </div>
 
             {/* Lighting Mode Selector */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div
+              className="showroom-spotlight-controls"
+              style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}
+            >
               <span style={{ fontSize: '11px', color: 'var(--color-steel-mid)', marginRight: '8px' }}>
                 SPOTLIGHT:
               </span>
@@ -612,7 +639,7 @@ export default function ShowroomSpotlightStage() {
             </div>
 
             {/* Engine Audio Synthesizer Controls */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <button
                 onClick={handleToggleEngine}
                 className="btn-outlined spec-chip-tactile"

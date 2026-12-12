@@ -378,27 +378,15 @@ export default function CockpitSequence({
       </div>
 
       {/* Floating Tactical Overlay: Replay Control & Spec Badges */}
-      <div
-        style={{
-          position: 'absolute',
-          top: '20px',
-          right: '20px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          zIndex: 20
-        }}
-      >
+      <div className="cockpit-hud-controls">
         <button
           onClick={handleReplay}
-          className="btn-outlined spec-chip-tactile"
+          className="btn-outlined spec-chip-tactile cockpit-replay-btn"
           title="Replay scripted cockpit power-up sequence"
           style={{
             backgroundColor: 'rgba(0, 0, 0, 0.85)',
             border: '1px solid var(--color-graphite-border)',
             color: 'var(--color-pearl-white)',
-            fontSize: '11px',
-            padding: '8px 14px',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
@@ -410,11 +398,10 @@ export default function CockpitSequence({
         </button>
 
         <div
+          className="cockpit-status-badge"
           style={{
             backgroundColor: 'rgba(24, 24, 24, 0.85)',
             border: '1px solid var(--color-graphite-border)',
-            padding: '8px 14px',
-            fontSize: '11px',
             color: 'var(--color-pearl-white)',
             letterSpacing: '0.0230em',
             display: 'inline-flex',

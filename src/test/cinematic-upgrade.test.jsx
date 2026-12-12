@@ -125,13 +125,13 @@ describe('Problem 3: Studio 2D Configurator Component', () => {
     expect(bodyTint).toHaveStyle({ maskImage: 'url(/images/defender-body-mask.png)' });
   });
 
-  it('correctly updates preset state to custom when choosing a custom hex in Showroom stage', () => {
+  it('correctly updates preset state to custom when choosing a custom hex in Showroom stage', async () => {
     render(<ShowroomSpotlightStage />);
     const studioBtn = screen.getByRole('button', { name: /STUDIO/i });
     fireEvent.click(studioBtn);
 
-    // First select Fuji White
-    const fujiBtn = screen.getByRole('button', { name: /Select FUJI WHITE/i });
+    // First select Fuji White (awaits React.lazy StudioConfigurator load)
+    const fujiBtn = await screen.findByRole('button', { name: /Select FUJI WHITE/i });
     fireEvent.click(fujiBtn);
     expect(screen.getByText('HIGH-CONTRAST ARCTIC SPEC')).toBeInTheDocument();
 
@@ -161,15 +161,15 @@ describe('Problem 4: Zero-Blank Crossfade & Shared-Element Transitions', () => {
     expect(container.querySelector('.cockpit-sequence-container')).toBeInTheDocument();
   });
 
-  it('seamlessly transitions from COCKPIT to STUDIO and shows 3D configurator', () => {
+  it('seamlessly transitions from COCKPIT to STUDIO and shows 3D configurator', async () => {
     const { container } = render(<ShowroomSpotlightStage />);
 
     const studioBtn = screen.getByRole('button', { name: /STUDIO/i });
     fireEvent.click(studioBtn);
 
     expect(screen.getByText('CARPATHIAN GREY SATIN FINISH')).toBeInTheDocument();
+    expect(await screen.findByText(/SVO BESPOKE PAINTWORK:/i)).toBeInTheDocument();
     expect(container.querySelector('.studio-configurator-wrap')).toBeInTheDocument();
-    expect(screen.getByText(/SVO BESPOKE PAINTWORK:/i)).toBeInTheDocument();
   });
 
   it('retains the softened multi-layer volumetric beam and secondary floor specular pool', () => {
@@ -180,7 +180,7 @@ describe('Problem 4: Zero-Blank Crossfade & Shared-Element Transitions', () => {
     expect(container.querySelector('.showroom-floor-pool')).toBeInTheDocument();
   });
 
-  it('persists customized car paint in STUDIO across tab switches to AERO and back', () => {
+  it('persists customized car paint in STUDIO across tab switches to AERO and back', async () => {
     render(<ShowroomSpotlightStage />);
 
     // Switch to STUDIO
@@ -188,7 +188,7 @@ describe('Problem 4: Zero-Blank Crossfade & Shared-Element Transitions', () => {
     fireEvent.click(studioBtn);
 
     // Pick TASMAN BLUE
-    const tasmanBtn = screen.getByRole('button', { name: /Select TASMAN BLUE/i });
+    const tasmanBtn = await screen.findByRole('button', { name: /Select TASMAN BLUE/i });
     fireEvent.click(tasmanBtn);
 
     expect(screen.getByText(/CUSTOM HEX: #2E434F/i)).toBeInTheDocument();

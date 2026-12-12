@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import fs from 'fs';
 import path from 'path';
 import * as THREE from 'three';
@@ -10,23 +10,32 @@ import { DEFENDER_PALETTE, applyDefender3DPaint, parseSafeColor } from '../utils
 
 describe('Defender 3D Studio Configurator Integration Suite', () => {
   describe('1. Model Asset Integrity', () => {
-    it('verifies public/models/land_rover_defender.glb exists, has valid size and valid GLTF binary header', () => {
+    it('verifies public/models/land_rover_defender.glb exists, is Draco-compressed with valid GLTF binary header and paint materials', () => {
       const modelPath = path.resolve(process.cwd(), 'public/models/land_rover_defender.glb');
       expect(fs.existsSync(modelPath)).toBe(true);
 
       const stats = fs.statSync(modelPath);
-      expect(stats.size).toBeGreaterThan(25000000); // ~29.7MB
+      expect(stats.size).toBeGreaterThan(1000000); // > 1MB real 3D model
+      expect(stats.size).toBeLessThan(10000000); // Draco + WebP compressed (< 10MB, down from 29.68MB)
 
-      const fd = fs.openSync(modelPath, 'r');
-      const header = Buffer.alloc(12);
-      fs.readSync(fd, header, 0, 12, 0);
-      fs.closeSync(fd);
-
-      const magic = header.readUInt32LE(0);
-      const version = header.readUInt32LE(4);
+      const buf = fs.readFileSync(modelPath);
+      const magic = buf.readUInt32LE(0);
+      const version = buf.readUInt32LE(4);
       // 'glTF' in hex is 0x46546C67
       expect(magic).toBe(0x46546c67);
       expect(version).toBe(2);
+
+      // Verify KHR_draco_mesh_compression extension & bodypaint materials are intact
+      const jsonLen = buf.readUInt32LE(12);
+      const gltfJson = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8'));
+      expect(gltfJson.extensionsUsed).toContain('KHR_draco_mesh_compression');
+      const matNames = (gltfJson.materials || []).map((m) => m.name);
+      expect(matNames).toContain('bodypaint_A__tinted');
+      expect(matNames).toContain('petro_cap');
+
+      // Duplicate root GLB must be removed
+      const rootDuplicatePath = path.resolve(process.cwd(), 'land_rover_defender.glb');
+      expect(fs.existsSync(rootDuplicatePath)).toBe(false);
     });
   });
 
@@ -127,28 +136,58 @@ describe('Defender 3D Studio Configurator Integration Suite', () => {
   });
 
   describe('4. Showroom Spotlight Stage Perspective Integration', () => {
-    it('seamlessly mounts 3D Studio canvas when switching to STUDIO perspective', () => {
+    it('does not mount StudioConfigurator or 3D canvas until STUDIO tab is opened', () => {
+      const { container } = render(<ShowroomSpotlightStage />);
+      expect(container.querySelector('canvas.studio-3d-canvas')).not.toBeInTheDocument();
+      expect(container.querySelector('.studio-configurator-wrap')).not.toBeInTheDocument();
+    });
+
+    it('seamlessly lazy-mounts 3D Studio canvas when switching to STUDIO perspective', async () => {
       const { container } = render(<ShowroomSpotlightStage />);
 
       const studioBtn = screen.getByRole('button', { name: /STUDIO/i });
       fireEvent.click(studioBtn);
 
+      expect(await screen.findByText('SVO BESPOKE PAINTWORK:')).toBeInTheDocument();
       const canvas = container.querySelector('canvas.studio-3d-canvas');
       expect(canvas).toBeInTheDocument();
-      expect(screen.getByText('SVO BESPOKE PAINTWORK:')).toBeInTheDocument();
     });
 
-    it('persists color swatches and updates HUD badge in Showroom stage', () => {
+    it('persists color swatches and updates HUD badge in Showroom stage', async () => {
       render(<ShowroomSpotlightStage />);
 
       const studioBtn = screen.getByRole('button', { name: /STUDIO/i });
       fireEvent.click(studioBtn);
 
       // Switch to Tasman Blue
-      const tasmanBtn = screen.getByRole('button', { name: /Select TASMAN BLUE/i });
+      const tasmanBtn = await screen.findByRole('button', { name: /Select TASMAN BLUE/i });
       fireEvent.click(tasmanBtn);
 
       expect(screen.getByText('EXPEDITION OCEANIC METALLIC')).toBeInTheDocument();
+    });
+
+    it('recovers gracefully with visible fallback UI on webglcontextlost and restores on webglcontextrestored', () => {
+      const { container } = render(<StudioConfigurator />);
+      const canvas = container.querySelector('canvas.studio-3d-canvas');
+      expect(canvas).toBeInTheDocument();
+
+      // Dispatch webglcontextlost event
+      const lostEvent = new Event('webglcontextlost', { cancelable: true });
+      act(() => {
+        canvas.dispatchEvent(lostEvent);
+      });
+
+      expect(lostEvent.defaultPrevented).toBe(true);
+      expect(screen.getByTestId('studio-webgl-fallback')).toBeInTheDocument();
+      expect(screen.getByText(/3D GPU CONTEXT PAUSED/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /RETRY 3D VIEW/i })).toBeInTheDocument();
+
+      // Dispatch webglcontextrestored event
+      act(() => {
+        canvas.dispatchEvent(new Event('webglcontextrestored'));
+      });
+
+      expect(screen.queryByTestId('studio-webgl-fallback')).not.toBeInTheDocument();
     });
 
     it('renders with reduced motion awareness without throwing exceptions', () => {
