@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { RotateCcw, Zap } from 'lucide-react';
+import { useReducedMotion } from '../utils/useReducedMotion';
 
 function safePlay(video, name = 'video') {
   if (!video || typeof video.play !== 'function') {
@@ -39,13 +40,14 @@ export default function CockpitSequence({
   replayTrigger = 0
 }) {
   const isTest = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
-  const prefersReducedMotion = forceReducedMotion !== undefined ? forceReducedMotion : false;
+  const systemReducedMotion = useReducedMotion();
+  const prefersReducedMotion = forceReducedMotion !== undefined ? forceReducedMotion : systemReducedMotion;
   const startStatic = propStartStatic !== undefined ? propStartStatic : (isTest || prefersReducedMotion);
 
   // States: 'door-open' -> 'ambient-strip' -> 'idle'
-  const [phase, setPhase] = useState(startStatic ? 'idle' : 'door-open');
-  const [showInterior, setShowInterior] = useState(startStatic);
-  const [ambientLit, setAmbientLit] = useState(startStatic);
+  const [phase, setPhase] = useState(prefersReducedMotion || startStatic ? 'idle' : 'door-open');
+  const [showInterior, setShowInterior] = useState(prefersReducedMotion || startStatic);
+  const [ambientLit, setAmbientLit] = useState(prefersReducedMotion || startStatic);
 
   const doorVideoRef = useRef(null);
   const interiorVideoRef = useRef(null);
@@ -98,6 +100,13 @@ export default function CockpitSequence({
 
   const resetAndPlay = useCallback(() => {
     clearAllTimers();
+    if (prefersReducedMotion) {
+      setPhase('idle');
+      setShowInterior(true);
+      setAmbientLit(true);
+      return;
+    }
+
     setPhase('door-open');
     setShowInterior(false);
     setAmbientLit(false);
@@ -132,19 +141,17 @@ export default function CockpitSequence({
         // ignore pause errors
       }
     }
-  }, [clearAllTimers]);
+  }, [clearAllTimers, prefersReducedMotion]);
 
-  // For reduced motion: if active, in door-open phase and showInterior is false,
-  // advance to interior view and power-up after a brief non-motion delay
+  // Under reduced motion: immediately snap to final cockpit-active state with zero timers or door animation
   useEffect(() => {
-    if (isActive && prefersReducedMotion && phase === 'door-open' && !showInterior) {
-      const timer = setTimeout(() => {
-        handleDoorEnded();
-      }, 400);
-      timersRef.current.push(timer);
-      return () => clearTimeout(timer);
+    if (prefersReducedMotion) {
+      clearAllTimers();
+      setPhase('idle');
+      setShowInterior(true);
+      setAmbientLit(true);
     }
-  }, [isActive, prefersReducedMotion, phase, showInterior, handleDoorEnded]);
+  }, [prefersReducedMotion, clearAllTimers]);
 
   // When tab becomes inactive: pause videos and clear pending power-up timers to save CPU & battery
   useEffect(() => {
@@ -172,6 +179,8 @@ export default function CockpitSequence({
     const justBecameActive = isActive && !prevActiveRef.current;
     prevActiveRef.current = isActive;
 
+    if (prefersReducedMotion) return;
+
     if (justBecameActive && !startStatic) {
       resetAndPlay();
     } else if (isActive && !startStatic && phase === 'door-open') {
@@ -179,7 +188,7 @@ export default function CockpitSequence({
         safePlay(doorVideoRef.current);
       }
     }
-  }, [isActive, startStatic, phase, resetAndPlay]);
+  }, [isActive, startStatic, phase, prefersReducedMotion, resetAndPlay]);
 
   // Handle replay trigger from parent (e.g. clicking COCKPIT tab while already active)
   useEffect(() => {
@@ -197,6 +206,10 @@ export default function CockpitSequence({
     resetAndPlay();
   };
 
+  const effectivePhase = prefersReducedMotion ? 'idle' : phase;
+  const effectiveShowInterior = prefersReducedMotion ? true : showInterior;
+  const effectiveAmbientLit = prefersReducedMotion ? true : ambientLit;
+
   return (
     <div
       className="cockpit-sequence-container"
@@ -210,35 +223,19 @@ export default function CockpitSequence({
     >
       {/* Background Media Layers: Videos or Reduced Motion Static Posters */}
       {prefersReducedMotion ? (
-        showInterior ? (
-          <img
-            src="/videos/cockpit-interior-poster.jpg"
-            alt="Defender Cockpit Interior"
-            className="cockpit-interior-poster"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              zIndex: 1
-            }}
-          />
-        ) : (
-          <img
-            src="/videos/cockpit-door-poster.jpg"
-            alt="Defender Cockpit Door"
-            className="cockpit-door-poster"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              zIndex: 1
-            }}
-          />
-        )
+        <img
+          src="/videos/cockpit-interior-poster.jpg"
+          alt="Defender Cockpit Interior"
+          className="cockpit-interior-poster"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            zIndex: 1
+          }}
+        />
       ) : (
         <>
           {/* 1. cockpit-door: plays once on COCKPIT tab click */}
@@ -324,8 +321,8 @@ export default function CockpitSequence({
         style={{
           position: 'absolute',
           inset: 0,
-          opacity: showInterior ? 1 : 0,
-          pointerEvents: showInterior ? 'auto' : 'none',
+          opacity: effectiveShowInterior ? 1 : 0,
+          pointerEvents: effectiveShowInterior ? 'auto' : 'none',
           zIndex: 4,
           transition: prefersReducedMotion ? 'none' : 'opacity 0.45s ease'
         }}
@@ -350,10 +347,10 @@ export default function CockpitSequence({
             right: '12%',
             height: '3px',
             backgroundColor: 'var(--color-giallo-vivo)',
-            opacity: ambientLit ? 0.88 : 0,
-            boxShadow: ambientLit ? '0 0 20px 4px rgba(255, 192, 0, 0.45)' : 'none',
-            transition: 'opacity 0.8s ease, box-shadow 0.8s ease',
-            animation: (ambientLit && !prefersReducedMotion) ? 'cockpitAmbientBreathing 3.6s infinite ease-in-out' : 'none',
+            opacity: effectiveAmbientLit ? 0.88 : 0,
+            boxShadow: effectiveAmbientLit ? '0 0 20px 4px rgba(255, 192, 0, 0.45)' : 'none',
+            transition: prefersReducedMotion ? 'none' : 'opacity 0.8s ease, box-shadow 0.8s ease',
+            animation: (effectiveAmbientLit && !prefersReducedMotion) ? 'cockpitAmbientBreathing 3.6s infinite ease-in-out' : 'none',
             zIndex: 9,
             pointerEvents: 'none'
           }}
@@ -368,9 +365,9 @@ export default function CockpitSequence({
             right: '20%',
             height: '2px',
             backgroundColor: 'var(--color-giallo-vivo)',
-            opacity: ambientLit ? 0.35 : 0,
-            boxShadow: ambientLit ? '0 0 16px 2px rgba(255, 192, 0, 0.25)' : 'none',
-            transition: 'opacity 0.8s ease, box-shadow 0.8s ease',
+            opacity: effectiveAmbientLit ? 0.35 : 0,
+            boxShadow: effectiveAmbientLit ? '0 0 16px 2px rgba(255, 192, 0, 0.25)' : 'none',
+            transition: prefersReducedMotion ? 'none' : 'opacity 0.8s ease, box-shadow 0.8s ease',
             zIndex: 9,
             pointerEvents: 'none'
           }}
@@ -410,7 +407,7 @@ export default function CockpitSequence({
           }}
         >
           <Zap size={11} color="var(--color-giallo-vivo)" />
-          <span>{phase === 'idle' ? 'COCKPIT SYSTEM ONLINE' : `INITIALIZING · ${phase.toUpperCase()}`}</span>
+          <span>{effectivePhase === 'idle' ? 'COCKPIT SYSTEM ONLINE' : `INITIALIZING · ${effectivePhase.toUpperCase()}`}</span>
         </div>
       </div>
     </div>
