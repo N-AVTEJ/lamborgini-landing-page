@@ -347,9 +347,9 @@ export default function ModelLineupSection({ onSelectModel }) {
         }}
       />
 
-      <div className="defender-container lambo-container" style={{ position: 'relative', zIndex: 3 }}>
+      <div className="defender-container" style={{ position: 'relative', zIndex: 3 }}>
         {/* Signature Section Heading Block */}
-        <div className="defender-section-header lambo-section-header">
+        <div className="defender-section-header">
           <div>
             <div
               style={{
