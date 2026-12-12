@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Maximize2 } from 'lucide-react';
+import { useReducedMotion } from '../utils/useReducedMotion';
 
 function safePlay(video) {
   if (!video || typeof video.play !== 'function') return;
@@ -22,7 +23,8 @@ export default function AeroShowreelStage({
   forceMount = false,
   forceReducedMotion
 }) {
-  const prefersReducedMotion = forceReducedMotion !== undefined ? forceReducedMotion : false;
+  const systemReducedMotion = useReducedMotion();
+  const prefersReducedMotion = forceReducedMotion !== undefined ? forceReducedMotion : systemReducedMotion;
   const containerRef = useRef(null);
   const videoRef = useRef(null);
 
@@ -107,7 +109,7 @@ export default function AeroShowreelStage({
     height: '100%',
     objectFit: 'cover',
     filter: mediaFilter,
-    transition: 'filter 0.4s ease, transform 0.6s ease',
+    transition: prefersReducedMotion ? 'none' : 'filter 0.4s ease, transform 0.6s ease',
     display: 'block'
   };
 
