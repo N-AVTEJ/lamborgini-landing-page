@@ -166,7 +166,10 @@ describe('Hero Stage Component', () => {
     expect(screen.getByRole('heading', { level: 1, name: /DEFENDER 110/i })).toBeInTheDocument();
     const heroVideo = container.querySelector('video.atmospheric-hero-video');
     expect(heroVideo).toBeInTheDocument();
-    expect(heroVideo.querySelector('source')).toHaveAttribute('src', '/videos/hero-coastal-road.mp4');
+    const heroSources = heroVideo.querySelectorAll('source');
+    expect(heroSources.length).toBe(2);
+    expect(heroSources[0]).toHaveAttribute('src', '/videos/hero-coastal-road.webm');
+    expect(heroSources[1]).toHaveAttribute('src', '/videos/hero-coastal-road.mp4');
 
     const pauseBtn = screen.getByRole('button', { name: /pause slide carousel/i });
     fireEvent.click(pauseBtn);
