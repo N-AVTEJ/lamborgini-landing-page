@@ -361,9 +361,12 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
       expect(video.loop).toBe(true);
       expect(video.playsInline).toBe(true);
 
-      const source = video.querySelector('source');
-      expect(source).toHaveAttribute('src', '/videos/defender-aero-showreel-1080p.mp4');
-      expect(source).toHaveAttribute('type', 'video/mp4');
+      const sources = video.querySelectorAll('source');
+      expect(sources.length).toBe(2);
+      expect(sources[0]).toHaveAttribute('src', '/videos/defender-aero-showreel-1080p.webm');
+      expect(sources[0]).toHaveAttribute('type', 'video/webm');
+      expect(sources[1]).toHaveAttribute('src', '/videos/defender-aero-showreel-1080p.mp4');
+      expect(sources[1]).toHaveAttribute('type', 'video/mp4');
     });
 
     it('pauses AERO showreel video when isActive transitions to false', () => {
