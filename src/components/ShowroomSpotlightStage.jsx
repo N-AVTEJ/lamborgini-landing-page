@@ -4,8 +4,77 @@ import { defenderV8Engine } from '../utils/engineAudio';
 import { useReducedMotion } from '../utils/useReducedMotion';
 import CockpitSequence from './CockpitSequence';
 import AeroShowreelStage from './AeroShowreelStage';
+import StageErrorBoundary from './StageErrorBoundary';
 
 const StudioConfigurator = lazy(() => import('./StudioConfigurator'));
+
+const MODEL_SHOWROOM_SPECS = {
+  'defender-octa': {
+    id: 'defender-octa',
+    name: 'DEFENDER OCTA',
+    specLabel: 'GIALLO VIVO SPOTLIGHT SPEC',
+    aeroBadge: 'OCTA TROPHY YELLOW SHOWROOM SPEC',
+    defaultPresetId: 'giallo-vivo',
+    defaultHex: '#ffc000',
+    power: { target: 635, subtext: '4.4L TWIN-TURBO MHEV V8 ENGINE' },
+    accel: { target: 3.8, subtext: 'DYNAMIC LAUNCH MODE WITH 750 NM TORQUE' },
+    topSpeed: { target: 250, subtext: '6D DYNAMICS HYDRAULIC INTERLINKED SUSPENSION' },
+    wading: { target: 1000, subtext: 'CLASS-EXCLUSIVE EXTREME TERRAIN WATER FORDING' },
+    redline: { target: 7200, subtext: 'TUNED TWIN-TURBO INDUCTION WITH ACTIVE EXHAUST' }
+  },
+  'defender-110': {
+    id: 'defender-110',
+    name: 'DEFENDER 110',
+    specLabel: 'CARPATHIAN GREY EXPEDITION SPEC',
+    aeroBadge: 'DEFENDER 110 SUPERCHARGED V8 SPEC',
+    defaultPresetId: 'carpathian-grey',
+    defaultHex: '#35393c',
+    power: { target: 525, subtext: '5.0L SUPERCHARGED V8 POWERTRAIN' },
+    accel: { target: 5.2, subtext: 'DUAL-SPEED TRANSFER BOX AWD LAUNCH' },
+    topSpeed: { target: 240, subtext: 'ELECTRONIC AIR SUSPENSION & TERRAIN RESPONSE 2' },
+    wading: { target: 900, subtext: 'ALL-TERRAIN EXPEDITION WATER FORDING' },
+    redline: { target: 6500, subtext: 'SUPERCHARGED V8 WITH ACTIVE QUAD EXHAUST' }
+  },
+  'defender-90': {
+    id: 'defender-90',
+    name: 'DEFENDER 90',
+    specLabel: 'TASMAN BLUE SHORT WHEELBASE SPEC',
+    aeroBadge: 'DEFENDER 90 COMPACT THREE-DOOR SPEC',
+    defaultPresetId: 'tasman-blue',
+    defaultHex: '#2e434f',
+    power: { target: 525, subtext: '5.0L SUPERCHARGED V8 POWERTRAIN' },
+    accel: { target: 5.2, subtext: 'SHORT-WHEELBASE AGILE LAUNCH DYNAMICS' },
+    topSpeed: { target: 240, subtext: '31° BREAKOVER GEOMETRY & AIR SUSPENSION' },
+    wading: { target: 900, subtext: 'COMPACT CHASSIS WATER FORDING CAPABILITY' },
+    redline: { target: 6500, subtext: 'SUPERCHARGED V8 HIGH-RESPONSE INDUCTION' }
+  },
+  'defender-130': {
+    id: 'defender-130',
+    name: 'DEFENDER 130 OUTBOUND',
+    specLabel: 'FUJI WHITE EXPEDITION 130 SPEC',
+    aeroBadge: 'DEFENDER 130 8-PASSENGER OUTBOUND SPEC',
+    defaultPresetId: 'fuji-white',
+    defaultHex: '#f0f2f3',
+    power: { target: 500, subtext: '5.0L V8 OUTBOUND OVERLAND POWERTRAIN' },
+    accel: { target: 5.7, subtext: 'EXTENDED CHASSIS ALL-TERRAIN TRACTION' },
+    topSpeed: { target: 220, subtext: '2,516L CARGO ARCHITECTURE & OVERLAND RIG' },
+    wading: { target: 900, subtext: 'DEEP-WATER EXPEDITION WADE SENSING' },
+    redline: { target: 6200, subtext: 'TUNED EXPEDITION TORQUE BAND & EXHAUST' }
+  },
+  'defender-trophy': {
+    id: 'defender-trophy',
+    name: 'DEFENDER WORKS TROPHY',
+    specLabel: 'GIALLO VIVO WORKS TROPHY SPEC',
+    aeroBadge: 'LIMITED WORKS V8 EXPEDITION RECREATION',
+    defaultPresetId: 'giallo-vivo',
+    defaultHex: '#ffc000',
+    power: { target: 405, subtext: '5.0L NATURALLY ASPIRATED WORKS V8' },
+    accel: { target: 5.6, subtext: '8-SPEED ZF AUTOMATIC WORKS CALIBRATION' },
+    topSpeed: { target: 170, subtext: 'INTEGRATED WINCH & EXPEDITION ROLL CAGE' },
+    wading: { target: 500, subtext: 'RAISED AIR INTAKE & UNDERBODY ARMOR' },
+    redline: { target: 6000, subtext: 'CLASSIC WORKS V8 ACOUSTIC TUNING' }
+  }
+};
 
 // Smooth Count-Up Telemetry Metric Component
 function TelemetryCard({ label, unit, subtext, targetNumber, decimals = 0 }) {
@@ -104,7 +173,8 @@ function TelemetryCard({ label, unit, subtext, targetNumber, decimals = 0 }) {
   );
 }
 
-export default function ShowroomSpotlightStage() {
+export default function ShowroomSpotlightStage({ selectedModelId = 'defender-octa' } = {}) {
+  const activeModelSpec = MODEL_SHOWROOM_SPECS[selectedModelId] || MODEL_SHOWROOM_SPECS['defender-octa'];
   const [spotlightMode, setSpotlightMode] = useState('theater'); // 'theater' | 'ambient' | 'stealth'
   const [currentAngle, setCurrentAngle] = useState('aero'); // 'aero' | 'cockpit' | 'studio'
   const [previousAngle, setPreviousAngle] = useState(null);
@@ -112,12 +182,20 @@ export default function ShowroomSpotlightStage() {
   const [engineRunning, setEngineRunning] = useState(false);
   const [currentRPM, setCurrentRPM] = useState(0);
   const [peakRPM, setPeakRPM] = useState(0);
-  const [studioColor, setStudioColor] = useState('#ffc000');
-  const [studioPresetId, setStudioPresetId] = useState('giallo-vivo');
+  const [studioPaintOverride, setStudioPaintOverride] = useState(null);
+  const studioPresetId =
+    studioPaintOverride?.modelId === activeModelSpec.id
+      ? studioPaintOverride.presetId
+      : activeModelSpec.defaultPresetId;
+  const studioColor =
+    studioPaintOverride?.modelId === activeModelSpec.id
+      ? studioPaintOverride.hex
+      : activeModelSpec.defaultHex;
   const [hasOpenedStudio, setHasOpenedStudio] = useState(false);
   const [cockpitDoorPreload, setCockpitDoorPreload] = useState('metadata');
   const [cockpitReplayTrigger, setCockpitReplayTrigger] = useState(0);
   const switchTimerRef = useRef(null);
+  const revTimerRef = useRef(null);
 
   // Keep currentAngleRef in sync
   useEffect(() => {
@@ -135,7 +213,7 @@ export default function ShowroomSpotlightStage() {
     aero: {
       url: '/images/defender-octa-yellow-spotlight.jpg',
       label: 'EXTERIOR 3/4 FRONT STANCE',
-      badge: 'OCTA TROPHY YELLOW SHOWROOM SPEC'
+      badge: activeModelSpec.aeroBadge
     },
     cockpit: {
       url: '/images/defender-interior-cockpit.jpg',
@@ -215,6 +293,10 @@ export default function ShowroomSpotlightStage() {
 
   const handleToggleEngine = () => {
     if (engineRunning) {
+      if (revTimerRef.current) {
+        clearTimeout(revTimerRef.current);
+        revTimerRef.current = null;
+      }
       defenderV8Engine.stop();
       setEngineRunning(false);
       setCurrentRPM(0);
@@ -235,7 +317,11 @@ export default function ShowroomSpotlightStage() {
         setPeakRPM((prev) => Math.max(prev, rpm));
       });
       setEngineRunning(true);
-      setTimeout(() => {
+      if (revTimerRef.current) {
+        clearTimeout(revTimerRef.current);
+      }
+      revTimerRef.current = setTimeout(() => {
+        revTimerRef.current = null;
         defenderV8Engine.revEngine();
       }, 400);
     } else {
@@ -246,6 +332,10 @@ export default function ShowroomSpotlightStage() {
   useEffect(() => {
     defenderV8Engine.preloadAudioClips();
     return () => {
+      if (revTimerRef.current) {
+        clearTimeout(revTimerRef.current);
+        revTimerRef.current = null;
+      }
       defenderV8Engine.stop();
     };
   }, []);
@@ -303,11 +393,12 @@ export default function ShowroomSpotlightStage() {
         }}
       />
 
-      <div className="defender-container lambo-container" style={{ position: 'relative', zIndex: 10 }}>
+      <div className="defender-container" style={{ position: 'relative', zIndex: 10 }}>
         {/* Section Heading Block — Dark Stage Variant */}
-        <div className="defender-section-header lambo-section-header" style={{ paddingTop: 0 }}>
+        <div className="defender-section-header" style={{ paddingTop: 0 }}>
           <div>
             <div
+              data-testid="showroom-active-model"
               style={{
                 fontSize: '12px',
                 color: 'var(--color-steel-mid)',
@@ -315,7 +406,9 @@ export default function ShowroomSpotlightStage() {
                 marginBottom: '8px'
               }}
             >
-              SPECIAL VEHICLE OPERATIONS · SOLIHULL
+              {activeModelSpec.id === 'defender-octa'
+                ? 'SPECIAL VEHICLE OPERATIONS · SOLIHULL'
+                : `${activeModelSpec.name} · SOLIHULL`}
             </div>
             <h2 className="section-title" style={{ color: 'var(--color-pearl-white)' }}>
               SHOWROOM STAGE
@@ -341,7 +434,7 @@ export default function ShowroomSpotlightStage() {
                   backgroundColor: 'var(--color-giallo-vivo)'
                 }}
               />
-              GIALLO VIVO SPOTLIGHT SPEC
+              {activeModelSpec.specLabel}
             </span>
           </div>
         </div>
@@ -379,10 +472,12 @@ export default function ShowroomSpotlightStage() {
                 zIndex: currentAngle === 'aero' ? 4 : (previousAngle === 'aero' ? 3 : 1)
               }}
             >
-              <AeroShowreelStage
-                isActive={currentAngle === 'aero'}
-                spotlightMode={spotlightMode}
-              />
+              <StageErrorBoundary stageName="AERO SHOWREEL STAGE">
+                <AeroShowreelStage
+                  isActive={currentAngle === 'aero'}
+                  spotlightMode={spotlightMode}
+                />
+              </StageErrorBoundary>
             </div>
 
             {/* Perspective Layer 2: COCKPIT Scripted Sequence */}
@@ -399,11 +494,13 @@ export default function ShowroomSpotlightStage() {
                 zIndex: currentAngle === 'cockpit' ? 4 : (previousAngle === 'cockpit' ? 3 : 1)
               }}
             >
-              <CockpitSequence
-                isActive={currentAngle === 'cockpit'}
-                doorPreload={cockpitDoorPreload}
-                replayTrigger={cockpitReplayTrigger}
-              />
+              <StageErrorBoundary stageName="COCKPIT SEQUENCE STAGE">
+                <CockpitSequence
+                  isActive={currentAngle === 'cockpit'}
+                  doorPreload={cockpitDoorPreload}
+                  replayTrigger={cockpitReplayTrigger}
+                />
+              </StageErrorBoundary>
             </div>
 
             {/* Perspective Layer 3: STUDIO 3D Configurator (Lazy-loaded on first tab open) */}
@@ -420,44 +517,44 @@ export default function ShowroomSpotlightStage() {
               }}
             >
               {hasOpenedStudio && (
-                <Suspense
-                  fallback={
-                    <div
-                      className="studio-suspense-fallback"
-                      role="status"
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        minHeight: '300px',
-                        backgroundColor: '#0c0c0c',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '10px',
-                        color: 'var(--color-pearl-white)',
-                        fontSize: '11px',
-                        letterSpacing: '0.04em'
+                <StageErrorBoundary stageName="STUDIO 3D CONFIGURATOR">
+                  <Suspense
+                    fallback={
+                      <div
+                        className="studio-suspense-fallback"
+                        role="status"
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          minHeight: '300px',
+                          backgroundColor: '#0c0c0c',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '10px',
+                          color: 'var(--color-pearl-white)',
+                          fontSize: '11px',
+                          letterSpacing: '0.04em'
+                        }}
+                      >
+                        <span>LOADING SOLIHULL 3D STUDIO...</span>
+                      </div>
+                    }
+                  >
+                    <StudioConfigurator
+                      isActive={currentAngle === 'studio'}
+                      currentColor={studioColor}
+                      onColorChange={(hex) => {
+                        setStudioPaintOverride({ modelId: activeModelSpec.id, presetId: 'custom', hex });
                       }}
-                    >
-                      <span>LOADING SOLIHULL 3D STUDIO...</span>
-                    </div>
-                  }
-                >
-                  <StudioConfigurator
-                    isActive={currentAngle === 'studio'}
-                    currentColor={studioColor}
-                    onColorChange={(hex) => {
-                      setStudioColor(hex);
-                      setStudioPresetId('custom');
-                    }}
-                    selectedPresetId={studioPresetId}
-                    onSelectPreset={(swatch) => {
-                      setStudioPresetId(swatch.id);
-                      setStudioColor(swatch.hex);
-                    }}
-                  />
-                </Suspense>
+                      selectedPresetId={studioPresetId}
+                      onSelectPreset={(swatch) => {
+                        setStudioPaintOverride({ modelId: activeModelSpec.id, presetId: swatch.id, hex: swatch.hex });
+                      }}
+                    />
+                  </Suspense>
+                </StageErrorBoundary>
               )}
             </div>
 
@@ -718,39 +815,44 @@ export default function ShowroomSpotlightStage() {
           }}
         >
           <TelemetryCard
+            key={`${activeModelSpec.id}-power`}
             label="COMBINED SYSTEM POWER"
             unit="PS"
-            targetNumber={635}
-            subtext="4.4L TWIN-TURBO MHEV V8 ENGINE"
+            targetNumber={activeModelSpec.power.target}
+            subtext={activeModelSpec.power.subtext}
           />
 
           <TelemetryCard
+            key={`${activeModelSpec.id}-accel`}
             label="0–100 KM/H ACCELERATION"
             unit="SEC"
-            targetNumber={3.8}
+            targetNumber={activeModelSpec.accel.target}
             decimals={1}
-            subtext="DYNAMIC LAUNCH MODE WITH 750 NM TORQUE"
+            subtext={activeModelSpec.accel.subtext}
           />
 
           <TelemetryCard
+            key={`${activeModelSpec.id}-speed`}
             label="MAXIMUM VELOCITY"
             unit="KM/H"
-            targetNumber={250}
-            subtext="6D DYNAMICS HYDRAULIC INTERLINKED SUSPENSION"
+            targetNumber={activeModelSpec.topSpeed.target}
+            subtext={activeModelSpec.topSpeed.subtext}
           />
 
           <TelemetryCard
+            key={`${activeModelSpec.id}-wading`}
             label="WADING DEPTH CAPACITY"
             unit="MM"
-            targetNumber={1000}
-            subtext="CLASS-EXCLUSIVE EXTREME TERRAIN WATER FORDING"
+            targetNumber={activeModelSpec.wading.target}
+            subtext={activeModelSpec.wading.subtext}
           />
 
           <TelemetryCard
+            key={`${activeModelSpec.id}-redline`}
             label="PEAK ENGINE REDLINE"
             unit="RPM"
-            targetNumber={7200}
-            subtext="TUNED TWIN-TURBO INDUCTION WITH ACTIVE EXHAUST"
+            targetNumber={activeModelSpec.redline.target}
+            subtext={activeModelSpec.redline.subtext}
           />
         </div>
 
