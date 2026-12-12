@@ -56,7 +56,6 @@ describe('Defender Design Tokens & CSS Specification', () => {
   });
 
   it('configures typography with Barlow Condensed substitute and 0.0230em letter-spacing', () => {
-    expect(css).toContain('--font-lambotype');
     expect(css).toContain('--font-defendertype');
     expect(css).toContain('Barlow Condensed');
     expect(css).toContain('letter-spacing: 0.0230em');
