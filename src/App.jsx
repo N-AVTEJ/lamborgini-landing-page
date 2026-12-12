@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Navbar from './components/Navbar';
 import HeroStage from './components/HeroStage';
 import ModelLineupSection from './components/ModelLineupSection';
@@ -9,8 +9,10 @@ import EventBannerSection from './components/EventBannerSection';
 import Footer from './components/Footer';
 
 export default function App() {
+  const [selectedModelId, setSelectedModelId] = useState('defender-octa');
+
   return (
-    <div className="lambo-app defender-app" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div className="defender-app" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <a href="#main-content" className="skip-to-content">
         SKIP TO MAIN CONTENT
       </a>
@@ -23,10 +25,10 @@ export default function App() {
         <HeroStage />
 
         {/* 3. Light Editorial Band: #ffffff Page Canvas with Models Grid */}
-        <ModelLineupSection />
+        <ModelLineupSection onSelectModel={setSelectedModelId} />
 
         {/* 4. Flagship Dark Product Showcase: "Showroom black with one yellow car under spotlights" */}
-        <ShowroomSpotlightStage />
+        <ShowroomSpotlightStage selectedModelId={selectedModelId} />
 
         {/* 5. Light Editorial Section: Canvas White #ffffff Three-Column Story Grid */}
         <StoryGridSection />
