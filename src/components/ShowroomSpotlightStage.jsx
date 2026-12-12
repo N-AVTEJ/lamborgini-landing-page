@@ -17,13 +17,6 @@ function TelemetryCard({ label, unit, subtext, targetNumber, decimals = 0 }) {
   const [hasAnimated, setHasAnimated] = useState(shouldSkipAnimation);
 
   useEffect(() => {
-    if (prefersReducedMotion) {
-      setDisplayNumber(targetNumber);
-      setHasAnimated(true);
-    }
-  }, [prefersReducedMotion, targetNumber]);
-
-  useEffect(() => {
     if (shouldSkipAnimation || hasAnimated) return;
 
     let animId;
