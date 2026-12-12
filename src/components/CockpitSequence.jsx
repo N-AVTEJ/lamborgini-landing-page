@@ -143,13 +143,10 @@ export default function CockpitSequence({
     }
   }, [clearAllTimers, prefersReducedMotion]);
 
-  // Under reduced motion: immediately snap to final cockpit-active state with zero timers or door animation
+  // Under reduced motion: clear pending timers (effectivePhase/effectiveShowInterior already snap in render)
   useEffect(() => {
     if (prefersReducedMotion) {
       clearAllTimers();
-      setPhase('idle');
-      setShowInterior(true);
-      setAmbientLit(true);
     }
   }, [prefersReducedMotion, clearAllTimers]);
 
