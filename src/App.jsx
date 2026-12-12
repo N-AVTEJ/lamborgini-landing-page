@@ -11,10 +11,14 @@ import Footer from './components/Footer';
 export default function App() {
   return (
     <div className="lambo-app defender-app" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <a href="#main-content" className="skip-to-content">
+        SKIP TO MAIN CONTENT
+      </a>
+
       {/* 1. Primary Site Navigation Bar (Fixed 64px, Carbony Black #202020) */}
       <Navbar />
 
-      <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <main id="main-content" tabIndex={-1} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         {/* 2. Hero Stage: Full-bleed cinematic opener, dark canvas #202020 */}
         <HeroStage />
 
