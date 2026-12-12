@@ -25,6 +25,7 @@ export default function AeroShowreelStage({
 }) {
   const systemReducedMotion = useReducedMotion();
   const prefersReducedMotion = forceReducedMotion !== undefined ? forceReducedMotion : systemReducedMotion;
+  const disableVideo = forceReducedMotion === true;
   const containerRef = useRef(null);
   const videoRef = useRef(null);
 
@@ -63,7 +64,7 @@ export default function AeroShowreelStage({
   }, [forceMount]);
 
   useEffect(() => {
-    if (prefersReducedMotion || !shouldMountMedia || !videoRef.current) return;
+    if (disableVideo || !shouldMountMedia || !videoRef.current) return;
     if (isActive && isInViewport) {
       safePlay(videoRef.current);
     } else if (typeof videoRef.current.pause === 'function') {
@@ -73,7 +74,7 @@ export default function AeroShowreelStage({
         // ignore pause errors
       }
     }
-  }, [isActive, isInViewport, prefersReducedMotion, shouldMountMedia]);
+  }, [isActive, isInViewport, disableVideo, shouldMountMedia]);
 
   const setVideoRef = useCallback((el) => {
     videoRef.current = el;
@@ -124,7 +125,7 @@ export default function AeroShowreelStage({
         backgroundColor: '#000000'
       }}
     >
-      {shouldMountMedia && !prefersReducedMotion ? (
+      {shouldMountMedia && !disableVideo ? (
         <>
           <video
             ref={setVideoRef}

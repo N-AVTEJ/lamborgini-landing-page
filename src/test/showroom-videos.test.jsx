@@ -163,7 +163,7 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
       expect(interiorVideo).toHaveAttribute('poster', '/videos/cockpit-interior-poster.jpg');
       expect(interiorVideo.muted).toBe(true);
       expect(interiorVideo.playsInline).toBe(true);
-      expect(interiorVideo.loop).toBe(false);
+      expect(interiorVideo.loop).toBe(true);
       expect(interiorVideo).toHaveAttribute('preload', 'auto');
 
       const sources = interiorVideo.querySelectorAll('source');

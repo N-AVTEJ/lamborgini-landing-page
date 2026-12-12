@@ -17,6 +17,7 @@ export default function AtmosphericHero({
   slideDurationMs = 6000,
   scrollY = 0,
   prefersReducedMotion: prefersReducedMotionProp,
+  allowVideoUnderReducedMotion,
   glowHotspots = []
 }) {
   const systemReducedMotion = useReducedMotion();
@@ -24,6 +25,11 @@ export default function AtmosphericHero({
     ? prefersReducedMotionProp
     : systemReducedMotion;
   const videoRef = useRef(null);
+  const canPlayVideoUnderReducedMotion =
+    allowVideoUnderReducedMotion !== undefined
+      ? allowVideoUnderReducedMotion
+      : prefersReducedMotionProp !== true;
+  const useVideoElement = mediaType === 'video' && (canPlayVideoUnderReducedMotion || !prefersReducedMotion);
 
   const safePlay = (el) => {
     if (!el || typeof el.play !== 'function') return;
@@ -39,7 +45,7 @@ export default function AtmosphericHero({
   };
 
   useEffect(() => {
-    if (mediaType !== 'video' || prefersReducedMotion || !videoRef.current) return;
+    if (!useVideoElement || !videoRef.current) return;
     const el = videoRef.current;
     if (isActive) {
       safePlay(el);
@@ -50,9 +56,8 @@ export default function AtmosphericHero({
         // ignore pause errors
       }
     }
-  }, [mediaType, isActive, prefersReducedMotion]);
+  }, [useVideoElement, isActive]);
 
-  const useVideoElement = mediaType === 'video' && !prefersReducedMotion;
   const fallbackPosterSrc = poster || src;
 
   return (

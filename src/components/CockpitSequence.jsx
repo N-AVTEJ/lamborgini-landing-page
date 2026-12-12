@@ -42,12 +42,13 @@ export default function CockpitSequence({
   const isTest = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
   const systemReducedMotion = useReducedMotion();
   const prefersReducedMotion = forceReducedMotion !== undefined ? forceReducedMotion : systemReducedMotion;
-  const startStatic = propStartStatic !== undefined ? propStartStatic : (isTest || prefersReducedMotion);
+  const disableVideo = forceReducedMotion === true;
+  const startStatic = propStartStatic !== undefined ? propStartStatic : (isTest || disableVideo);
 
   // States: 'door-open' -> 'ambient-strip' -> 'idle'
-  const [phase, setPhase] = useState(prefersReducedMotion || startStatic ? 'idle' : 'door-open');
-  const [showInterior, setShowInterior] = useState(prefersReducedMotion || startStatic);
-  const [ambientLit, setAmbientLit] = useState(prefersReducedMotion || startStatic);
+  const [phase, setPhase] = useState(disableVideo || startStatic ? 'idle' : 'door-open');
+  const [showInterior, setShowInterior] = useState(disableVideo || startStatic);
+  const [ambientLit, setAmbientLit] = useState(disableVideo || startStatic);
 
   const doorVideoRef = useRef(null);
   const interiorVideoRef = useRef(null);
@@ -87,20 +88,16 @@ export default function CockpitSequence({
     triggerPowerUpSequence();
   }, [triggerPowerUpSequence]);
 
-  // Handle cockpit-interior video ended: hold/freeze last frame into live UI state
+  // Handle cockpit-interior video ended (fallback handler if loop disabled)
   const handleInteriorEnded = useCallback(() => {
-    if (interiorVideoRef.current) {
-      try {
-        interiorVideoRef.current.pause();
-      } catch {
-        // ignore pause errors
-      }
+    if (interiorVideoRef.current && typeof interiorVideoRef.current.play === 'function') {
+      safePlay(interiorVideoRef.current, 'cockpit-interior');
     }
   }, []);
 
   const resetAndPlay = useCallback(() => {
     clearAllTimers();
-    if (prefersReducedMotion) {
+    if (disableVideo) {
       setPhase('idle');
       setShowInterior(true);
       setAmbientLit(true);
@@ -141,14 +138,14 @@ export default function CockpitSequence({
         // ignore pause errors
       }
     }
-  }, [clearAllTimers, prefersReducedMotion]);
+  }, [clearAllTimers, disableVideo]);
 
-  // Under reduced motion: clear pending timers (effectivePhase/effectiveShowInterior already snap in render)
+  // When explicit reduced-motion override disables video: clear pending timers
   useEffect(() => {
-    if (prefersReducedMotion) {
+    if (disableVideo) {
       clearAllTimers();
     }
-  }, [prefersReducedMotion, clearAllTimers]);
+  }, [disableVideo, clearAllTimers]);
 
   // When tab becomes inactive: pause videos and clear pending power-up timers to save CPU & battery
   useEffect(() => {
@@ -176,7 +173,7 @@ export default function CockpitSequence({
     const justBecameActive = isActive && !prevActiveRef.current;
     prevActiveRef.current = isActive;
 
-    if (prefersReducedMotion) return;
+    if (disableVideo) return;
 
     if (justBecameActive && !startStatic) {
       resetAndPlay();
@@ -185,7 +182,7 @@ export default function CockpitSequence({
         safePlay(doorVideoRef.current);
       }
     }
-  }, [isActive, startStatic, phase, prefersReducedMotion, resetAndPlay]);
+  }, [isActive, startStatic, phase, disableVideo, resetAndPlay]);
 
   // Handle replay trigger from parent (e.g. clicking COCKPIT tab while already active)
   useEffect(() => {
@@ -203,9 +200,9 @@ export default function CockpitSequence({
     resetAndPlay();
   };
 
-  const effectivePhase = prefersReducedMotion ? 'idle' : phase;
-  const effectiveShowInterior = prefersReducedMotion ? true : showInterior;
-  const effectiveAmbientLit = prefersReducedMotion ? true : ambientLit;
+  const effectivePhase = disableVideo ? 'idle' : phase;
+  const effectiveShowInterior = disableVideo ? true : showInterior;
+  const effectiveAmbientLit = disableVideo ? true : ambientLit;
 
   return (
     <div
@@ -218,8 +215,8 @@ export default function CockpitSequence({
         backgroundColor: '#000000'
       }}
     >
-      {/* Background Media Layers: Videos or Reduced Motion Static Posters */}
-      {prefersReducedMotion ? (
+      {/* Background Media Layers: Videos or Static Poster when explicitly disabled */}
+      {disableVideo ? (
         <img
           src="/videos/cockpit-interior-poster.jpg"
           alt="Defender Cockpit Interior"
@@ -273,7 +270,7 @@ export default function CockpitSequence({
             <source src="/videos/cockpit-door.mp4" type="video/mp4" />
           </video>
 
-          {/* 2. cockpit-interior: plays immediately after cockpit-door ends and freezes last frame */}
+          {/* 2. cockpit-interior: plays immediately after cockpit-door ends and loops continuously */}
           <video
             ref={(el) => {
               interiorVideoRef.current = el;
@@ -286,7 +283,7 @@ export default function CockpitSequence({
             className="cockpit-interior-video"
             muted
             playsInline
-            loop={false}
+            loop
             preload="auto"
             poster="/videos/cockpit-interior-poster.jpg"
             onEnded={handleInteriorEnded}

@@ -87,25 +87,24 @@ describe('Phase 3 prefers-reduced-motion compliance', () => {
     expect(screen.getByTestId('motion-probe')).toHaveTextContent('no-preference');
   });
 
-  it('Task B: gates all 6 videos (hero-coastal-road, aero-showreel, cockpit-door, cockpit-interior, studio-turntable, desert-expedition) to poster-only with 0 <video> nodes via matchMedia', () => {
+  it('Task B: gates Studio turntable and Event Banner via matchMedia while keeping Hero Slide 2, AERO, and Cockpit videos playing in loop (poster-only when forceReducedMotion={true})', () => {
     mockReducedMotionMediaQuery(true);
 
     const hero = render(<HeroStage />);
-    expect(hero.container.querySelectorAll('video').length).toBe(0);
+    const heroVideo = hero.container.querySelector('video.atmospheric-hero-video');
+    expect(heroVideo).toBeInTheDocument();
+    expect(heroVideo.loop).toBe(true);
 
     const aero = render(<AeroShowreelStage forceMount={true} />);
-    expect(aero.container.querySelectorAll('video').length).toBe(0);
-    expect(aero.container.querySelector('img.aero-showreel-poster')).toHaveAttribute(
-      'src',
-      '/videos/defender-aero-showreel-poster.jpg'
-    );
+    const aeroVideo = aero.container.querySelector('video.aero-showreel-video');
+    expect(aeroVideo).toBeInTheDocument();
+    expect(aeroVideo.loop).toBe(true);
 
-    const cockpit = render(<CockpitSequence isActive={true} />);
-    expect(cockpit.container.querySelectorAll('video').length).toBe(0);
-    expect(cockpit.container.querySelector('img.cockpit-interior-poster')).toHaveAttribute(
-      'src',
-      '/videos/cockpit-interior-poster.jpg'
-    );
+    const cockpit = render(<CockpitSequence isActive={true} startStatic={false} />);
+    expect(cockpit.container.querySelector('video.cockpit-door-video')).toBeInTheDocument();
+    const interiorVideo = cockpit.container.querySelector('video.cockpit-interior-video');
+    expect(interiorVideo).toBeInTheDocument();
+    expect(interiorVideo.loop).toBe(true);
 
     const studio = render(<StudioConfigurator isActive={true} />);
     expect(studio.container.querySelectorAll('video').length).toBe(0);
@@ -122,9 +121,8 @@ describe('Phase 3 prefers-reduced-motion compliance', () => {
     );
   });
 
-  it('Task C: CockpitSequence skips door/power-up sequence straight to COCKPIT SYSTEM ONLINE when reduced motion is enabled via matchMedia', () => {
-    mockReducedMotionMediaQuery(true);
-    const { container } = render(<CockpitSequence isActive={true} startStatic={false} />);
+  it('Task C: CockpitSequence skips door/power-up sequence straight to COCKPIT SYSTEM ONLINE when forceReducedMotion={true}', () => {
+    const { container } = render(<CockpitSequence isActive={true} startStatic={false} forceReducedMotion={true} />);
 
     expect(container.querySelectorAll('video').length).toBe(0);
     expect(container.querySelector('img.cockpit-interior-poster')).toBeInTheDocument();

@@ -47,12 +47,12 @@ export default function HeroStage({ forceReducedMotion } = {}) {
   const effectiveScrollY = prefersReducedMotion ? 0 : scrollY;
 
   useEffect(() => {
-    if (isPaused || prefersReducedMotion) return;
+    if (isPaused) return;
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
     }, 6000);
     return () => clearInterval(interval);
-  }, [isPaused, prefersReducedMotion]);
+  }, [isPaused]);
 
   // Scroll-linked parallax across background, midground atmospheric depth, and foreground typography
   useEffect(() => {
@@ -104,6 +104,7 @@ export default function HeroStage({ forceReducedMotion } = {}) {
           slideDurationMs={6000}
           scrollY={effectiveScrollY}
           prefersReducedMotion={prefersReducedMotion}
+          allowVideoUnderReducedMotion={forceReducedMotion !== true}
           glowHotspots={item.glowHotspots}
         />
       ))}
