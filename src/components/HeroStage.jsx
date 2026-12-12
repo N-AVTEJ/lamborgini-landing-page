@@ -24,6 +24,7 @@ const heroSlides = [
     title: 'DEFENDER 110',
     subtitle: 'PURPOSEFUL GEOMETRY, 525 PS SUPERCHARGED V8 AND WORLD-CONQUERING 4X4',
     mediaType: 'video',
+    webmSrc: '/videos/hero-coastal-road.webm',
     videoSrc: '/videos/hero-coastal-road.mp4',
     poster: '/videos/hero-coastal-road-poster.jpg',
     image: '/images/defender-110-hero-night.jpg',
@@ -95,7 +96,8 @@ export default function HeroStage({ forceReducedMotion } = {}) {
         <AtmosphericHero
           key={item.id}
           mediaType={item.mediaType || 'image'}
-          src={item.mediaType === 'video' ? item.videoSrc : item.image}
+          src={item.mediaType === 'video' ? (item.webmSrc || item.videoSrc) : item.image}
+          mp4Src={item.mediaType === 'video' ? item.videoSrc : undefined}
           poster={item.poster || item.image}
           alt={item.title}
           isActive={index === currentSlide}
@@ -121,7 +123,7 @@ export default function HeroStage({ forceReducedMotion } = {}) {
 
       {/* Foreground Content Stage Layer 3: Subtle counter-rate Parallax */}
       <div
-        className="defender-container lambo-container"
+        className="defender-container"
         style={{
           position: 'relative',
           zIndex: 10,
