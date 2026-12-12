@@ -1,3 +1,9 @@
+function isReducedMotionPreferred() {
+  return typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && Boolean(window.matchMedia('(prefers-reduced-motion: reduce)')?.matches);
+}
+
 // Authentic Web Audio System & Real Recorded Engine Audio for Land Rover Defender V8 (OCTA / Supercharged V8)
 class DefenderV8EngineSynthesizer {
   constructor() {
@@ -9,6 +15,8 @@ class DefenderV8EngineSynthesizer {
     this.onRPMUpdate = null;
     this.animFrameId = null;
     this.revAnimFrameId = null;
+    this.telemetryIntervalId = null;
+    this.revTelemetryIntervalId = null;
     this.stopTimeoutId = null;
     this.preloadPromise = null;
 
@@ -178,10 +186,14 @@ class DefenderV8EngineSynthesizer {
       startSrc.start(t);
       this.activeSources.start = startSrc;
 
-      // Animate RPM telemetry to match starter crank and ignition flare
+      // Report RPM telemetry to match starter crank and ignition flare (decoupled from 60fps RAF under reduced motion)
+      if (this.telemetryIntervalId) {
+        clearInterval(this.telemetryIntervalId);
+        this.telemetryIntervalId = null;
+      }
       const startTime = performance.now();
-      const crankAnim = (now) => {
-        if (!this.isPlaying) return;
+      const stepCrankTelemetry = (now) => {
+        if (!this.isPlaying) return false;
         const elapsed = (now - startTime) / 1000;
         if (elapsed < 0.85) {
           // Starter motor cranking pulses (180 - 240 RPM)
@@ -198,12 +210,27 @@ class DefenderV8EngineSynthesizer {
           // Settled at idle (750 RPM)
           this.currentRPM = 750;
           this.startIdleLoop();
-          return;
+          return false;
         }
         if (this.onRPMUpdate) this.onRPMUpdate(this.currentRPM);
-        this.animFrameId = requestAnimationFrame(crankAnim);
+        return true;
       };
-      this.animFrameId = requestAnimationFrame(crankAnim);
+
+      if (isReducedMotionPreferred()) {
+        this.telemetryIntervalId = setInterval(() => {
+          if (!stepCrankTelemetry(performance.now()) && this.telemetryIntervalId) {
+            clearInterval(this.telemetryIntervalId);
+            this.telemetryIntervalId = null;
+          }
+        }, 250);
+      } else {
+        const crankAnim = (now) => {
+          if (stepCrankTelemetry(now)) {
+            this.animFrameId = requestAnimationFrame(crankAnim);
+          }
+        };
+        this.animFrameId = requestAnimationFrame(crankAnim);
+      }
 
       // When start clip ends, loop recorded idle
       startSrc.onended = () => {
@@ -363,11 +390,15 @@ class DefenderV8EngineSynthesizer {
       this.masterGain.gain.linearRampToValueAtTime(0.42, t + 2.2);
     }
 
-    // Animate RPM telemetry smoothly for both recorded clip and acoustic model
+    // Report RPM telemetry for both recorded clip and acoustic model (decoupled from 60fps RAF under reduced motion)
     if (this.revAnimFrameId) cancelAnimationFrame(this.revAnimFrameId);
+    if (this.revTelemetryIntervalId) {
+      clearInterval(this.revTelemetryIntervalId);
+      this.revTelemetryIntervalId = null;
+    }
 
     const startT = performance.now();
-    const animateRev = (now) => {
+    const stepRevTelemetry = (now) => {
       const elapsed = (now - startT) / 1000;
       if (elapsed < 0.85) {
         // Accelerating towards 7,200 RPM redline
@@ -383,14 +414,27 @@ class DefenderV8EngineSynthesizer {
         this.currentRPM = 750;
         this.isRevving = false;
         if (this.onRPMUpdate) this.onRPMUpdate(this.currentRPM);
-        return;
+        return false;
       }
       if (this.onRPMUpdate) this.onRPMUpdate(this.currentRPM);
-      if (this.isRevving) {
-        this.revAnimFrameId = requestAnimationFrame(animateRev);
-      }
+      return true;
     };
-    this.revAnimFrameId = requestAnimationFrame(animateRev);
+
+    if (isReducedMotionPreferred()) {
+      this.revTelemetryIntervalId = setInterval(() => {
+        if ((!this.isRevving || !stepRevTelemetry(performance.now())) && this.revTelemetryIntervalId) {
+          clearInterval(this.revTelemetryIntervalId);
+          this.revTelemetryIntervalId = null;
+        }
+      }, 250);
+    } else {
+      const animateRev = (now) => {
+        if (stepRevTelemetry(now) && this.isRevving) {
+          this.revAnimFrameId = requestAnimationFrame(animateRev);
+        }
+      };
+      this.revAnimFrameId = requestAnimationFrame(animateRev);
+    }
   }
 
   stop() {
@@ -400,6 +444,14 @@ class DefenderV8EngineSynthesizer {
     if (this.stopTimeoutId) clearTimeout(this.stopTimeoutId);
     if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
     if (this.revAnimFrameId) cancelAnimationFrame(this.revAnimFrameId);
+    if (this.telemetryIntervalId) {
+      clearInterval(this.telemetryIntervalId);
+      this.telemetryIntervalId = null;
+    }
+    if (this.revTelemetryIntervalId) {
+      clearInterval(this.revTelemetryIntervalId);
+      this.revTelemetryIntervalId = null;
+    }
 
     // Stop recorded buffer sources immediately
     Object.keys(this.activeSources).forEach((key) => {
@@ -430,6 +482,17 @@ class DefenderV8EngineSynthesizer {
 
   startIdleLoop() {
     if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
+    if (this.telemetryIntervalId) {
+      clearInterval(this.telemetryIntervalId);
+      this.telemetryIntervalId = null;
+    }
+    if (isReducedMotionPreferred()) {
+      if (!this.isRevving) {
+        this.currentRPM = 750;
+        if (this.onRPMUpdate) this.onRPMUpdate(this.currentRPM);
+      }
+      return;
+    }
     const loop = () => {
       if (!this.isPlaying) return;
       if (!this.isRevving) {
