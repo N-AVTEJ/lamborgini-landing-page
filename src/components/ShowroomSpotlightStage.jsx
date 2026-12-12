@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { ArrowRight, Play, Square, Activity } from 'lucide-react';
 import { defenderV8Engine } from '../utils/engineAudio';
+import { useReducedMotion } from '../utils/useReducedMotion';
 import CockpitSequence from './CockpitSequence';
 import AeroShowreelStage from './AeroShowreelStage';
 
@@ -9,11 +10,18 @@ const StudioConfigurator = lazy(() => import('./StudioConfigurator'));
 // Smooth Count-Up Telemetry Metric Component
 function TelemetryCard({ label, unit, subtext, targetNumber, decimals = 0 }) {
   const isTest = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
-  const prefersReducedMotion = typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  const prefersReducedMotion = useReducedMotion();
   const shouldSkipAnimation = isTest || prefersReducedMotion;
   const [displayNumber, setDisplayNumber] = useState(shouldSkipAnimation ? targetNumber : 0);
   const cardRef = useRef(null);
   const [hasAnimated, setHasAnimated] = useState(shouldSkipAnimation);
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setDisplayNumber(targetNumber);
+      setHasAnimated(true);
+    }
+  }, [prefersReducedMotion, targetNumber]);
 
   useEffect(() => {
     if (shouldSkipAnimation || hasAnimated) return;
@@ -64,7 +72,7 @@ function TelemetryCard({ label, unit, subtext, targetNumber, decimals = 0 }) {
     }
   }, [targetNumber, isTest, hasAnimated, shouldSkipAnimation]);
 
-  const formattedNum = isTest
+  const formattedNum = shouldSkipAnimation
     ? (decimals === 1 ? targetNumber.toFixed(1) : targetNumber.toLocaleString())
     : (decimals === 1 ? displayNumber.toFixed(1) : Math.round(displayNumber).toLocaleString());
 
@@ -123,7 +131,8 @@ export default function ShowroomSpotlightStage() {
     currentAngleRef.current = currentAngle;
   }, [currentAngle]);
 
-  // Dynamic Spotlight Beam mouse follow & ambient drift
+  // Dynamic Spotlight Beam mouse follow & ambient drift (disabled under prefers-reduced-motion)
+  const prefersReducedMotion = useReducedMotion();
   const [beamPos, setBeamPos] = useState({ x: 50, tilt: 0 });
   const beamPosRef = useRef({ x: 50, tilt: 0 });
   const [isHoveringStage, setIsHoveringStage] = useState(false);
@@ -171,9 +180,9 @@ export default function ShowroomSpotlightStage() {
     };
   }, []);
 
-  // Ambient gentle beam drift when mouse is not actively hovering
+  // Ambient gentle beam drift when mouse is not actively hovering (no RAF loop under reduced motion)
   useEffect(() => {
-    if (isHoveringStage) return;
+    if (prefersReducedMotion || isHoveringStage) return;
     let animId;
     const startX = beamPosRef.current.x;
     const startTilt = beamPosRef.current.tilt;
@@ -193,10 +202,10 @@ export default function ShowroomSpotlightStage() {
     };
     animId = requestAnimationFrame(driftLoop);
     return () => cancelAnimationFrame(animId);
-  }, [isHoveringStage]);
+  }, [isHoveringStage, prefersReducedMotion]);
 
   const handleStageMouseMove = (e) => {
-    if (!stageRef.current) return;
+    if (prefersReducedMotion || !stageRef.current) return;
     const rect = stageRef.current.getBoundingClientRect();
     const x = Math.max(15, Math.min(85, ((e.clientX - rect.left) / rect.width) * 100));
     const tilt = ((x - 50) / 35) * 12; // tilt between -12deg and +12deg
@@ -207,6 +216,7 @@ export default function ShowroomSpotlightStage() {
   };
 
   const handleStageMouseLeave = () => {
+    if (prefersReducedMotion) return;
     setIsHoveringStage(false);
   };
 
@@ -248,6 +258,7 @@ export default function ShowroomSpotlightStage() {
   }, []);
 
   const isNearRedline = currentRPM >= 6800;
+  const activeBeamPos = prefersReducedMotion ? { x: 50, tilt: 0 } : beamPos;
 
   return (
     <section
@@ -277,12 +288,14 @@ export default function ShowroomSpotlightStage() {
       <div
         className={`showroom-spotlight-beam ${spotlightMode}`}
         style={{
-          left: `${beamPos.x}%`,
-          transform: `translateX(-50%) rotate(${beamPos.tilt}deg)`,
+          left: `${activeBeamPos.x}%`,
+          transform: `translateX(-50%) rotate(${activeBeamPos.tilt}deg)`,
           transformOrigin: 'top center',
-          transition: isHoveringStage
-            ? 'left 0.18s ease-out, transform 0.18s ease-out, opacity 0.5s ease'
-            : 'opacity 0.5s ease, background 0.5s ease'
+          transition: prefersReducedMotion
+            ? 'none'
+            : (isHoveringStage
+              ? 'left 0.18s ease-out, transform 0.18s ease-out, opacity 0.5s ease'
+              : 'opacity 0.5s ease, background 0.5s ease')
         }}
       />
 
@@ -290,9 +303,10 @@ export default function ShowroomSpotlightStage() {
       <div
         className="showroom-floor-pool"
         style={{
-          left: `${45 + beamPos.x * 0.1}%`,
+          left: `${45 + activeBeamPos.x * 0.1}%`,
           transform: `translateX(-50%) scale(${spotlightMode === 'theater' ? 1.05 : spotlightMode === 'ambient' ? 1.2 : 0.85})`,
-          opacity: spotlightMode === 'stealth' ? 0.2 : 0.85
+          opacity: spotlightMode === 'stealth' ? 0.2 : 0.85,
+          transition: prefersReducedMotion ? 'none' : undefined
         }}
       />
 
@@ -506,7 +520,14 @@ export default function ShowroomSpotlightStage() {
 
                 {/* Rev-Limit Shift Flash Banner */}
                 {isNearRedline && (
-                  <div className="hud-shift-alert" style={{ marginBottom: '6px' }}>
+                  <div
+                    className="hud-shift-alert"
+                    data-reduced-motion={prefersReducedMotion ? 'true' : undefined}
+                    style={{
+                      marginBottom: '6px',
+                      ...(prefersReducedMotion ? { animation: 'none', transition: 'none' } : {})
+                    }}
+                  >
                     REV LIMIT · SHIFT DEFENDER V8
                   </div>
                 )}
@@ -523,13 +544,17 @@ export default function ShowroomSpotlightStage() {
                   {currentRPM.toLocaleString()} <span style={{ fontSize: '14px', color: 'var(--color-steel-mid)' }}>RPM</span>
                 </div>
 
-                {/* 16-Segment Tachometer Visualizer with Peak Hold Needle */}
-                <div style={{ display: 'flex', alignItems: 'flex-end', height: '20px', gap: '3px', marginTop: '4px' }}>
+                {/* 16-Segment Tachometer Visualizer with Peak Hold Needle (visual bars stay static under reduced motion) */}
+                <div
+                  className="tach-visualizer"
+                  data-reduced-motion={prefersReducedMotion ? 'true' : undefined}
+                  style={{ display: 'flex', alignItems: 'flex-end', height: '20px', gap: '3px', marginTop: '4px' }}
+                >
                   {(() => {
-                    const peakIndex = peakRPM > 0 ? Math.min(15, Math.floor(Math.max(0, peakRPM - 650) / 410)) : -1;
+                    const peakIndex = !prefersReducedMotion && peakRPM > 0 ? Math.min(15, Math.floor(Math.max(0, peakRPM - 650) / 410)) : -1;
                     return [...Array(16)].map((_, i) => {
                       const threshold = 650 + i * 410;
-                      const isActive = currentRPM >= threshold;
+                      const isActive = !prefersReducedMotion && currentRPM >= threshold;
                       const isPeak = i === peakIndex;
                       const isRedlineZone = i >= 13;
 
@@ -549,8 +574,10 @@ export default function ShowroomSpotlightStage() {
                             className={`tach-bar ${isActive ? 'active' : ''}`}
                             style={{
                               backgroundColor: isRedlineZone ? 'var(--color-giallo-vivo)' : 'var(--color-pearl-white)',
-                              height: isActive ? `${6 + (i * 0.9)}px` : '4px',
-                              opacity: isActive ? 1 : 0.25,
+                              height: prefersReducedMotion ? '6px' : (isActive ? `${6 + (i * 0.9)}px` : '4px'),
+                              opacity: prefersReducedMotion ? 0.35 : (isActive ? 1 : 0.25),
+                              animation: prefersReducedMotion ? 'none' : undefined,
+                              transition: prefersReducedMotion ? 'none' : undefined,
                               marginRight: 0
                             }}
                           />
