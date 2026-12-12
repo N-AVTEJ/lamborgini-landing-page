@@ -198,8 +198,7 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
                 className="btn-giallo"
                 style={{
                   fontSize: '14px',
-                  padding: '16px 24px',
-                  color: 'var(--color-pearl-white)'
+                  padding: '16px 24px'
                 }}
               >
                 <span>REQUEST EXPEDITION INVITATION</span>
