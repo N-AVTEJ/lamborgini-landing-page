@@ -1262,9 +1262,8 @@ export default function StudioConfigurator({
             type="color"
             value={currentColor}
             onChange={handleCustomHexChange}
+            className="studio-color-input"
             style={{
-              width: '28px',
-              height: '28px',
               padding: 0,
               border: '1px solid var(--color-graphite-border)',
               backgroundColor: 'transparent',
