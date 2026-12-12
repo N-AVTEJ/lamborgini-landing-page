@@ -1,5 +1,4 @@
 /* Land Rover Defender Design System Tokens & Base Styles */
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400&family=Bebas+Neue&family=Rajdhani:wght@400&display=swap');
 
 :root {
   /* Colors */
@@ -16,8 +15,7 @@
   --color-anvil: #313131;
 
   /* Typography — Font Families */
-  --font-defendertype: 'LamboType', 'Barlow Condensed', 'Rajdhani', 'Bebas Neue', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-lambotype: var(--font-defendertype);
+  --font-defendertype: 'DefenderType', 'Barlow Condensed', 'Rajdhani', 'Bebas Neue', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-open-sans: 'Open Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Typography — Scale */
@@ -121,7 +119,7 @@ html {
 
 body {
   --color-steel-mid: #a3a3a3;
-  font-family: var(--font-lambotype);
+  font-family: var(--font-defendertype);
   font-weight: var(--font-weight-regular);
   letter-spacing: 0.0230em;
   text-transform: uppercase;
@@ -159,8 +157,8 @@ body {
 }
 
 /* Typography Headings */
-h1, h2, h3, h4, h5, h6, .defender-heading, .lambo-heading {
-  font-family: var(--font-defendertype, var(--font-lambotype));
+h1, h2, h3, h4, h5, h6, .defender-heading {
+  font-family: var(--font-defendertype);
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.0230em;
@@ -171,14 +169,14 @@ h1, h2, h3, h4, h5, h6, .defender-heading, .lambo-heading {
 a {
   color: inherit;
   text-decoration: none;
-  font-family: var(--font-defendertype, var(--font-lambotype));
+  font-family: var(--font-defendertype);
   letter-spacing: 0.0230em;
   text-transform: uppercase;
   transition: opacity 0.2s ease, color 0.2s ease;
 }
 
 button {
-  font-family: var(--font-defendertype, var(--font-lambotype));
+  font-family: var(--font-defendertype);
   letter-spacing: 0.0230em;
   text-transform: uppercase;
   font-weight: 400;
@@ -251,8 +249,7 @@ img, video {
 }
 
 /* Container */
-.defender-container,
-.lambo-container {
+.defender-container {
   width: 100%;
   max-width: var(--page-max-width);
   margin-left: auto;
@@ -262,8 +259,7 @@ img, video {
 }
 
 @media (max-width: 768px) {
-  .defender-container,
-  .lambo-container {
+  .defender-container {
     padding-left: var(--spacing-16);
     padding-right: var(--spacing-16);
   }
@@ -300,8 +296,7 @@ img, video {
 }
 
 /* Specific Section Heading Block (Signature Pattern) */
-.defender-section-header,
-.lambo-section-header {
+.defender-section-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -311,8 +306,7 @@ img, video {
   border: none;
 }
 
-.defender-section-header .section-title,
-.lambo-section-header .section-title {
+.defender-section-header .section-title {
   font-size: var(--text-display);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
@@ -320,8 +314,7 @@ img, video {
   text-transform: uppercase;
 }
 
-.defender-section-header .section-action,
-.lambo-section-header .section-action {
+.defender-section-header .section-action {
   font-size: 12px;
   line-height: 1.5;
   letter-spacing: 0.0230em;
@@ -334,22 +327,19 @@ img, video {
   border-bottom: 1px solid transparent;
 }
 
-.defender-section-header .section-action:hover,
-.lambo-section-header .section-action:hover {
+.defender-section-header .section-action:hover {
   border-bottom-color: currentColor;
 }
 
 @media (max-width: 768px) {
-  .defender-section-header,
-  .lambo-section-header {
+  .defender-section-header {
     flex-direction: column;
     align-items: flex-start;
     gap: var(--spacing-16);
     padding-top: var(--spacing-48);
     padding-bottom: var(--spacing-48);
   }
-  .defender-section-header .section-title,
-  .lambo-section-header .section-title {
+  .defender-section-header .section-title {
     font-size: var(--text-heading-lg);
   }
 }
