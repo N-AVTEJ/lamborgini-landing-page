@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useReducedMotion } from '../utils/useReducedMotion';
 
 /**
  * Reusable AtmosphericHero wrapper.
@@ -18,9 +19,10 @@ export default function AtmosphericHero({
   prefersReducedMotion: prefersReducedMotionProp,
   glowHotspots = []
 }) {
+  const systemReducedMotion = useReducedMotion();
   const prefersReducedMotion = prefersReducedMotionProp !== undefined
     ? prefersReducedMotionProp
-    : false;
+    : systemReducedMotion;
   const videoRef = useRef(null);
 
   const safePlay = (el) => {
@@ -135,29 +137,31 @@ export default function AtmosphericHero({
           </div>
 
           {/* Sky / Upper Horizon Background Layer: Slower scroll parallax + feathered blend + subtle idle drift */}
-          <div
-            className="atmospheric-hero-bg-layer"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              maskImage: 'linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.9) 28%, rgba(0, 0, 0, 0) 56%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.9) 28%, rgba(0, 0, 0, 0) 56%)',
-              transform: prefersReducedMotion ? 'none' : `translate3d(0, ${scrollY * 0.14}px, 0)`,
-              willChange: prefersReducedMotion ? 'auto' : 'transform',
-              pointerEvents: 'none'
-            }}
-          >
+          {!prefersReducedMotion && (
             <div
+              className="atmospheric-hero-bg-layer"
               style={{
                 position: 'absolute',
                 inset: 0,
-                backgroundImage: `url(${fallbackPosterSrc})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                animation: isActive && !prefersReducedMotion ? 'atmosphericSkyDrift 18s ease-in-out infinite alternate' : 'none'
+                maskImage: 'linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.9) 28%, rgba(0, 0, 0, 0) 56%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.9) 28%, rgba(0, 0, 0, 0) 56%)',
+                transform: `translate3d(0, ${scrollY * 0.14}px, 0)`,
+                willChange: 'transform',
+                pointerEvents: 'none'
               }}
-            />
-          </div>
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  backgroundImage: `url(${fallbackPosterSrc})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  animation: isActive ? 'atmosphericSkyDrift 18s ease-in-out infinite alternate' : 'none'
+                }}
+              />
+            </div>
+          )}
         </>
       )}
 
