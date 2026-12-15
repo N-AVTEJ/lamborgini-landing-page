@@ -2,7 +2,8 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
-import { AuthProvider, MOCK_SESSION_STORAGE_KEY } from '../auth/authContext';
+import { AuthProvider } from '../auth/authContext';
+import { MOCK_SESSION_STORAGE_KEY } from '../auth/authStore';
 import { AppRoutes } from '../App';
 
 function renderWithRoute(initialEntry = '/') {
