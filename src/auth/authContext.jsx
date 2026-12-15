@@ -1,71 +1,14 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
+import {
+  AuthContext,
+  EMAIL_PATTERN,
+  readStoredSession,
+  persistSession,
+  removeStoredSession,
+  buildMockSession
+} from './authStore';
 
-/* ============================================================================
- * TEMPORARY MOCK AUTHENTICATION (DASHBOARD PHASE 1 ONLY)
- * ----------------------------------------------------------------------------
- * Stores an unverified mock session payload in localStorage under
- * `defender_mock_session_v1` solely to gate client-side routes during UI build.
- * DO NOT SHIP TO PRODUCTION AS-IS: replace with backend session cookies,
- * cryptographic token verification, and real OAuth/magic-link endpoints in the
- * backend integration phase.
- * ============================================================================ */
-
-export const MOCK_SESSION_STORAGE_KEY = 'defender_mock_session_v1';
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function readStoredSession() {
-  if (typeof window === 'undefined' || !window.localStorage) return null;
-  try {
-    const raw = window.localStorage.getItem(MOCK_SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed.token !== 'string' || typeof parsed.email !== 'string') {
-      return null;
-    }
-    if (typeof parsed.expiresAt === 'number' && parsed.expiresAt <= Date.now()) {
-      window.localStorage.removeItem(MOCK_SESSION_STORAGE_KEY);
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function persistSession(session) {
-  if (typeof window === 'undefined' || !window.localStorage) return;
-  try {
-    window.localStorage.setItem(MOCK_SESSION_STORAGE_KEY, JSON.stringify(session));
-  } catch {
-    // Ignore storage quota / private-mode write blocks
-  }
-}
-
-function removeStoredSession() {
-  if (typeof window === 'undefined' || !window.localStorage) return;
-  try {
-    window.localStorage.removeItem(MOCK_SESSION_STORAGE_KEY);
-  } catch {
-    // Ignore storage removal errors
-  }
-}
-
-function buildMockSession(email, method) {
-  const normalized = email.trim().toLowerCase();
-  const handle = normalized.split('@')[0] || 'CLIENT';
-  const now = Date.now();
-  return {
-    token: `mock_session_${method}_${now}`,
-    email: normalized,
-    name: handle.toUpperCase(),
-    method,
-    issuedAt: now,
-    expiresAt: now + 24 * 60 * 60 * 1000
-  };
-}
-
-const AuthContext = createContext(null);
-
+/* TEMPORARY MOCK AUTH PROVIDER — Dashboard Phase 1 only (see src/auth/authStore.js) */
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(() => readStoredSession());
 
@@ -139,12 +82,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return ctx;
 }
