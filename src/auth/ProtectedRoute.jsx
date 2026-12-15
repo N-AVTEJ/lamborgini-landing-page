@@ -1,6 +1,6 @@
 import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { useAuth } from './authContext';
+import { useAuth } from './authStore';
 
 /**
  * Auth gate for `/dashboard/*`.
