@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HeroStage from './components/HeroStage';
 import ModelLineupSection from './components/ModelLineupSection';
@@ -7,8 +8,14 @@ import StoryGridSection from './components/StoryGridSection';
 import FullBleedEditorialImage from './components/FullBleedEditorialImage';
 import EventBannerSection from './components/EventBannerSection';
 import Footer from './components/Footer';
+import { AuthProvider } from './auth/authContext';
+import ProtectedRoute from './auth/ProtectedRoute';
+import LoginPage from './pages/LoginPage';
+import DashboardLayout from './dashboard/DashboardLayout';
+import DashboardPlaceholderPage from './dashboard/DashboardPlaceholderPage';
+import { DASHBOARD_NAV_ITEMS } from './dashboard/dashboardNavConfig';
 
-export default function App() {
+function ShowroomPage() {
   const [selectedModelId, setSelectedModelId] = useState('defender-octa');
 
   return (
@@ -46,5 +53,38 @@ export default function App() {
       {/* 8. Full-width Dark Footer: Carbon Deep #181818 */}
       <Footer />
     </div>
+  );
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<ShowroomPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="/dashboard" element={<DashboardLayout />}>
+          <Route index element={<Navigate to="overview" replace />} />
+          {DASHBOARD_NAV_ITEMS.map((item) => (
+            <Route
+              key={item.id}
+              path={item.path.replace('/dashboard/', '')}
+              element={<DashboardPlaceholderPage item={item} />}
+            />
+          ))}
+          <Route path="*" element={<Navigate to="overview" replace />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
