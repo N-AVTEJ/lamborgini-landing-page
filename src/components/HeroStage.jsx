@@ -325,7 +325,8 @@ export default function HeroStage({ forceReducedMotion } = {}) {
           color: 'var(--color-pearl-white)',
           fontSize: '10px',
           letterSpacing: '0.0230em',
-          opacity: 0.78
+          opacity: prefersReducedMotion ? 0.78 : Math.max(0, 0.78 * (1 - effectiveScrollY / 140)),
+          pointerEvents: !prefersReducedMotion && effectiveScrollY > 120 ? 'none' : 'auto'
         }}
       >
         <span>SCROLL TO EXPLORE</span>
