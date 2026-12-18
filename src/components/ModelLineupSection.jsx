@@ -272,8 +272,8 @@ export default function ModelLineupSection({ onSelectModel }) {
   const sectionRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
   const { ref: headerRevealRef, isRevealed: isHeaderRevealed } = useScrollReveal({
-    threshold: 0.12,
-    rootMargin: '0px 0px -40px 0px'
+    threshold: 0.15,
+    rootMargin: '0px 0px -16% 0px'
   });
 
   // Gallery multi-layer scroll-linked parallax (background & midground atmospheric depth)
@@ -363,7 +363,7 @@ export default function ModelLineupSection({ onSelectModel }) {
           <div
             className="reveal-hairline"
             aria-hidden="true"
-            style={{ backgroundColor: 'var(--color-ash-border)', '--reveal-delay': '0ms' }}
+            style={{ backgroundColor: 'var(--color-carbony-black)', '--reveal-delay': '0ms' }}
           />
           <div className="defender-section-header">
             <div>
@@ -375,7 +375,7 @@ export default function ModelLineupSection({ onSelectModel }) {
                     color: 'var(--color-steel-mid)',
                     letterSpacing: '0.0230em',
                     marginBottom: '8px',
-                    '--reveal-delay': '40ms'
+                    '--reveal-delay': '120ms'
                   }}
                 >
                   SOLIHULL PRODUCTION &amp; EXPEDITION
@@ -384,7 +384,7 @@ export default function ModelLineupSection({ onSelectModel }) {
               <div className="reveal-mask">
                 <h2
                   className="section-title reveal-line"
-                  style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '110ms' }}
+                  style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '240ms' }}
                 >
                   MODELS
                 </h2>
@@ -394,7 +394,7 @@ export default function ModelLineupSection({ onSelectModel }) {
             <a
               href="#showroom-spotlight"
               className="section-action reveal-action"
-              style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '180ms' }}
+              style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '380ms' }}
             >
               <span>DISCOVER ALL MODELS</span>
               <ArrowRight size={14} />
@@ -404,11 +404,13 @@ export default function ModelLineupSection({ onSelectModel }) {
 
         {/* Filter Toolbar (Outlined Nav Button Style) */}
         <div
+          className={`reveal-action${isHeaderRevealed ? ' is-revealed' : ''}`}
           style={{
             display: 'flex',
             flexWrap: 'wrap',
             gap: '12px',
-            marginBottom: '48px'
+            marginBottom: '48px',
+            '--reveal-delay': '440ms'
           }}
         >
           {filters.map((flt) => (
