@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useReducedMotion } from '../utils/useReducedMotion';
+import { useScrollReveal } from '../utils/useScrollReveal';
 
 const modelList = [
   {
@@ -266,9 +267,14 @@ function VehicleTile({ model, onSelectModel }) {
 
 export default function ModelLineupSection({ onSelectModel }) {
   const [activeFilter, setActiveFilter] = useState('ALL');
+  const [filterChangeCount, setFilterChangeCount] = useState(0);
   const [sectionScroll, setSectionScroll] = useState(0);
   const sectionRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
+  const { ref: headerRevealRef, isRevealed: isHeaderRevealed } = useScrollReveal({
+    threshold: 0.12,
+    rootMargin: '0px 0px -40px 0px'
+  });
 
   // Gallery multi-layer scroll-linked parallax (background & midground atmospheric depth)
   React.useEffect(() => {
@@ -348,32 +354,52 @@ export default function ModelLineupSection({ onSelectModel }) {
       />
 
       <div className="defender-container" style={{ position: 'relative', zIndex: 3 }}>
-        {/* Signature Section Heading Block */}
-        <div className="defender-section-header">
-          <div>
-            <div
-              style={{
-                fontSize: '12px',
-                color: 'var(--color-steel-mid)',
-                letterSpacing: '0.0230em',
-                marginBottom: '8px'
-              }}
-            >
-              SOLIHULL PRODUCTION &amp; EXPEDITION
+        {/* Signature Section Heading Block with Polarity Seam Reveal */}
+        <div
+          ref={headerRevealRef}
+          className={isHeaderRevealed ? 'is-revealed' : ''}
+          data-reveal-state={isHeaderRevealed ? 'revealed' : 'hidden'}
+        >
+          <div
+            className="reveal-hairline"
+            aria-hidden="true"
+            style={{ backgroundColor: 'var(--color-ash-border)', '--reveal-delay': '0ms' }}
+          />
+          <div className="defender-section-header">
+            <div>
+              <div className="reveal-mask">
+                <div
+                  className="reveal-line"
+                  style={{
+                    fontSize: '12px',
+                    color: 'var(--color-steel-mid)',
+                    letterSpacing: '0.0230em',
+                    marginBottom: '8px',
+                    '--reveal-delay': '40ms'
+                  }}
+                >
+                  SOLIHULL PRODUCTION &amp; EXPEDITION
+                </div>
+              </div>
+              <div className="reveal-mask">
+                <h2
+                  className="section-title reveal-line"
+                  style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '110ms' }}
+                >
+                  MODELS
+                </h2>
+              </div>
             </div>
-            <h2 className="section-title" style={{ color: 'var(--color-carbony-black)' }}>
-              MODELS
-            </h2>
-          </div>
 
-          <a
-            href="#showroom-spotlight"
-            className="section-action"
-            style={{ color: 'var(--color-carbony-black)' }}
-          >
-            <span>DISCOVER ALL MODELS</span>
-            <ArrowRight size={14} />
-          </a>
+            <a
+              href="#showroom-spotlight"
+              className="section-action reveal-action"
+              style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '180ms' }}
+            >
+              <span>DISCOVER ALL MODELS</span>
+              <ArrowRight size={14} />
+            </a>
+          </div>
         </div>
 
         {/* Filter Toolbar (Outlined Nav Button Style) */}
@@ -388,7 +414,12 @@ export default function ModelLineupSection({ onSelectModel }) {
           {filters.map((flt) => (
             <button
               key={flt}
-              onClick={() => setActiveFilter(flt)}
+              onClick={() => {
+                if (flt !== activeFilter) {
+                  setActiveFilter(flt);
+                  setFilterChangeCount((c) => c + 1);
+                }
+              }}
               className="btn-outlined"
               style={{
                 borderColor: activeFilter === flt ? 'var(--color-carbony-black)' : 'var(--color-ash-border)',
@@ -405,6 +436,8 @@ export default function ModelLineupSection({ onSelectModel }) {
 
         {/* Product Image Tiles: 3 Columns, 24px gap, 0px radius */}
         <div
+          key={activeFilter}
+          className={!prefersReducedMotion && filterChangeCount > 0 ? 'models-grid-settle' : undefined}
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
