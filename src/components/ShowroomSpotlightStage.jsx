@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { ArrowRight, Play, Square, Activity } from 'lucide-react';
 import { defenderV8Engine } from '../utils/engineAudio';
 import { useReducedMotion } from '../utils/useReducedMotion';
+import { useScrollReveal } from '../utils/useScrollReveal';
 import CockpitSequence from './CockpitSequence';
 import AeroShowreelStage from './AeroShowreelStage';
 import StageErrorBoundary from './StageErrorBoundary';
@@ -204,6 +205,10 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
 
   // Dynamic Spotlight Beam mouse follow & ambient drift (disabled under prefers-reduced-motion)
   const prefersReducedMotion = useReducedMotion();
+  const { ref: headerRevealRef, isRevealed: isHeaderRevealed } = useScrollReveal({
+    threshold: 0.12,
+    rootMargin: '0px 0px -40px 0px'
+  });
   const [beamPos, setBeamPos] = useState({ x: 50, tilt: 0 });
   const beamPosRef = useRef({ x: 50, tilt: 0 });
   const [isHoveringStage, setIsHoveringStage] = useState(false);
@@ -395,27 +400,44 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
 
       <div className="defender-container" style={{ position: 'relative', zIndex: 10 }}>
         {/* Section Heading Block — Dark Stage Variant */}
-        <div className="defender-section-header" style={{ paddingTop: 0 }}>
+        <div
+          ref={headerRevealRef}
+          className={`defender-section-header${isHeaderRevealed ? ' is-revealed' : ''}`}
+          data-reveal-state={isHeaderRevealed ? 'revealed' : 'hidden'}
+          style={{ paddingTop: 0, paddingBottom: 'var(--spacing-48)' }}
+        >
           <div>
-            <div
-              data-testid="showroom-active-model"
-              style={{
-                fontSize: '12px',
-                color: 'var(--color-steel-mid)',
-                letterSpacing: '0.0230em',
-                marginBottom: '8px'
-              }}
-            >
-              {activeModelSpec.id === 'defender-octa'
-                ? 'SPECIAL VEHICLE OPERATIONS · SOLIHULL'
-                : `${activeModelSpec.name} · SOLIHULL`}
+            <div className="reveal-mask">
+              <div
+                data-testid="showroom-active-model"
+                className="reveal-line"
+                style={{
+                  fontSize: '12px',
+                  color: 'var(--color-steel-mid)',
+                  letterSpacing: '0.0230em',
+                  marginBottom: '8px',
+                  '--reveal-delay': '40ms'
+                }}
+              >
+                {activeModelSpec.id === 'defender-octa'
+                  ? 'SPECIAL VEHICLE OPERATIONS · SOLIHULL'
+                  : `${activeModelSpec.name} · SOLIHULL`}
+              </div>
             </div>
-            <h2 className="section-title" style={{ color: 'var(--color-pearl-white)' }}>
-              SHOWROOM STAGE
-            </h2>
+            <div className="reveal-mask">
+              <h2
+                className="section-title reveal-line"
+                style={{ color: 'var(--color-pearl-white)', '--reveal-delay': '110ms' }}
+              >
+                SHOWROOM STAGE
+              </h2>
+            </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+          <div
+            className="reveal-action"
+            style={{ display: 'flex', alignItems: 'center', gap: '20px', '--reveal-delay': '180ms' }}
+          >
             <span
               style={{
                 fontSize: '12px',
@@ -438,6 +460,16 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
             </span>
           </div>
         </div>
+
+        <div
+          className={`reveal-hairline${isHeaderRevealed ? ' is-revealed' : ''}`}
+          aria-hidden="true"
+          style={{
+            backgroundColor: 'var(--color-graphite-border)',
+            marginBottom: 'var(--spacing-32)',
+            '--reveal-delay': '140ms'
+          }}
+        />
 
         {/* Theatrical Spotlight Showcase Canvas */}
         <div
