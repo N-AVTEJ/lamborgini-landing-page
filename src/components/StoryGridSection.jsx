@@ -31,8 +31,8 @@ const editorialStories = [
 
 export default function StoryGridSection() {
   const { ref: headerRevealRef, isRevealed: isHeaderRevealed } = useScrollReveal({
-    threshold: 0.12,
-    rootMargin: '0px 0px -40px 0px'
+    threshold: 0.15,
+    rootMargin: '0px 0px -16% 0px'
   });
 
   return (
@@ -55,7 +55,7 @@ export default function StoryGridSection() {
           <div
             className="reveal-hairline"
             aria-hidden="true"
-            style={{ backgroundColor: 'var(--color-ash-border)', '--reveal-delay': '0ms' }}
+            style={{ backgroundColor: 'var(--color-carbony-black)', '--reveal-delay': '0ms' }}
           />
           <div className="defender-section-header">
             <div>
@@ -67,7 +67,7 @@ export default function StoryGridSection() {
                     color: 'var(--color-steel-mid)',
                     letterSpacing: '0.0230em',
                     marginBottom: '8px',
-                    '--reveal-delay': '40ms'
+                    '--reveal-delay': '120ms'
                   }}
                 >
                   NEWS, EXPEDITIONS &amp; HERITAGE
@@ -76,7 +76,7 @@ export default function StoryGridSection() {
               <div className="reveal-mask">
                 <h2
                   className="section-title reveal-line"
-                  style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '110ms' }}
+                  style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '240ms' }}
                 >
                   NEWS &amp; STORIES
                 </h2>
@@ -86,7 +86,7 @@ export default function StoryGridSection() {
             <a
               href="#footer"
               className="section-action reveal-action"
-              style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '180ms' }}
+              style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '380ms' }}
             >
               <span>DISCOVER EDITORIALS</span>
               <ArrowRight size={14} />
