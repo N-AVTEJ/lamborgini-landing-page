@@ -35,20 +35,56 @@ export function useScrollReveal({
       return;
     }
 
+    let revealed = false;
+    let rafId = null;
+
+    const revealNow = () => {
+      if (revealed) return;
+      revealed = true;
+      setHasIntersected(true);
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const checkPosition = () => {
+      rafId = null;
+      if (revealed) return;
+      const rect = node.getBoundingClientRect();
+      const viewportHeight = window.innerHeight || 800;
+      if (rect.top <= viewportHeight * 0.92) {
+        revealNow();
+      }
+    };
+
+    const onScroll = () => {
+      if (revealed || rafId !== null) return;
+      rafId = window.requestAnimationFrame(checkPosition);
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
         if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
-          setHasIntersected(true);
-          observer.disconnect();
+          revealNow();
         }
       },
       { threshold, rootMargin }
     );
 
     observer.observe(node);
-    return () => observer.disconnect();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, [skipReveal, hasIntersected, threshold, rootMargin]);
 
   return { ref, isRevealed, prefersReducedMotion };
