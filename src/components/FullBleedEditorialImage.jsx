@@ -13,8 +13,8 @@ export default function FullBleedEditorialImage({
   alt = 'Land Rover Defender OCTA High-Speed Rally Raid Expedition'
 }) {
   const { ref: mediaRevealRef, isRevealed } = useScrollReveal({
-    threshold: 0.12,
-    rootMargin: '0px 0px -24px 0px'
+    threshold: 0.15,
+    rootMargin: '0px 0px -12% 0px'
   });
 
   return (
