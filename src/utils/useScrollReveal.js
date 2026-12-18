@@ -7,8 +7,8 @@ import { useReducedMotion } from './useReducedMotion';
  * immediately disconnects the IntersectionObserver, and bypasses hidden state under reduced motion.
  */
 export function useScrollReveal({
-  threshold = 0.12,
-  rootMargin = '0px 0px -48px 0px',
+  threshold = 0.15,
+  rootMargin = '0px 0px -16% 0px',
   disabled = false,
   forceObserve = false
 } = {}) {
@@ -55,7 +55,7 @@ export function useScrollReveal({
       if (revealed) return;
       const rect = node.getBoundingClientRect();
       const viewportHeight = window.innerHeight || 800;
-      if (rect.top <= viewportHeight * 0.92) {
+      if (rect.top <= viewportHeight * 0.84) {
         revealNow();
       }
     };
