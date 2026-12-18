@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight, Trophy } from 'lucide-react';
 import { useReducedMotion } from '../utils/useReducedMotion';
+import { useScrollReveal } from '../utils/useScrollReveal';
 
 function safePlay(video) {
   if (!video || typeof video.play !== 'function') return;
@@ -27,6 +28,11 @@ function safePlay(video) {
 export default function EventBannerSection({ forceMount = false, forceReducedMotion }) {
   const systemReducedMotion = useReducedMotion();
   const prefersReducedMotion = forceReducedMotion !== undefined ? forceReducedMotion : systemReducedMotion;
+  const { ref: contentRevealRef, isRevealed: isContentRevealed } = useScrollReveal({
+    threshold: 0.12,
+    rootMargin: '0px 0px -40px 0px',
+    disabled: forceReducedMotion === true
+  });
   const sectionRef = useRef(null);
   const videoRef = useRef(null);
   const [isInViewport, setIsInViewport] = useState(() => {
@@ -134,7 +140,12 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
         }}
       />
 
-      <div className="defender-container" style={{ position: 'relative', zIndex: 2 }}>
+      <div
+        ref={contentRevealRef}
+        className={`defender-container${isContentRevealed ? ' is-revealed' : ''}`}
+        data-reveal-state={isContentRevealed ? 'revealed' : 'hidden'}
+        style={{ position: 'relative', zIndex: 2 }}
+      >
         <div
           style={{
             display: 'grid',
@@ -145,39 +156,48 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
         >
           {/* Overlay Text Block at Left */}
           <div style={{ maxWidth: '680px' }}>
-            <div
-              style={{
-                fontSize: '13px',
-                color: 'var(--color-steel-mid)',
-                letterSpacing: '0.0230em',
-                marginBottom: '16px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                textTransform: 'uppercase'
-              }}
-            >
-              <Trophy size={16} color="var(--color-giallo-vivo)" />
-              <span>OFFICIAL DEFENDER EXPEDITION TROPHY</span>
+            <div className="reveal-mask">
+              <div
+                className="reveal-line"
+                style={{
+                  fontSize: '13px',
+                  color: 'var(--color-steel-mid)',
+                  letterSpacing: '0.0230em',
+                  marginBottom: '16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  textTransform: 'uppercase',
+                  '--reveal-delay': '0ms'
+                }}
+              >
+                <Trophy size={16} color="var(--color-giallo-vivo)" />
+                <span>OFFICIAL DEFENDER EXPEDITION TROPHY</span>
+              </div>
             </div>
 
             {/* Headline at 54–80px uppercase white */}
-            <h2
-              style={{
-                fontSize: 'clamp(54px, 5.5vw, 76px)',
-                lineHeight: 1.0,
-                letterSpacing: '0.0230em',
-                color: 'var(--color-pearl-white)',
-                marginBottom: '20px',
-                fontWeight: 400,
-                textTransform: 'uppercase'
-              }}
-            >
-              DEFENDER EXPEDITION TROPHY &amp; GLOBAL OFF-ROAD FINALS
-            </h2>
+            <div className="reveal-mask">
+              <h2
+                className="reveal-line"
+                style={{
+                  fontSize: 'clamp(54px, 5.5vw, 76px)',
+                  lineHeight: 1.0,
+                  letterSpacing: '0.0230em',
+                  color: 'var(--color-pearl-white)',
+                  marginBottom: '20px',
+                  fontWeight: 400,
+                  textTransform: 'uppercase',
+                  '--reveal-delay': '80ms'
+                }}
+              >
+                DEFENDER EXPEDITION TROPHY &amp; GLOBAL OFF-ROAD FINALS
+              </h2>
+            </div>
 
             {/* Supporting body at 16–18px uppercase white */}
             <p
+              className="reveal-action"
               style={{
                 fontSize: '16px',
                 lineHeight: 1.5,
@@ -185,14 +205,15 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
                 color: 'var(--color-pearl-white)',
                 marginBottom: '32px',
                 textTransform: 'uppercase',
-                fontWeight: 400
+                fontWeight: 400,
+                '--reveal-delay': '150ms'
               }}
             >
               TEST YOUR EXPEDITION LIMITS ACROSS THE PLANET'S MOST UNFORGIVING WILDERNESS. RECEIVE EXCLUSIVE ONE-ON-ONE ALL-TERRAIN TELEMETRY COACHING FROM OFFICIAL LAND ROVER EXPEDITION MASTERS BEHIND THE WHEEL OF THE DEFENDER 110 TROPHY.
             </p>
 
             {/* Giallo CTA Button Below */}
-            <div>
+            <div className="reveal-action" style={{ '--reveal-delay': '210ms' }}>
               <a
                 href="#footer"
                 className="btn-giallo"
@@ -230,7 +251,14 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div style={{ paddingBottom: '16px', borderBottom: '1px solid var(--color-graphite-border)' }}>
+              <div
+                className="expedition-row reveal-action"
+                style={{
+                  paddingBottom: '16px',
+                  borderBottom: '1px solid var(--color-graphite-border)',
+                  '--reveal-delay': '120ms'
+                }}
+              >
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                   <span style={{ fontSize: '16px', color: 'var(--color-pearl-white)', letterSpacing: '0.0230em' }}>
                     MOAB RED ROCK CANYONS
@@ -244,7 +272,14 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
                 </div>
               </div>
 
-              <div style={{ paddingBottom: '16px', borderBottom: '1px solid var(--color-graphite-border)' }}>
+              <div
+                className="expedition-row reveal-action"
+                style={{
+                  paddingBottom: '16px',
+                  borderBottom: '1px solid var(--color-graphite-border)',
+                  '--reveal-delay': '200ms'
+                }}
+              >
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                   <span style={{ fontSize: '16px', color: 'var(--color-pearl-white)', letterSpacing: '0.0230em' }}>
                     NAMIB DESERT DUNES
@@ -258,7 +293,7 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
                 </div>
               </div>
 
-              <div>
+              <div className="expedition-row reveal-action" style={{ '--reveal-delay': '280ms' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                   <span style={{ fontSize: '16px', color: 'var(--color-pearl-white)', letterSpacing: '0.0230em' }}>
                     ARCTIC ICE FIELDS
