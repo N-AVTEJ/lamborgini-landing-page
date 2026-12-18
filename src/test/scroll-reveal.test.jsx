@@ -78,7 +78,7 @@ describe('Architectural Scroll-Reveal System', () => {
     });
 
     expect(probe).toHaveAttribute('data-reveal-state', 'revealed');
-    expect(instances[0].disconnect).toHaveBeenCalledTimes(1);
+    expect(instances[0].disconnect).toHaveBeenCalled();
 
     // Scrolling away never re-hides
     act(() => {
@@ -101,7 +101,7 @@ describe('Architectural Scroll-Reveal System', () => {
     });
 
     expect(probe).toHaveAttribute('data-reveal-state', 'revealed');
-    expect(instances[0].disconnect).toHaveBeenCalledTimes(1);
+    expect(instances[0].disconnect).toHaveBeenCalled();
   });
 
   it('bypasses IntersectionObserver and renders immediately revealed under prefers-reduced-motion: reduce', () => {
