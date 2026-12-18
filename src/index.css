@@ -1559,10 +1559,10 @@ img, video {
 
 .reveal-line {
   opacity: 0;
-  transform: translate3d(0, 105%, 0);
+  transform: translate3d(0, 115%, 0);
   transition:
-    transform 0.62s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
-    opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+    transform 0.92s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
   will-change: transform, opacity;
 }
 
@@ -1574,10 +1574,10 @@ img, video {
 
 .reveal-action {
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
+  transform: translate3d(0, 24px, 0);
   transition:
-    transform 0.56s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
-    opacity 0.44s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+    transform 0.84s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
 
 .is-revealed .reveal-action,
@@ -1587,14 +1587,14 @@ img, video {
 }
 
 .reveal-hairline {
-  height: 1px;
+  height: 2px;
   width: 100%;
   transform: scaleX(0);
   transform-origin: left center;
-  opacity: 0.35;
+  opacity: 0.25;
   transition:
-    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
-    opacity 0.45s ease var(--reveal-delay, 0ms);
+    transform 0.98s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    opacity 0.65s ease var(--reveal-delay, 0ms);
 }
 
 .is-revealed .reveal-hairline,
@@ -1604,8 +1604,8 @@ img, video {
 }
 
 .reveal-media-settle {
-  transform: scale(1.045);
-  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: scale(1.09);
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
@@ -1617,7 +1617,7 @@ img, video {
 @keyframes filterGridSettle {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 16px, 0);
   }
   to {
     opacity: 1;
@@ -1626,7 +1626,7 @@ img, video {
 }
 
 .models-grid-settle {
-  animation: filterGridSettle 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: filterGridSettle 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .expedition-row {
