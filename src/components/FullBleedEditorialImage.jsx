@@ -1,4 +1,5 @@
 import React from 'react';
+import { useScrollReveal } from '../utils/useScrollReveal';
 
 /**
  * Full-Bleed Editorial Image
@@ -11,9 +12,16 @@ export default function FullBleedEditorialImage({
   image = '/images/defender-rally-expedition.jpg',
   alt = 'Land Rover Defender OCTA High-Speed Rally Raid Expedition'
 }) {
+  const { ref: mediaRevealRef, isRevealed } = useScrollReveal({
+    threshold: 0.12,
+    rootMargin: '0px 0px -24px 0px'
+  });
+
   return (
     <section
+      ref={mediaRevealRef}
       aria-label="Editorial Visual"
+      data-reveal-state={isRevealed ? 'revealed' : 'hidden'}
       style={{
         width: '100%',
         margin: 0,
@@ -35,6 +43,7 @@ export default function FullBleedEditorialImage({
           src={image}
           alt={alt}
           loading="lazy"
+          className={`reveal-media-settle${isRevealed ? ' is-revealed' : ''}`}
           style={{
             width: '100%',
             height: '100%',
