@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
+import { useScrollReveal } from '../utils/useScrollReveal';
 
 const editorialStories = [
   {
@@ -29,6 +30,11 @@ const editorialStories = [
 ];
 
 export default function StoryGridSection() {
+  const { ref: headerRevealRef, isRevealed: isHeaderRevealed } = useScrollReveal({
+    threshold: 0.12,
+    rootMargin: '0px 0px -40px 0px'
+  });
+
   return (
     <section
       id="story-grid"
@@ -40,32 +46,52 @@ export default function StoryGridSection() {
       }}
     >
       <div className="defender-container">
-        {/* Signature Section Heading Block on #ffffff */}
-        <div className="defender-section-header">
-          <div>
-            <div
-              style={{
-                fontSize: '12px',
-                color: 'var(--color-steel-mid)',
-                letterSpacing: '0.0230em',
-                marginBottom: '8px'
-              }}
-            >
-              NEWS, EXPEDITIONS &amp; HERITAGE
+        {/* Signature Section Heading Block on #ffffff with Polarity Seam Reveal */}
+        <div
+          ref={headerRevealRef}
+          className={isHeaderRevealed ? 'is-revealed' : ''}
+          data-reveal-state={isHeaderRevealed ? 'revealed' : 'hidden'}
+        >
+          <div
+            className="reveal-hairline"
+            aria-hidden="true"
+            style={{ backgroundColor: 'var(--color-ash-border)', '--reveal-delay': '0ms' }}
+          />
+          <div className="defender-section-header">
+            <div>
+              <div className="reveal-mask">
+                <div
+                  className="reveal-line"
+                  style={{
+                    fontSize: '12px',
+                    color: 'var(--color-steel-mid)',
+                    letterSpacing: '0.0230em',
+                    marginBottom: '8px',
+                    '--reveal-delay': '40ms'
+                  }}
+                >
+                  NEWS, EXPEDITIONS &amp; HERITAGE
+                </div>
+              </div>
+              <div className="reveal-mask">
+                <h2
+                  className="section-title reveal-line"
+                  style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '110ms' }}
+                >
+                  NEWS &amp; STORIES
+                </h2>
+              </div>
             </div>
-            <h2 className="section-title" style={{ color: 'var(--color-carbony-black)' }}>
-              NEWS &amp; STORIES
-            </h2>
-          </div>
 
-          <a
-            href="#footer"
-            className="section-action"
-            style={{ color: 'var(--color-carbony-black)' }}
-          >
-            <span>DISCOVER EDITORIALS</span>
-            <ArrowRight size={14} />
-          </a>
+            <a
+              href="#footer"
+              className="section-action reveal-action"
+              style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '180ms' }}
+            >
+              <span>DISCOVER EDITORIALS</span>
+              <ArrowRight size={14} />
+            </a>
+          </div>
         </div>
 
         {/* Three-Column Story Grid: Three equal-width columns with 24px gap, no card chrome */}
