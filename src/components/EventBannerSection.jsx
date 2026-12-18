@@ -29,8 +29,8 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
   const systemReducedMotion = useReducedMotion();
   const prefersReducedMotion = forceReducedMotion !== undefined ? forceReducedMotion : systemReducedMotion;
   const { ref: contentRevealRef, isRevealed: isContentRevealed } = useScrollReveal({
-    threshold: 0.12,
-    rootMargin: '0px 0px -40px 0px',
+    threshold: 0.15,
+    rootMargin: '0px 0px -16% 0px',
     disabled: forceReducedMotion === true
   });
   const sectionRef = useRef(null);
@@ -188,7 +188,7 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
                   marginBottom: '20px',
                   fontWeight: 400,
                   textTransform: 'uppercase',
-                  '--reveal-delay': '80ms'
+                  '--reveal-delay': '160ms'
                 }}
               >
                 DEFENDER EXPEDITION TROPHY &amp; GLOBAL OFF-ROAD FINALS
@@ -206,14 +206,14 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
                 marginBottom: '32px',
                 textTransform: 'uppercase',
                 fontWeight: 400,
-                '--reveal-delay': '150ms'
+                '--reveal-delay': '300ms'
               }}
             >
               TEST YOUR EXPEDITION LIMITS ACROSS THE PLANET'S MOST UNFORGIVING WILDERNESS. RECEIVE EXCLUSIVE ONE-ON-ONE ALL-TERRAIN TELEMETRY COACHING FROM OFFICIAL LAND ROVER EXPEDITION MASTERS BEHIND THE WHEEL OF THE DEFENDER 110 TROPHY.
             </p>
 
             {/* Giallo CTA Button Below */}
-            <div className="reveal-action" style={{ '--reveal-delay': '210ms' }}>
+            <div className="reveal-action" style={{ '--reveal-delay': '420ms' }}>
               <a
                 href="#footer"
                 className="btn-giallo"
@@ -256,7 +256,7 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
                 style={{
                   paddingBottom: '16px',
                   borderBottom: '1px solid var(--color-graphite-border)',
-                  '--reveal-delay': '120ms'
+                  '--reveal-delay': '220ms'
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
@@ -277,7 +277,7 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
                 style={{
                   paddingBottom: '16px',
                   borderBottom: '1px solid var(--color-graphite-border)',
-                  '--reveal-delay': '200ms'
+                  '--reveal-delay': '340ms'
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
@@ -293,7 +293,7 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
                 </div>
               </div>
 
-              <div className="expedition-row reveal-action" style={{ '--reveal-delay': '280ms' }}>
+              <div className="expedition-row reveal-action" style={{ '--reveal-delay': '460ms' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                   <span style={{ fontSize: '16px', color: 'var(--color-pearl-white)', letterSpacing: '0.0230em' }}>
                     ARCTIC ICE FIELDS
