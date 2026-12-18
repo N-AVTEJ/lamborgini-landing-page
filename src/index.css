@@ -1372,5 +1372,182 @@ img, video {
   }
 }
 
+/* ============================================================================
+   Dashboard Phase 2 — Overview Full-Bleed Stage & Garage Compare Layout
+   ============================================================================ */
+
+.overview-hero-stage {
+  position: relative;
+  width: calc(100% + var(--spacing-64));
+  margin: calc(var(--spacing-48) * -1) calc(var(--spacing-32) * -1);
+  min-height: calc(100vh - 64px);
+  background-color: var(--surface-pure-black);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--spacing-32);
+}
+
+.overview-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.overview-hero-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.12) 34%, rgba(0, 0, 0, 0.25) 62%, rgba(0, 0, 0, 0.92) 100%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.65) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.overview-hud-rail {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.overview-hud-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-target-min);
+  padding: 10px 16px;
+  background-color: rgba(20, 20, 20, 0.88);
+  border: 1px solid var(--color-graphite-border);
+  color: var(--color-pearl-white);
+  font-size: 11px;
+  letter-spacing: 0.0230em;
+}
+
+.overview-hud-chip-cta {
+  border-color: var(--color-giallo-vivo);
+  color: var(--color-pearl-white);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.overview-hud-chip-cta:hover {
+  background-color: rgba(255, 192, 0, 0.14);
+}
+
+.overview-build-identity {
+  position: relative;
+  z-index: 5;
+  max-width: 640px;
+}
+
+.dashboard-empty-stage {
+  background-color: var(--surface-carbon-deep);
+  border: 1px solid var(--color-graphite-border);
+  padding: var(--spacing-48) var(--spacing-32);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.garage-build-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--spacing-24);
+}
+
+.garage-build-card {
+  background-color: var(--surface-carbon-deep);
+  border: 1px solid var(--color-graphite-border);
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s ease;
+}
+
+.garage-build-card.is-selected {
+  border-color: var(--color-giallo-vivo);
+}
+
+.garage-compare-panel {
+  background-color: var(--surface-carbon-deep);
+  border: 1px solid var(--color-graphite-border);
+}
+
+.garage-compare-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.garage-compare-matrix {
+  min-width: 560px;
+  display: flex;
+  flex-direction: column;
+}
+
+.garage-compare-row {
+  display: grid;
+  grid-template-columns: 180px repeat(var(--compare-cols, 2), minmax(160px, 1fr));
+  border-bottom: 1px solid var(--color-graphite-border);
+}
+
+.garage-compare-row:last-child {
+  border-bottom: none;
+}
+
+.garage-compare-row.is-header {
+  background-color: var(--surface-carbony);
+}
+
+.garage-compare-label {
+  padding: 14px 20px;
+  font-size: 11px;
+  color: var(--color-steel-mid);
+  letter-spacing: 0.0230em;
+  border-right: 1px solid var(--color-graphite-border);
+}
+
+.garage-compare-value {
+  padding: 14px 20px;
+  font-size: 13px;
+  color: var(--color-pearl-white);
+  letter-spacing: 0.0230em;
+  border-right: 1px solid var(--color-graphite-border);
+}
+
+.garage-compare-value:last-child {
+  border-right: none;
+}
+
+@media (max-width: 768px) {
+  .overview-hero-stage {
+    width: calc(100% + 32px);
+    margin: calc(var(--spacing-24) * -1) -16px;
+    min-height: calc(100vh - 116px);
+    padding: 16px;
+    gap: 24px;
+  }
+
+  .overview-hud-rail {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .overview-hud-chip {
+    width: 100%;
+    padding: 10px 12px;
+  }
+
+  .dashboard-empty-stage {
+    padding: var(--spacing-32) 16px;
+  }
+
+  .garage-build-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 
 

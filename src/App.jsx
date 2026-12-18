@@ -13,6 +13,8 @@ import ProtectedRoute from './auth/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import DashboardLayout from './dashboard/DashboardLayout';
 import DashboardPlaceholderPage from './dashboard/DashboardPlaceholderPage';
+import OverviewPage from './dashboard/OverviewPage';
+import GaragePage from './dashboard/GaragePage';
 import { DASHBOARD_NAV_ITEMS } from './dashboard/dashboardNavConfig';
 
 function ShowroomPage() {
@@ -64,7 +66,9 @@ export function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<Navigate to="overview" replace />} />
-          {DASHBOARD_NAV_ITEMS.map((item) => (
+          <Route path="overview" element={<OverviewPage />} />
+          <Route path="garage" element={<GaragePage />} />
+          {DASHBOARD_NAV_ITEMS.filter((item) => item.id !== 'overview' && item.id !== 'garage').map((item) => (
             <Route
               key={item.id}
               path={item.path.replace('/dashboard/', '')}
