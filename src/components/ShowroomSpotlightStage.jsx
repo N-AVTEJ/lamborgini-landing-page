@@ -206,8 +206,8 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
   // Dynamic Spotlight Beam mouse follow & ambient drift (disabled under prefers-reduced-motion)
   const prefersReducedMotion = useReducedMotion();
   const { ref: headerRevealRef, isRevealed: isHeaderRevealed } = useScrollReveal({
-    threshold: 0.12,
-    rootMargin: '0px 0px -40px 0px'
+    threshold: 0.15,
+    rootMargin: '0px 0px -16% 0px'
   });
   const [beamPos, setBeamPos] = useState({ x: 50, tilt: 0 });
   const beamPosRef = useRef({ x: 50, tilt: 0 });
@@ -416,7 +416,7 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
                   color: 'var(--color-steel-mid)',
                   letterSpacing: '0.0230em',
                   marginBottom: '8px',
-                  '--reveal-delay': '40ms'
+                  '--reveal-delay': '120ms'
                 }}
               >
                 {activeModelSpec.id === 'defender-octa'
@@ -427,7 +427,7 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
             <div className="reveal-mask">
               <h2
                 className="section-title reveal-line"
-                style={{ color: 'var(--color-pearl-white)', '--reveal-delay': '110ms' }}
+                style={{ color: 'var(--color-pearl-white)', '--reveal-delay': '240ms' }}
               >
                 SHOWROOM STAGE
               </h2>
@@ -436,7 +436,7 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
 
           <div
             className="reveal-action"
-            style={{ display: 'flex', alignItems: 'center', gap: '20px', '--reveal-delay': '180ms' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '20px', '--reveal-delay': '380ms' }}
           >
             <span
               style={{
@@ -465,9 +465,9 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
           className={`reveal-hairline${isHeaderRevealed ? ' is-revealed' : ''}`}
           aria-hidden="true"
           style={{
-            backgroundColor: 'var(--color-graphite-border)',
+            backgroundColor: 'var(--color-steel-mid)',
             marginBottom: 'var(--spacing-32)',
-            '--reveal-delay': '140ms'
+            '--reveal-delay': '0ms'
           }}
         />
 
