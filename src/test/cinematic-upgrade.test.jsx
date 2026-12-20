@@ -218,7 +218,7 @@ describe('Problem 4: Zero-Blank Crossfade & Shared-Element Transitions', () => {
 
     // Custom color must STILL be preserved!
     expect(screen.getByText(/CUSTOM HEX: #3F5866/i)).toBeInTheDocument();
-    expect(screen.getByText('EXPEDITION OCEANIC METALLIC')).toBeInTheDocument();
+    expect(screen.getByText('COASTAL EXPEDITION METALLIC')).toBeInTheDocument();
   });
 
   it('handles rapid sequential perspective clicking gracefully without errors', () => {
@@ -236,6 +236,6 @@ describe('Problem 4: Zero-Blank Crossfade & Shared-Element Transitions', () => {
     });
 
     expect(container.querySelector('.shared-staging-canvas')).toBeInTheDocument();
-    expect(screen.getByText('OCTA TROPHY YELLOW SHOWROOM SPEC')).toBeInTheDocument();
+    expect(screen.getByText('OCTA PETRA COPPER SHOWROOM SPEC')).toBeInTheDocument();
   });
 });
