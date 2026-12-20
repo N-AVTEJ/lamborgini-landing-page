@@ -1,5 +1,6 @@
 import React from 'react';
 import { getDefenderModelMedia, computePaintBlendLayers } from '../utils/defenderModelMedia';
+import { useReducedMotion } from '../utils/useReducedMotion';
 
 /**
  * Per-model 2D Defender Studio Render component.
@@ -18,6 +19,10 @@ export default function BuildStudioRender({
   alt = 'Defender Studio Build',
   className = ''
 }) {
+  const prefersReducedMotion = useReducedMotion();
+  const paintTransition = prefersReducedMotion
+    ? 'none'
+    : 'background-color 300ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms ease';
   const media = getDefenderModelMedia(modelId);
   const normalizedHex = (colorHex || '').toLowerCase();
   const isSignatureMatch = Boolean(
@@ -70,6 +75,7 @@ export default function BuildStudioRender({
               mixBlendMode: 'color',
               opacity: bodyOpacity,
               pointerEvents: 'none',
+              transition: paintTransition,
               maskImage: `url(${media.bodyMaskImage})`,
               WebkitMaskImage: `url(${media.bodyMaskImage})`,
               maskSize: 'cover',
@@ -91,6 +97,7 @@ export default function BuildStudioRender({
               mixBlendMode: depthMode,
               opacity: depthOpacity,
               pointerEvents: 'none',
+              transition: paintTransition,
               maskImage: `url(${media.bodyMaskImage})`,
               WebkitMaskImage: `url(${media.bodyMaskImage})`,
               maskSize: 'cover',
