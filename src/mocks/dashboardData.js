@@ -6,14 +6,16 @@
  * replacing only this module, without changing dashboard page components.
  * ============================================================================ */
 
+import { getDefenderModelMedia } from '../utils/defenderModelMedia';
+
 export const MOCK_SAVED_BUILDS = [
   {
     id: 'octa-01',
     modelId: 'defender-octa',
     modelName: 'DEFENDER OCTA',
-    colorName: 'GIALLO VIVO',
-    colorHex: '#ffc000',
-    presetId: 'giallo-vivo',
+    colorName: 'PETRA COPPER',
+    colorHex: '#9e5633',
+    presetId: 'petra-copper',
     trim: 'OCTA EDITION ONE · CARBON CERAMIC PACK',
     savedDaysAgo: 2,
     savedDateLabel: '16 DEC 2026',
@@ -33,7 +35,7 @@ export const MOCK_SAVED_BUILDS = [
     modelId: 'defender-110',
     modelName: 'DEFENDER 110 V8',
     colorName: 'PANGEA GREEN',
-    colorHex: '#4b5b48',
+    colorHex: '#5d6b58',
     presetId: 'pangea-green',
     trim: 'CARPATHIAN EXPEDITION SPEC',
     savedDaysAgo: 6,
@@ -54,7 +56,7 @@ export const MOCK_SAVED_BUILDS = [
     modelId: 'defender-90',
     modelName: 'DEFENDER 90 V8',
     colorName: 'TASMAN BLUE',
-    colorHex: '#2e434f',
+    colorHex: '#3f5866',
     presetId: 'tasman-blue',
     trim: 'SHORT WHEELBASE DYNAMIC',
     savedDaysAgo: 14,
@@ -75,7 +77,7 @@ export const MOCK_SAVED_BUILDS = [
     modelId: 'defender-130',
     modelName: 'DEFENDER 130 OUTBOUND',
     colorName: 'FUJI WHITE',
-    colorHex: '#f0f2f3',
+    colorHex: '#eef0f2',
     presetId: 'fuji-white',
     trim: '8-PASSENGER OVERLAND RIG',
     savedDaysAgo: 21,
@@ -173,8 +175,8 @@ export const MOCK_ORDERS = [
     id: 'ord-001',
     reference: 'SVO-2026-8412',
     modelName: 'DEFENDER OCTA',
-    colorName: 'GIALLO VIVO',
-    colorHex: '#ffc000',
+    colorName: 'PETRA COPPER',
+    colorHex: '#9e5633',
     trim: 'OCTA EDITION ONE · CARBON CERAMIC PACK',
     retailerName: 'SOLIHULL EXPERIENCE TRACK',
     status: 'in production',
@@ -187,7 +189,7 @@ export const MOCK_ORDERS = [
     reference: 'SVO-2026-8390',
     modelName: 'DEFENDER 110 V8',
     colorName: 'PANGEA GREEN',
-    colorHex: '#4b5b48',
+    colorHex: '#5d6b58',
     trim: 'CARPATHIAN EXPEDITION SPEC',
     retailerName: 'EASTNOR CASTLE OFF-ROAD CENTRE',
     status: 'confirmed',
@@ -200,7 +202,7 @@ export const MOCK_ORDERS = [
     reference: 'SVO-2026-8455',
     modelName: 'DEFENDER 90 V8',
     colorName: 'TASMAN BLUE',
-    colorHex: '#2e434f',
+    colorHex: '#3f5866',
     trim: 'SHORT WHEELBASE DYNAMIC',
     retailerName: 'MAYFAIR PRIVATE CLIENT LOUNGE',
     status: 'enquiry sent',
@@ -213,7 +215,7 @@ export const MOCK_ORDERS = [
     reference: 'SVO-2026-7910',
     modelName: 'DEFENDER 130 OUTBOUND',
     colorName: 'FUJI WHITE',
-    colorHex: '#f0f2f3',
+    colorHex: '#eef0f2',
     trim: '8-PASSENGER OVERLAND RIG',
     retailerName: 'EDINBURGH SVO STUDIO',
     status: 'delivered',
@@ -266,9 +268,9 @@ export const MOCK_BOOKABLE_MODELS = [
     tag: 'EXTREME HIGH-PERFORMANCE V8',
     basePriceGbp: 160800,
     guidePrice: '£160,800',
-    image: '/images/defender-octa-yellow-spotlight.jpg',
-    defaultPresetId: 'giallo-vivo',
-    defaultHex: '#ffc000',
+    image: getDefenderModelMedia('defender-octa').signatureImage,
+    defaultPresetId: 'petra-copper',
+    defaultHex: '#9e5633',
     specs: {
       powertrain: '4.4L TWIN-TURBO MHEV V8',
       power: '635 PS',
@@ -283,9 +285,9 @@ export const MOCK_BOOKABLE_MODELS = [
     tag: 'EXPEDITION BENCHMARK',
     basePriceGbp: 118450,
     guidePrice: '£118,450',
-    image: '/images/defender-110-hero-night.jpg',
+    image: getDefenderModelMedia('defender-110').signatureImage,
     defaultPresetId: 'pangea-green',
-    defaultHex: '#4b5b48',
+    defaultHex: '#5d6b58',
     specs: {
       powertrain: '5.0L SUPERCHARGED V8',
       power: '525 PS',
@@ -300,9 +302,9 @@ export const MOCK_BOOKABLE_MODELS = [
     tag: 'AGILE SHORT WHEELBASE',
     basePriceGbp: 112900,
     guidePrice: '£112,900',
-    image: '/images/defender-90-studio.jpg',
+    image: getDefenderModelMedia('defender-90').signatureImage,
     defaultPresetId: 'tasman-blue',
-    defaultHex: '#2e434f',
+    defaultHex: '#3f5866',
     specs: {
       powertrain: '5.0L SUPERCHARGED V8',
       power: '525 PS',
@@ -317,9 +319,9 @@ export const MOCK_BOOKABLE_MODELS = [
     tag: '8-PASSENGER EXPEDITION',
     basePriceGbp: 116200,
     guidePrice: '£116,200',
-    image: '/images/defender-130-outbound.jpg',
+    image: getDefenderModelMedia('defender-130').signatureImage,
     defaultPresetId: 'fuji-white',
-    defaultHex: '#f0f2f3',
+    defaultHex: '#eef0f2',
     specs: {
       powertrain: '5.0L V8 OUTBOUND',
       power: '500 PS',
@@ -334,9 +336,9 @@ export const MOCK_BOOKABLE_MODELS = [
     tag: 'LIMITED WORKS EXPEDITION',
     basePriceGbp: 145000,
     guidePrice: '£145,000',
-    image: '/images/defender-rally-expedition.jpg',
-    defaultPresetId: 'giallo-vivo',
-    defaultHex: '#ffc000',
+    image: getDefenderModelMedia('defender-trophy').signatureImage,
+    defaultPresetId: 'eastnor-yellow',
+    defaultHex: '#e0a419',
     specs: {
       powertrain: '5.0L NATURALLY ASPIRATED WORKS V8',
       power: '405 PS',
@@ -423,7 +425,7 @@ export function createBookedCommission({
   const transactionId = `TXN-DEF-${now.getFullYear()}-${suffix}`;
   const orderReference = `SVO-${now.getFullYear()}-${suffix}`;
   const dateLabel = formatTodayLabel(now);
-  const safeColorName = (colorName || 'GIALLO VIVO').toUpperCase();
+  const safeColorName = (colorName || 'PETRA COPPER').toUpperCase();
   const safeColorHex = colorHex || model.defaultHex;
 
   const build = {
