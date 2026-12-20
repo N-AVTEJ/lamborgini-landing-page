@@ -774,6 +774,19 @@ export default function StudioConfigurator({
   const fallbackPhotoSrc =
     fallbackRenderMode === 'masked' ? fallbackMedia.neutralBaseImage : fallbackMedia.signatureImage;
   const fallbackBlend = computePaintBlendLayers(currentColor, selectedPresetId);
+  const fallbackPaintTransition = prefersReducedMotion
+    ? 'none'
+    : 'background-color 300ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms ease';
+
+  // Preload neutral base & body mask when STUDIO is active so first swatch swap on OCTA has zero flash
+  useEffect(() => {
+    if (!isActive || !fallbackMedia.bodyMaskImage) return;
+    if (typeof window === 'undefined' || typeof Image === 'undefined') return;
+    const basePreload = new Image();
+    basePreload.src = fallbackMedia.neutralBaseImage;
+    const maskPreload = new Image();
+    maskPreload.src = fallbackMedia.bodyMaskImage;
+  }, [isActive, fallbackMedia.neutralBaseImage, fallbackMedia.bodyMaskImage]);
 
   return (
     <div
@@ -922,7 +935,7 @@ export default function StudioConfigurator({
                     mixBlendMode: 'color',
                     opacity: fallbackBlend.bodyOpacity,
                     pointerEvents: 'none',
-                    transition: 'background-color 400ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms ease',
+                    transition: fallbackPaintTransition,
                     maskImage: `url(${fallbackMedia.bodyMaskImage})`,
                     WebkitMaskImage: `url(${fallbackMedia.bodyMaskImage})`,
                     maskSize: 'cover',
@@ -944,7 +957,7 @@ export default function StudioConfigurator({
                     mixBlendMode: fallbackBlend.depthMode,
                     opacity: fallbackBlend.depthOpacity,
                     pointerEvents: 'none',
-                    transition: 'background-color 400ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms ease',
+                    transition: fallbackPaintTransition,
                     maskImage: `url(${fallbackMedia.bodyMaskImage})`,
                     WebkitMaskImage: `url(${fallbackMedia.bodyMaskImage})`,
                     maskSize: 'cover',
@@ -969,7 +982,7 @@ export default function StudioConfigurator({
                   mixBlendMode: 'color',
                   opacity: 0.22,
                   pointerEvents: 'none',
-                  transition: 'opacity 400ms ease'
+                  transition: prefersReducedMotion ? 'none' : 'opacity 300ms ease'
                 }}
               />
             )}
