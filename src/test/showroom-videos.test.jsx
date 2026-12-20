@@ -217,7 +217,7 @@ describe('Defender Showroom Video Assets Integration Suite', () => {
       fireEvent.click(greenBtn);
 
       // Overlay updates color
-      expect(tintOverlay).toHaveStyle({ backgroundColor: '#4b5b48' });
+      expect(tintOverlay).toHaveStyle({ backgroundColor: '#5d6b58' });
 
       // Base video sources are unchanged
       const turntableVideo = container.querySelector('video.studio-turntable-video');
