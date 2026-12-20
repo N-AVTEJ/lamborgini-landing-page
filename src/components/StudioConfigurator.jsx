@@ -6,6 +6,7 @@ import { DRACOLoader, DRACO_GLTF_CONFIG } from 'three/examples/jsm/loaders/DRACO
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { useReducedMotion } from '../utils/useReducedMotion';
 import { DEFENDER_PALETTE, parseSafeColor } from '../utils/defenderStudioConfig';
+import { getDefenderModelMedia, computePaintBlendLayers } from '../utils/defenderModelMedia';
 
 function safePlay(video, name = 'turntableVideo') {
   if (!video || typeof video.play !== 'function') return;
@@ -116,7 +117,8 @@ const CAMERA_VIEWPOINTS = [
 ];
 
 export default function StudioConfigurator({
-  initialColor = '#ffc000',
+  modelId = 'defender-octa',
+  initialColor = '#9e5633',
   currentColor: propCurrentColor,
   onColorChange,
   selectedPresetId: propSelectedPresetId,
@@ -126,7 +128,7 @@ export default function StudioConfigurator({
   modelUrl = '/models/land_rover_defender.glb'
 }) {
   const [internalColor, setInternalColor] = useState(initialColor);
-  const [internalPresetId, setInternalPresetId] = useState('giallo-vivo');
+  const [internalPresetId, setInternalPresetId] = useState('petra-copper');
   const [is3DReady, setIs3DReady] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [isInteracting, setIsInteracting] = useState(false);
@@ -760,6 +762,18 @@ export default function StudioConfigurator({
   };
 
   const show3DLayer = is3DReady && !webglContextLost;
+  const fallbackMedia = getDefenderModelMedia(modelId);
+  const isSignatureFallback = Boolean(
+    fallbackMedia.signaturePresetId &&
+      selectedPresetId === fallbackMedia.signaturePresetId &&
+      fallbackMedia.signatureHex &&
+      (currentColor || '').toLowerCase() === fallbackMedia.signatureHex.toLowerCase()
+  );
+  const hasFallbackMask = Boolean(fallbackMedia.bodyMaskImage);
+  const fallbackRenderMode = isSignatureFallback ? 'signature' : hasFallbackMask ? 'masked' : 'ambient-wash';
+  const fallbackPhotoSrc =
+    fallbackRenderMode === 'masked' ? fallbackMedia.neutralBaseImage : fallbackMedia.signatureImage;
+  const fallbackBlend = computePaintBlendLayers(currentColor, selectedPresetId);
 
   return (
     <div
@@ -879,64 +893,86 @@ export default function StudioConfigurator({
               overflow: 'hidden'
             }}
           >
-            {/* High-res 2D Studio Defender Photograph */}
+            {/* High-res Per-Model 2D Studio Defender Photograph */}
             <img
-              src="/images/defender-90-studio.jpg"
-              alt="Defender Solihull Studio 2D Spec"
+              src={fallbackPhotoSrc}
+              alt={`Defender ${fallbackMedia.id.replace('defender-', '').toUpperCase()} Solihull Studio 2D Spec`}
               className="studio-vehicle-photo"
+              data-model-id={fallbackMedia.id}
+              data-render-mode={fallbackRenderMode}
               style={{
                 width: '100%',
                 height: '100%',
                 objectFit: 'cover',
                 pointerEvents: 'none',
                 userSelect: 'none',
-                filter: 'contrast(1.05) brightness(1.02)'
+                filter: 'contrast(1.04) brightness(1.01)'
               }}
             />
 
-            {/* Body Panel Color Overlay with smooth ~400ms transition */}
-            <div
-              className="studio-vehicle-body-tint"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                backgroundColor: currentColor,
-                mixBlendMode: 'color',
-                opacity: selectedPresetId === 'carpathian-grey' ? 0.35 : selectedPresetId === 'fuji-white' ? 0.40 : 0.88,
-                pointerEvents: 'none',
-                transition: 'background-color 400ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms ease',
-                maskImage: 'url(/images/defender-body-mask.png)',
-                WebkitMaskImage: 'url(/images/defender-body-mask.png)',
-                maskSize: 'cover',
-                WebkitMaskSize: 'cover',
-                maskPosition: 'center',
-                WebkitMaskPosition: 'center',
-                maskRepeat: 'no-repeat',
-                WebkitMaskRepeat: 'no-repeat'
-              }}
-            />
+            {/* Body Panel Color Overlay with smooth ~400ms transition (masked models only) */}
+            {fallbackRenderMode === 'masked' && (
+              <>
+                <div
+                  className="studio-vehicle-body-tint"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    backgroundColor: currentColor,
+                    mixBlendMode: 'color',
+                    opacity: fallbackBlend.bodyOpacity,
+                    pointerEvents: 'none',
+                    transition: 'background-color 400ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms ease',
+                    maskImage: `url(${fallbackMedia.bodyMaskImage})`,
+                    WebkitMaskImage: `url(${fallbackMedia.bodyMaskImage})`,
+                    maskSize: 'cover',
+                    WebkitMaskSize: 'cover',
+                    maskPosition: 'center',
+                    WebkitMaskPosition: 'center',
+                    maskRepeat: 'no-repeat',
+                    WebkitMaskRepeat: 'no-repeat'
+                  }}
+                />
 
-            {/* Specular highlights & reflections layer for metallic/satin paint depth */}
-            <div
-              className="studio-vehicle-specular-accent"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                backgroundColor: currentColor,
-                mixBlendMode: 'soft-light',
-                opacity: selectedPresetId === 'fuji-white' ? 0.65 : 0.45,
-                pointerEvents: 'none',
-                transition: 'background-color 400ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms ease',
-                maskImage: 'url(/images/defender-body-mask.png)',
-                WebkitMaskImage: 'url(/images/defender-body-mask.png)',
-                maskSize: 'cover',
-                WebkitMaskSize: 'cover',
-                maskPosition: 'center',
-                WebkitMaskPosition: 'center',
-                maskRepeat: 'no-repeat',
-                WebkitMaskRepeat: 'no-repeat'
-              }}
-            />
+                {/* Luminance & specular highlights layer for authentic metallic/satin/gloss depth */}
+                <div
+                  className="studio-vehicle-specular-accent"
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    backgroundColor: currentColor,
+                    mixBlendMode: fallbackBlend.depthMode,
+                    opacity: fallbackBlend.depthOpacity,
+                    pointerEvents: 'none',
+                    transition: 'background-color 400ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms ease',
+                    maskImage: `url(${fallbackMedia.bodyMaskImage})`,
+                    WebkitMaskImage: `url(${fallbackMedia.bodyMaskImage})`,
+                    maskSize: 'cover',
+                    WebkitMaskSize: 'cover',
+                    maskPosition: 'center',
+                    WebkitMaskPosition: 'center',
+                    maskRepeat: 'no-repeat',
+                    WebkitMaskRepeat: 'no-repeat'
+                  }}
+                />
+              </>
+            )}
+
+            {fallbackRenderMode === 'ambient-wash' && (
+              <div
+                className="studio-vehicle-ambient-wash"
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: `radial-gradient(ellipse at 50% 62%, ${currentColor} 0%, transparent 72%)`,
+                  mixBlendMode: 'color',
+                  opacity: 0.22,
+                  pointerEvents: 'none',
+                  transition: 'opacity 400ms ease'
+                }}
+              />
+            )}
           </div>
         </div>
 
