@@ -1,23 +1,42 @@
 import React from 'react';
+import { getDefenderModelMedia, computePaintBlendLayers } from '../utils/defenderModelMedia';
 
 /**
- * Shared 2D color-tinted Defender render component.
- * Reuses the exact showroom Studio 2D asset pipeline (`/images/defender-90-studio.jpg`
- * + `/images/defender-body-mask.png` body-panel blend layers) pointed at saved build data.
+ * Per-model 2D Defender Studio Render component.
+ * Resolves each model's exact silhouette from `defenderModelMedia.js`:
+ * - Signature match: renders the native factory-painted photograph directly (zero tint artifacts).
+ * - Masked models (OCTA, Defender 90): renders the model's neutral base plate + exact per-model
+ *   body-panel alpha mask with luminance-aware hue/depth blending.
+ * - Unmasked distinct model photography (110, 130 Outbound, Works Trophy): renders the exact model
+ *   photograph cleanly with a restrained ambient studio-keylight wash (never stamping Defender 90's
+ *   mask onto another silhouette).
  */
 export default function BuildStudioRender({
-  colorHex = '#ffc000',
-  presetId = 'giallo-vivo',
+  modelId = 'defender-octa',
+  colorHex = '#9e5633',
+  presetId = 'petra-copper',
   alt = 'Defender Studio Build',
   className = ''
 }) {
-  const bodyOpacity =
-    presetId === 'carpathian-grey' ? 0.35 : presetId === 'fuji-white' ? 0.40 : 0.88;
-  const specularOpacity = presetId === 'fuji-white' ? 0.65 : 0.45;
+  const media = getDefenderModelMedia(modelId);
+  const normalizedHex = (colorHex || '').toLowerCase();
+  const isSignatureMatch = Boolean(
+    media.signaturePresetId &&
+      presetId === media.signaturePresetId &&
+      media.signatureHex &&
+      normalizedHex === media.signatureHex.toLowerCase()
+  );
+
+  const hasBodyMask = Boolean(media.bodyMaskImage);
+  const renderMode = isSignatureMatch ? 'signature' : hasBodyMask ? 'masked' : 'ambient-wash';
+  const photoSrc = renderMode === 'masked' ? media.neutralBaseImage : media.signatureImage;
+  const { bodyOpacity, depthMode, depthOpacity } = computePaintBlendLayers(colorHex, presetId);
 
   return (
     <div
       className={`build-studio-render ${className}`.trim()}
+      data-model-id={media.id}
+      data-render-mode={renderMode}
       style={{
         position: 'relative',
         width: '100%',
@@ -27,7 +46,7 @@ export default function BuildStudioRender({
       }}
     >
       <img
-        src="/images/defender-90-studio.jpg"
+        src={photoSrc}
         alt={alt}
         className="build-studio-photo"
         style={{
@@ -35,51 +54,70 @@ export default function BuildStudioRender({
           height: '100%',
           objectFit: 'cover',
           display: 'block',
-          filter: 'contrast(1.05) brightness(1.02)'
+          filter: 'contrast(1.04) brightness(1.01)'
         }}
       />
 
-      <div
-        className="build-studio-body-tint"
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundColor: colorHex,
-          mixBlendMode: 'color',
-          opacity: bodyOpacity,
-          pointerEvents: 'none',
-          maskImage: 'url(/images/defender-body-mask.png)',
-          WebkitMaskImage: 'url(/images/defender-body-mask.png)',
-          maskSize: 'cover',
-          WebkitMaskSize: 'cover',
-          maskPosition: 'center',
-          WebkitMaskPosition: 'center',
-          maskRepeat: 'no-repeat',
-          WebkitMaskRepeat: 'no-repeat'
-        }}
-      />
+      {renderMode === 'masked' && (
+        <>
+          <div
+            className="build-studio-body-tint"
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              backgroundColor: colorHex,
+              mixBlendMode: 'color',
+              opacity: bodyOpacity,
+              pointerEvents: 'none',
+              maskImage: `url(${media.bodyMaskImage})`,
+              WebkitMaskImage: `url(${media.bodyMaskImage})`,
+              maskSize: 'cover',
+              WebkitMaskSize: 'cover',
+              maskPosition: 'center',
+              WebkitMaskPosition: 'center',
+              maskRepeat: 'no-repeat',
+              WebkitMaskRepeat: 'no-repeat'
+            }}
+          />
 
-      <div
-        className="build-studio-specular"
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundColor: colorHex,
-          mixBlendMode: 'soft-light',
-          opacity: specularOpacity,
-          pointerEvents: 'none',
-          maskImage: 'url(/images/defender-body-mask.png)',
-          WebkitMaskImage: 'url(/images/defender-body-mask.png)',
-          maskSize: 'cover',
-          WebkitMaskSize: 'cover',
-          maskPosition: 'center',
-          WebkitMaskPosition: 'center',
-          maskRepeat: 'no-repeat',
-          WebkitMaskRepeat: 'no-repeat'
-        }}
-      />
+          <div
+            className="build-studio-specular"
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              backgroundColor: colorHex,
+              mixBlendMode: depthMode,
+              opacity: depthOpacity,
+              pointerEvents: 'none',
+              maskImage: `url(${media.bodyMaskImage})`,
+              WebkitMaskImage: `url(${media.bodyMaskImage})`,
+              maskSize: 'cover',
+              WebkitMaskSize: 'cover',
+              maskPosition: 'center',
+              WebkitMaskPosition: 'center',
+              maskRepeat: 'no-repeat',
+              WebkitMaskRepeat: 'no-repeat'
+            }}
+          />
+        </>
+      )}
+
+      {renderMode === 'ambient-wash' && (
+        <div
+          className="build-studio-ambient-wash"
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: `radial-gradient(ellipse at 50% 62%, ${colorHex} 0%, transparent 72%)`,
+            mixBlendMode: 'color',
+            opacity: 0.22,
+            pointerEvents: 'none'
+          }}
+        />
+      )}
     </div>
   );
 }
