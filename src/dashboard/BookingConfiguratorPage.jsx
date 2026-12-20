@@ -68,23 +68,19 @@ export default function BookingConfiguratorPage() {
     : 'SPECIAL VEHICLE OPERATIONS BESPOKE SPEC';
   const activeFinishDisplayName =
     selectedPresetId === 'custom' ? 'SV BESPOKE CUSTOM' : selectedColorName;
-  const [liveColorAnnouncement, setLiveColorAnnouncement] = useState(
-    () =>
-      `${MOCK_BOOKABLE_MODELS[0].name} EXTERIOR FINISH SET TO ${DEFENDER_PALETTE[0].name} (${MOCK_BOOKABLE_MODELS[0].defaultHex.toUpperCase()})`
-  );
+  const [debouncedCustomHex, setDebouncedCustomHex] = useState(selectedColorHex);
 
-  // Debounce custom color-picker drags (~250ms) so screen readers aren't flooded on pointer move; announce presets immediately
+  // Debounce custom color-picker drags (~250ms) so screen readers aren't flooded on pointer move; presets derive directly
   useEffect(() => {
-    const nextMsg = `${selectedModel.name} EXTERIOR FINISH SET TO ${activeFinishDisplayName} (${selectedColorHex.toUpperCase()})`;
-    if (selectedPresetId !== 'custom') {
-      setLiveColorAnnouncement(nextMsg);
-      return;
-    }
+    if (selectedPresetId !== 'custom') return;
     const timer = setTimeout(() => {
-      setLiveColorAnnouncement(nextMsg);
+      setDebouncedCustomHex(selectedColorHex);
     }, 250);
     return () => clearTimeout(timer);
-  }, [selectedModel.name, activeFinishDisplayName, selectedColorHex, selectedPresetId]);
+  }, [selectedColorHex, selectedPresetId]);
+
+  const announcedHex = (selectedPresetId === 'custom' ? debouncedCustomHex : selectedColorHex).toUpperCase();
+  const liveColorAnnouncement = `${selectedModel.name} EXTERIOR FINISH SET TO ${activeFinishDisplayName} (${announcedHex})`;
 
   const paintPriceGbp = selectedPresetId === 'custom' ? MOCK_CUSTOM_PAINT_FEE_GBP : 0;
   const estimatedTotalGbp =
