@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '../auth/authContext';
+import { useAuth } from '../auth/authStore';
 import { MOCK_DEFAULT_PROFILE_PREFS, MOCK_RETAILERS } from '../mocks/dashboardData';
 
 const COMMS_TOGGLE_OPTIONS = [
