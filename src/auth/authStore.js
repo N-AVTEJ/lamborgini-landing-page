@@ -12,6 +12,12 @@ import { createContext, useContext } from 'react';
 export const MOCK_SESSION_STORAGE_KEY = 'defender_mock_session_v1';
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/* MOCK PORTFOLIO DEMO CREDENTIALS — displayed on /login for reviewer access only */
+export const DEMO_CREDENTIALS = {
+  email: 'demo@defender.com',
+  pass: 'demo1234'
+};
+
 export const AuthContext = createContext(null);
 
 export function readStoredSession() {
@@ -71,4 +77,9 @@ export function useAuth() {
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return ctx;
+}
+
+export function useOptionalAuth() {
+  const ctx = useContext(AuthContext);
+  return ctx || { isAuthenticated: false, session: null };
 }

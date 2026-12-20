@@ -248,6 +248,275 @@ export const MOCK_DEFAULT_PROFILE_PREFS = {
   }
 };
 
+/* ============================================================================
+ * MOCK DATA — DASHBOARD PHASE 5 (BOOKING CONFIGURATOR & COMMISSION STORE)
+ * Non-sensitive build/order metadata only; zero auth tokens or payment cards.
+ * ============================================================================ */
+
+export const BOOKINGS_STORAGE_KEY = 'defender_mock_bookings_v1';
+export const MOCK_RESERVATION_DEPOSIT_GBP = 2500;
+export const MOCK_DELIVERY_FEE_GBP = 1450;
+export const MOCK_CUSTOM_PAINT_FEE_GBP = 4500;
+
+export const MOCK_BOOKABLE_MODELS = [
+  {
+    id: 'defender-octa',
+    name: 'DEFENDER OCTA',
+    tag: 'EXTREME HIGH-PERFORMANCE V8',
+    basePriceGbp: 160800,
+    guidePrice: '£160,800',
+    image: '/images/defender-octa-yellow-spotlight.jpg',
+    defaultPresetId: 'giallo-vivo',
+    defaultHex: '#ffc000',
+    specs: {
+      powertrain: '4.4L TWIN-TURBO MHEV V8',
+      power: '635 PS',
+      accel: '3.8 SEC',
+      topSpeed: '250 KM/H',
+      wading: '1,000 MM'
+    }
+  },
+  {
+    id: 'defender-110',
+    name: 'DEFENDER 110 V8',
+    tag: 'EXPEDITION BENCHMARK',
+    basePriceGbp: 118450,
+    guidePrice: '£118,450',
+    image: '/images/defender-110-hero-night.jpg',
+    defaultPresetId: 'pangea-green',
+    defaultHex: '#4b5b48',
+    specs: {
+      powertrain: '5.0L SUPERCHARGED V8',
+      power: '525 PS',
+      accel: '5.2 SEC',
+      topSpeed: '240 KM/H',
+      wading: '900 MM'
+    }
+  },
+  {
+    id: 'defender-90',
+    name: 'DEFENDER 90 V8',
+    tag: 'AGILE SHORT WHEELBASE',
+    basePriceGbp: 112900,
+    guidePrice: '£112,900',
+    image: '/images/defender-90-studio.jpg',
+    defaultPresetId: 'tasman-blue',
+    defaultHex: '#2e434f',
+    specs: {
+      powertrain: '5.0L SUPERCHARGED V8',
+      power: '525 PS',
+      accel: '5.2 SEC',
+      topSpeed: '240 KM/H',
+      wading: '900 MM'
+    }
+  },
+  {
+    id: 'defender-130',
+    name: 'DEFENDER 130 OUTBOUND',
+    tag: '8-PASSENGER EXPEDITION',
+    basePriceGbp: 116200,
+    guidePrice: '£116,200',
+    image: '/images/defender-130-outbound.jpg',
+    defaultPresetId: 'fuji-white',
+    defaultHex: '#f0f2f3',
+    specs: {
+      powertrain: '5.0L V8 OUTBOUND',
+      power: '500 PS',
+      accel: '5.7 SEC',
+      topSpeed: '220 KM/H',
+      wading: '900 MM'
+    }
+  },
+  {
+    id: 'defender-trophy',
+    name: 'DEFENDER WORKS TROPHY',
+    tag: 'LIMITED WORKS EXPEDITION',
+    basePriceGbp: 145000,
+    guidePrice: '£145,000',
+    image: '/images/defender-rally-expedition.jpg',
+    defaultPresetId: 'giallo-vivo',
+    defaultHex: '#ffc000',
+    specs: {
+      powertrain: '5.0L NATURALLY ASPIRATED WORKS V8',
+      power: '405 PS',
+      accel: '5.6 SEC',
+      topSpeed: '170 KM/H',
+      wading: '500 MM'
+    }
+  }
+];
+
+export const MOCK_TRIM_PACKAGES = [
+  {
+    id: 'expedition-standard',
+    name: 'EXPEDITION STANDARD SPEC',
+    priceGbp: 0,
+    wheels: '20" SATIN DARK GREY ALLOYS',
+    summary: 'FACTORY D7X SPECIFICATION WITH ELECTRONIC AIR SUSPENSION AND TERRAIN RESPONSE 2.'
+  },
+  {
+    id: 'svo-carbon',
+    name: 'SVO CARBON CERAMIC PACK',
+    priceGbp: 8400,
+    wheels: '22" GLOSS BLACK FORGED',
+    summary: 'CHOPPED CARBON INTERIOR FINISHER, BREMBO CARBON-CERAMIC BRAKING, AND FORGED 22" ALLOYS.'
+  },
+  {
+    id: 'overland-trophy',
+    name: 'OVERLAND TROPHY EQUIPMENT PACK',
+    priceGbp: 6200,
+    wheels: '20" GLOSS BLACK OFF-ROAD',
+    summary: 'EXPEDITION ROOF RACK, RAISED AIR INTAKE, UNDERBODY ARMOR, AND DEPLOYABLE WINCH.'
+  }
+];
+
+const SHORT_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+export function formatGbp(amount) {
+  return `£${Math.round(Number(amount) || 0).toLocaleString('en-GB')}`;
+}
+
+function formatTodayLabel(dateObj = new Date()) {
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  const m = SHORT_MONTHS[dateObj.getMonth()] || 'DEC';
+  const y = dateObj.getFullYear();
+  return `${d} ${m} ${y}`;
+}
+
+export function readPersistedCommissions() {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return { builds: [], orders: [] };
+  }
+  try {
+    const raw = window.localStorage.getItem(BOOKINGS_STORAGE_KEY);
+    if (!raw) return { builds: [], orders: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      builds: Array.isArray(parsed?.builds) ? parsed.builds : [],
+      orders: Array.isArray(parsed?.orders) ? parsed.orders : []
+    };
+  } catch {
+    return { builds: [], orders: [] };
+  }
+}
+
+export function clearPersistedCommissions() {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    window.localStorage.removeItem(BOOKINGS_STORAGE_KEY);
+  } catch {
+    // Ignore storage removal errors
+  }
+}
+
+export function createBookedCommission({
+  modelId,
+  colorHex,
+  colorName,
+  presetId,
+  trimId,
+  retailerId,
+  paymentMethod = 'CONCIERGE WIRE STUB',
+  buyerName = 'DEFENDER CLIENT',
+  buyerEmail = 'CLIENT@DEFENDER-PORTAL.COM'
+}) {
+  const model = MOCK_BOOKABLE_MODELS.find((m) => m.id === modelId) || MOCK_BOOKABLE_MODELS[0];
+  const trim = MOCK_TRIM_PACKAGES.find((t) => t.id === trimId) || MOCK_TRIM_PACKAGES[0];
+  const retailer = MOCK_RETAILERS.find((r) => r.id === retailerId) || MOCK_RETAILERS[0];
+
+  const basePriceGbp = model.basePriceGbp;
+  const trimPriceGbp = trim.priceGbp;
+  const paintPriceGbp = presetId === 'custom' ? MOCK_CUSTOM_PAINT_FEE_GBP : 0;
+  const deliveryFeeGbp = MOCK_DELIVERY_FEE_GBP;
+  const totalPriceGbp = basePriceGbp + trimPriceGbp + paintPriceGbp + deliveryFeeGbp;
+  const depositPaidGbp = MOCK_RESERVATION_DEPOSIT_GBP;
+  const balanceDueGbp = Math.max(0, totalPriceGbp - depositPaidGbp);
+
+  const now = new Date();
+  const suffix = String(now.getTime()).slice(-4);
+  const transactionId = `TXN-DEF-${now.getFullYear()}-${suffix}`;
+  const orderReference = `SVO-${now.getFullYear()}-${suffix}`;
+  const dateLabel = formatTodayLabel(now);
+  const safeColorName = (colorName || 'GIALLO VIVO').toUpperCase();
+  const safeColorHex = colorHex || model.defaultHex;
+
+  const build = {
+    id: `booked-${now.getTime()}`,
+    modelId: model.id,
+    modelName: model.name,
+    colorName: safeColorName,
+    colorHex: safeColorHex,
+    presetId: presetId || model.defaultPresetId,
+    trim: trim.name,
+    savedDaysAgo: 0,
+    savedDateLabel: dateLabel,
+    savedAt: now.toISOString(),
+    specs: {
+      ...model.specs,
+      wheels: trim.wheels,
+      guidePrice: formatGbp(totalPriceGbp)
+    }
+  };
+
+  const order = {
+    id: `ord-booked-${now.getTime()}`,
+    reference: orderReference,
+    transactionId,
+    modelName: model.name,
+    colorName: safeColorName,
+    colorHex: safeColorHex,
+    trim: trim.name,
+    retailerName: retailer.name,
+    status: 'enquiry sent',
+    submittedDateLabel: dateLabel,
+    estimatedHandoverLabel: 'PENDING ALLOCATION',
+    guidePrice: formatGbp(totalPriceGbp)
+  };
+
+  const invoice = {
+    transactionId,
+    orderReference,
+    issueDateLabel: dateLabel,
+    buyerName: (buyerName || 'DEFENDER CLIENT').toUpperCase(),
+    buyerEmail: (buyerEmail || 'CLIENT@DEFENDER-PORTAL.COM').toUpperCase(),
+    retailerName: retailer.name,
+    retailerCity: retailer.city,
+    paymentMethod,
+    modelName: model.name,
+    colorName: safeColorName,
+    colorHex: safeColorHex,
+    trimName: trim.name,
+    wheels: trim.wheels,
+    specs: model.specs,
+    pricing: {
+      basePriceGbp,
+      trimPriceGbp,
+      paintPriceGbp,
+      deliveryFeeGbp,
+      totalPriceGbp,
+      depositPaidGbp,
+      balanceDueGbp
+    }
+  };
+
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const existing = readPersistedCommissions();
+      window.localStorage.setItem(
+        BOOKINGS_STORAGE_KEY,
+        JSON.stringify({
+          builds: [build, ...existing.builds],
+          orders: [order, ...existing.orders]
+        })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  return { build, order, invoice };
+}
+
 /**
  * Returns an API-shaped dashboard payload.
  * `empty`, `noBooking`, `noOrders`, and `noVehicle` flags support deterministic
@@ -259,9 +528,10 @@ export function getDashboardSnapshot({
   noOrders = false,
   noVehicle = false
 } = {}) {
-  const savedBuilds = empty ? [] : MOCK_SAVED_BUILDS;
+  const persisted = empty ? { builds: [], orders: [] } : readPersistedCommissions();
+  const savedBuilds = empty ? [] : [...persisted.builds, ...MOCK_SAVED_BUILDS];
   const testDriveBookings = empty || noBooking ? [] : MOCK_TEST_DRIVE_BOOKINGS;
-  const orders = empty || noOrders ? [] : MOCK_ORDERS;
+  const orders = empty || noOrders ? [] : [...persisted.orders, ...MOCK_ORDERS];
   const vehicleService = empty || noVehicle ? null : MOCK_VEHICLE_SERVICE;
 
   return {

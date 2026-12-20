@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useAuth } from '../auth/authStore';
+import { useAuth, DEMO_CREDENTIALS } from '../auth/authStore';
 
 export default function LoginPage() {
   const { isAuthenticated, loginWithPassword, requestMagicLink, verifyMagicLink } = useAuth();
@@ -344,6 +344,51 @@ export default function LoginPage() {
                     <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z" />
                   </svg>
                   <span>CONTINUE WITH GOOGLE</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Portfolio Demo Access Panel */}
+            <div className="demo-access-panel" data-testid="demo-access-panel">
+              <div
+                style={{
+                  fontSize: '11px',
+                  color: 'var(--color-giallo-vivo)',
+                  letterSpacing: '0.0230em',
+                  marginBottom: '8px'
+                }}
+              >
+                DEMO ACCESS · PORTFOLIO PREVIEW
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '12px'
+                }}
+              >
+                <div style={{ fontSize: '12px', color: 'var(--color-pearl-white)', letterSpacing: '0.0230em', lineHeight: 1.5 }}>
+                  <div>EMAIL: {DEMO_CREDENTIALS.email.toUpperCase()}</div>
+                  <div style={{ color: 'var(--color-steel-mid)' }}>PASSWORD: {DEMO_CREDENTIALS.pass.toUpperCase()}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmail(DEMO_CREDENTIALS.email);
+                    setPassword(DEMO_CREDENTIALS.pass);
+                    setErrorMessage('');
+                    setStatusMessage('DEMO CREDENTIALS LOADED. SELECT SIGN IN WITH PASSWORD OR SEND MAGIC LINK.');
+                  }}
+                  className="btn-outlined"
+                  style={{
+                    padding: '10px 14px',
+                    fontSize: '11px',
+                    color: 'var(--color-pearl-white)'
+                  }}
+                >
+                  FILL DEMO CREDENTIALS
                 </button>
               </div>
             </div>

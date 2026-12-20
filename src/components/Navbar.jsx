@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Menu, X, Search, Camera, ArrowRight } from 'lucide-react';
+import { Link, useInRouterContext } from 'react-router-dom';
+import { Menu, X, Search, Camera, ArrowRight, User } from 'lucide-react';
+import { useOptionalAuth } from '../auth/authStore';
 
 const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -11,6 +13,10 @@ function getFocusableElements(container) {
 }
 
 export default function Navbar() {
+  const { isAuthenticated } = useOptionalAuth();
+  const inRouter = useInRouterContext();
+  const portalPath = isAuthenticated ? '/dashboard/overview' : '/login';
+  const portalLabel = isAuthenticated ? 'PORTAL' : 'SIGN IN';
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -235,8 +241,45 @@ export default function Navbar() {
             </span>
           </a>
 
-          {/* Right: Camera icon + Search icon */}
+          {/* Right: Portal entry + Camera icon + Search icon */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {inRouter ? (
+              <Link
+                to={portalPath}
+                onClick={() => {
+                  if (menuOpen) closeMenu(false);
+                }}
+                aria-label={isAuthenticated ? 'Open Client Portal' : 'Sign in to Client Portal'}
+                className="nav-control-btn nav-portal-link"
+                style={{
+                  gap: '8px',
+                  color: '#ffffff',
+                  fontSize: '12px',
+                  letterSpacing: '0.0230em',
+                  padding: '0 10px'
+                }}
+              >
+                <User size={16} color="#ffffff" strokeWidth={1.5} aria-hidden="true" />
+                <span className="nav-portal-label">{portalLabel}</span>
+              </Link>
+            ) : (
+              <a
+                href={portalPath}
+                aria-label={isAuthenticated ? 'Open Client Portal' : 'Sign in to Client Portal'}
+                className="nav-control-btn nav-portal-link"
+                style={{
+                  gap: '8px',
+                  color: '#ffffff',
+                  fontSize: '12px',
+                  letterSpacing: '0.0230em',
+                  padding: '0 10px'
+                }}
+              >
+                <User size={16} color="#ffffff" strokeWidth={1.5} aria-hidden="true" />
+                <span className="nav-portal-label">{portalLabel}</span>
+              </a>
+            )}
+
             <button
               type="button"
               onClick={() => {
@@ -385,7 +428,28 @@ export default function Navbar() {
               <div style={{ fontSize: '12px', color: 'var(--color-steel-mid)' }}>
                 SOLIHULL, WEST MIDLANDS, UNITED KINGDOM · EST. 1948
               </div>
-              <div style={{ display: 'flex', gap: '24px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px' }}>
+                {inRouter ? (
+                  <Link
+                    to={portalPath}
+                    onClick={() => closeMenu(false)}
+                    className="btn-outlined"
+                    style={{ fontSize: '11px', padding: '10px 18px', color: 'var(--color-pearl-white)' }}
+                  >
+                    <User size={14} aria-hidden="true" />
+                    <span>{isAuthenticated ? 'CLIENT PORTAL' : 'CLIENT PORTAL · SIGN IN'}</span>
+                  </Link>
+                ) : (
+                  <a
+                    href={portalPath}
+                    className="btn-outlined"
+                    style={{ fontSize: '11px', padding: '10px 18px', color: 'var(--color-pearl-white)' }}
+                  >
+                    <User size={14} aria-hidden="true" />
+                    <span>{isAuthenticated ? 'CLIENT PORTAL' : 'CLIENT PORTAL · SIGN IN'}</span>
+                  </a>
+                )}
+
                 <a
                   href="#showroom-spotlight"
                   onClick={() => {
