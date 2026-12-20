@@ -107,14 +107,21 @@ export default function OrdersPage({ dataOverride }) {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-24)' }}>
           {orders.map((order) => {
-            const activeIndex = MOCK_ORDER_STAGES.findIndex((stage) => stage.id === order.status);
+            const normalizedStatus =
+              typeof order.status === 'string' ? order.status.trim().toLowerCase() : '';
+            const activeIndex = MOCK_ORDER_STAGES.findIndex(
+              (stage) => stage.id === normalizedStatus
+            );
+            const statusDisplay = normalizedStatus
+              ? normalizedStatus.toUpperCase()
+              : 'STATUS PENDING';
 
             return (
               <article
                 key={order.id}
                 className="order-ledger-card"
                 data-testid={`order-card-${order.id}`}
-                data-order-status={order.status}
+                data-order-status={normalizedStatus || 'unknown'}
               >
                 {/* Top Identity & Status Row */}
                 <div
@@ -182,11 +189,11 @@ export default function OrdersPage({ dataOverride }) {
                       display: 'inline-block',
                       padding: '6px 12px',
                       border:
-                        order.status === 'delivered'
+                        normalizedStatus === 'delivered'
                           ? '1px solid var(--color-ash-border)'
                           : '1px solid var(--color-giallo-vivo)',
                       color:
-                        order.status === 'delivered'
+                        normalizedStatus === 'delivered'
                           ? 'var(--color-pearl-white)'
                           : 'var(--color-giallo-vivo)',
                       fontSize: '11px',
@@ -194,7 +201,7 @@ export default function OrdersPage({ dataOverride }) {
                       flexShrink: 0
                     }}
                   >
-                    {order.status.toUpperCase()}
+                    {statusDisplay}
                   </span>
                 </div>
 
