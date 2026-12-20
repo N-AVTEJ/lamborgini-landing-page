@@ -12,10 +12,12 @@ import { AuthProvider } from './auth/authContext';
 import ProtectedRoute from './auth/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import DashboardLayout from './dashboard/DashboardLayout';
-import DashboardPlaceholderPage from './dashboard/DashboardPlaceholderPage';
 import OverviewPage from './dashboard/OverviewPage';
 import GaragePage from './dashboard/GaragePage';
-import { DASHBOARD_NAV_ITEMS } from './dashboard/dashboardNavConfig';
+import TestDrivesPage from './dashboard/TestDrivesPage';
+import OrdersPage from './dashboard/OrdersPage';
+import MyVehiclePage from './dashboard/MyVehiclePage';
+import ProfilePage from './dashboard/ProfilePage';
 
 function ShowroomPage() {
   const [selectedModelId, setSelectedModelId] = useState('defender-octa');
@@ -68,13 +70,10 @@ export function AppRoutes() {
           <Route index element={<Navigate to="overview" replace />} />
           <Route path="overview" element={<OverviewPage />} />
           <Route path="garage" element={<GaragePage />} />
-          {DASHBOARD_NAV_ITEMS.filter((item) => item.id !== 'overview' && item.id !== 'garage').map((item) => (
-            <Route
-              key={item.id}
-              path={item.path.replace('/dashboard/', '')}
-              element={<DashboardPlaceholderPage item={item} />}
-            />
-          ))}
+          <Route path="test-drives" element={<TestDrivesPage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="my-vehicle" element={<MyVehiclePage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="*" element={<Navigate to="overview" replace />} />
         </Route>
       </Route>
