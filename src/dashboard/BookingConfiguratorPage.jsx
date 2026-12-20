@@ -62,6 +62,10 @@ export default function BookingConfiguratorPage() {
     MOCK_TRIM_PACKAGES.find((t) => t.id === selectedTrimId) || MOCK_TRIM_PACKAGES[0];
   const selectedRetailer =
     MOCK_RETAILERS.find((r) => r.id === selectedRetailerId) || MOCK_RETAILERS[0];
+  const activeSwatchSpec = DEFENDER_PALETTE.find((s) => s.id === selectedPresetId) || null;
+  const activeFinishBadge = activeSwatchSpec
+    ? activeSwatchSpec.badge
+    : 'SPECIAL VEHICLE OPERATIONS BESPOKE SPEC';
 
   const paintPriceGbp = selectedPresetId === 'custom' ? MOCK_CUSTOM_PAINT_FEE_GBP : 0;
   const estimatedTotalGbp =
@@ -273,6 +277,16 @@ export default function BookingConfiguratorPage() {
       {/* STEP 2 — EXTERIOR (2D STUDIO RENDER) & INTERIOR GALLERY + PAINT/TRIM */}
       {step === 2 && (
         <div data-testid="booking-step-spec" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-24)' }}>
+          {/* Polite screen-reader live announcement for color/model changes (/frontend-a11y) */}
+          <div
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="sr-only"
+            data-testid="booking-color-live-status"
+          >
+            {selectedModel.name} EXTERIOR FINISH SET TO {selectedColorName} ({selectedColorHex.toUpperCase()})
+          </div>
           {/* Viewer Perspective Toggle */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }} role="group" aria-label="Configurator View Mode">
@@ -379,10 +393,18 @@ export default function BookingConfiguratorPage() {
             {/* Paintwork & Trim Controls */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-24)' }}>
               <div className="dashboard-inline-panel" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--color-steel-mid)', letterSpacing: '0.0230em' }}>
+                <div
+                  id="booking-paintwork-label"
+                  style={{ fontSize: '11px', color: 'var(--color-steel-mid)', letterSpacing: '0.0230em' }}
+                >
                   SVO EXTERIOR PAINTWORK
                 </div>
-                <div className="booking-swatch-grid">
+                <div
+                  className="booking-swatch-grid"
+                  role="group"
+                  aria-labelledby="booking-paintwork-label"
+                  aria-describedby="booking-active-paint-spec"
+                >
                   {DEFENDER_PALETTE.map((swatch) => {
                     const isSelected = selectedPresetId === swatch.id;
                     return (
@@ -415,6 +437,37 @@ export default function BookingConfiguratorPage() {
                       </button>
                     );
                   })}
+                </div>
+
+                {/* Active Official Finish Spec & Hex Readout (/frontend-desginv2 + /frontend-a11y) */}
+                <div
+                  id="booking-active-paint-spec"
+                  data-testid="booking-active-paint-spec"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    paddingTop: '12px',
+                    borderTop: '1px solid var(--color-graphite-border)',
+                    fontSize: '11px',
+                    letterSpacing: '0.0230em',
+                    color: 'var(--color-pearl-white)'
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: '10px',
+                      height: '10px',
+                      backgroundColor: selectedColorHex,
+                      border: '1px solid rgba(255, 255, 255, 0.5)',
+                      flexShrink: 0
+                    }}
+                  />
+                  <span>
+                    {selectedColorName} · <span style={{ color: 'var(--color-steel-mid)' }}>{activeFinishBadge}</span> ·{' '}
+                    {selectedColorHex.toUpperCase()}
+                  </span>
                 </div>
 
                 {/* Custom Hex Picker */}
@@ -458,9 +511,17 @@ export default function BookingConfiguratorPage() {
               </div>
 
               <div className="dashboard-inline-panel" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--color-steel-mid)', letterSpacing: '0.0230em' }}>
+                <div
+                  id="booking-trim-label"
+                  style={{ fontSize: '11px', color: 'var(--color-steel-mid)', letterSpacing: '0.0230em' }}
+                >
                   TRIM &amp; EQUIPMENT PACKAGE
                 </div>
+                <div
+                  role="group"
+                  aria-labelledby="booking-trim-label"
+                  style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+                >
                 {MOCK_TRIM_PACKAGES.map((trim) => {
                   const isSelected = trim.id === selectedTrimId;
                   return (
@@ -495,6 +556,7 @@ export default function BookingConfiguratorPage() {
                     </button>
                   );
                 })}
+                </div>
               </div>
             </div>
           </div>
