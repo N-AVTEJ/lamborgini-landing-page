@@ -151,6 +151,7 @@ export default function GaragePage({ dataOverride }) {
                 >
                   <div style={{ width: '100%', aspectRatio: '16 / 9', overflow: 'hidden', borderBottom: '1px solid var(--color-graphite-border)' }}>
                     <BuildStudioRender
+                      modelId={build.modelId}
                       colorHex={build.colorHex}
                       presetId={build.presetId}
                       alt={`${build.modelName} in ${build.colorName}`}
