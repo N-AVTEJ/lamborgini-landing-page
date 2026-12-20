@@ -250,13 +250,14 @@ export const MOCK_DEFAULT_PROFILE_PREFS = {
 
 /* ============================================================================
  * MOCK DATA — DASHBOARD PHASE 5 (BOOKING CONFIGURATOR & COMMISSION STORE)
- * Non-sensitive build/order metadata only; zero auth tokens or payment cards.
+ * In-memory mock store only; zero browser storage writes, zero payment cards.
  * ============================================================================ */
 
-export const BOOKINGS_STORAGE_KEY = 'defender_mock_bookings_v1';
 export const MOCK_RESERVATION_DEPOSIT_GBP = 2500;
 export const MOCK_DELIVERY_FEE_GBP = 1450;
 export const MOCK_CUSTOM_PAINT_FEE_GBP = 4500;
+
+let inMemoryCommissions = { builds: [], orders: [] };
 
 export const MOCK_BOOKABLE_MODELS = [
   {
@@ -384,29 +385,14 @@ function formatTodayLabel(dateObj = new Date()) {
 }
 
 export function readPersistedCommissions() {
-  if (typeof window === 'undefined' || !window.localStorage) {
-    return { builds: [], orders: [] };
-  }
-  try {
-    const raw = window.localStorage.getItem(BOOKINGS_STORAGE_KEY);
-    if (!raw) return { builds: [], orders: [] };
-    const parsed = JSON.parse(raw);
-    return {
-      builds: Array.isArray(parsed?.builds) ? parsed.builds : [],
-      orders: Array.isArray(parsed?.orders) ? parsed.orders : []
-    };
-  } catch {
-    return { builds: [], orders: [] };
-  }
+  return {
+    builds: [...inMemoryCommissions.builds],
+    orders: [...inMemoryCommissions.orders]
+  };
 }
 
 export function clearPersistedCommissions() {
-  if (typeof window === 'undefined' || !window.localStorage) return;
-  try {
-    window.localStorage.removeItem(BOOKINGS_STORAGE_KEY);
-  } catch {
-    // Ignore storage removal errors
-  }
+  inMemoryCommissions = { builds: [], orders: [] };
 }
 
 export function createBookedCommission({
@@ -499,20 +485,10 @@ export function createBookedCommission({
     }
   };
 
-  if (typeof window !== 'undefined' && window.localStorage) {
-    try {
-      const existing = readPersistedCommissions();
-      window.localStorage.setItem(
-        BOOKINGS_STORAGE_KEY,
-        JSON.stringify({
-          builds: [build, ...existing.builds],
-          orders: [order, ...existing.orders]
-        })
-      );
-    } catch {
-      // Ignore storage quota errors
-    }
-  }
+  inMemoryCommissions = {
+    builds: [build, ...inMemoryCommissions.builds],
+    orders: [order, ...inMemoryCommissions.orders]
+  };
 
   return { build, order, invoice };
 }
