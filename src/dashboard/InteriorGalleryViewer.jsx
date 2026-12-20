@@ -71,6 +71,10 @@ export default function InteriorGalleryViewer() {
     }
   };
 
+  const handlePointerCancelOrLeave = () => {
+    pointerStartXRef.current = null;
+  };
+
   return (
     <div
       className="interior-gallery-stage"
@@ -81,6 +85,8 @@ export default function InteriorGalleryViewer() {
         className="interior-gallery-frame"
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancelOrLeave}
+        onPointerLeave={handlePointerCancelOrLeave}
         tabIndex={0}
         role="region"
         aria-roledescription="gallery"
@@ -121,7 +127,7 @@ export default function InteriorGalleryViewer() {
               onClick={stepPrev}
               aria-label="Previous interior angle"
               className="btn-outlined"
-              style={{ padding: '10px 12px', color: 'var(--color-pearl-white)' }}
+              style={{ minWidth: 'var(--tap-target-min)', padding: '10px 12px', color: 'var(--color-pearl-white)' }}
             >
               <ChevronLeft size={16} aria-hidden="true" />
             </button>
@@ -130,7 +136,7 @@ export default function InteriorGalleryViewer() {
               onClick={stepNext}
               aria-label="Next interior angle"
               className="btn-outlined"
-              style={{ padding: '10px 12px', color: 'var(--color-pearl-white)' }}
+              style={{ minWidth: 'var(--tap-target-min)', padding: '10px 12px', color: 'var(--color-pearl-white)' }}
             >
               <ChevronRight size={16} aria-hidden="true" />
             </button>

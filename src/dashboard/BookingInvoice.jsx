@@ -103,7 +103,9 @@ export default function BookingInvoice({ invoice }) {
                   height: '10px',
                   backgroundColor: invoice.colorHex,
                   border: '1px solid currentColor',
-                  display: 'inline-block'
+                  display: 'inline-block',
+                  printColorAdjust: 'exact',
+                  WebkitPrintColorAdjust: 'exact'
                 }}
               />
               <span>

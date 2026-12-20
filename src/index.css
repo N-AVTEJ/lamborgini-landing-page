@@ -2201,6 +2201,7 @@ img, video {
 }
 
 @media print {
+  html,
   body,
   .dashboard-shell,
   .dashboard-workspace,

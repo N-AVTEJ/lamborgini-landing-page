@@ -49,7 +49,7 @@ export default function DashboardLayout() {
 
   const activeItem =
     DASHBOARD_NAV_ITEMS.find((item) => location.pathname.startsWith(item.path)) ||
-    DASHBOARD_NAV_ITEMS[0];
+    (location.pathname.startsWith('/dashboard/book') ? { label: 'COMMISSION' } : DASHBOARD_NAV_ITEMS[0]);
 
   const closeMobileDrawer = useCallback((restoreFocus = true) => {
     setMobileDrawerOpen(false);
