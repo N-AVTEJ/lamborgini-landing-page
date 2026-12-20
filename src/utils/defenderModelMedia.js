@@ -2,9 +2,9 @@
  * Single source of truth for per-model Defender photography & body-panel masks.
  * Pure JS module with ZERO Three.js imports so StudioConfigurator stays strictly lazy-loaded.
  *
- * When additional Nano Banana Solihull studio plates & body masks are added for
- * 110 / 130 / Works Trophy, updating the paths below activates pixel-masked body
- * recoloring with zero component code changes.
+ * Every model (`defender-octa`, `defender-110`, `defender-90`, `defender-130`, `defender-trophy`)
+ * has its own pixel-aligned neutral metallic base plate + transparent-alpha body-panel mask so
+ * customers can inspect all 8 official Defender paints + Custom SV Bespoke Hex on every car.
  */
 export const DEFENDER_MODEL_MEDIA = {
   'defender-octa': {
@@ -18,10 +18,10 @@ export const DEFENDER_MODEL_MEDIA = {
   'defender-110': {
     id: 'defender-110',
     signatureImage: '/images/defender-110-hero-night.jpg',
-    signaturePresetId: 'pangea-green',
-    signatureHex: '#5d6b58',
-    neutralBaseImage: '/images/defender-110-hero-night.jpg',
-    bodyMaskImage: null
+    signaturePresetId: null,
+    signatureHex: null,
+    neutralBaseImage: '/images/studio-defender-110-base.jpg',
+    bodyMaskImage: '/images/studio-defender-110-mask.png'
   },
   'defender-90': {
     id: 'defender-90',
@@ -34,18 +34,18 @@ export const DEFENDER_MODEL_MEDIA = {
   'defender-130': {
     id: 'defender-130',
     signatureImage: '/images/defender-130-outbound.jpg',
-    signaturePresetId: 'fuji-white',
-    signatureHex: '#eef0f2',
-    neutralBaseImage: '/images/defender-130-outbound.jpg',
-    bodyMaskImage: null
+    signaturePresetId: null,
+    signatureHex: null,
+    neutralBaseImage: '/images/studio-defender-130-base.jpg',
+    bodyMaskImage: '/images/studio-defender-130-mask.png'
   },
   'defender-trophy': {
     id: 'defender-trophy',
     signatureImage: '/images/defender-rally-expedition.jpg',
-    signaturePresetId: 'eastnor-yellow',
-    signatureHex: '#e0a419',
-    neutralBaseImage: '/images/defender-rally-expedition.jpg',
-    bodyMaskImage: null
+    signaturePresetId: null,
+    signatureHex: null,
+    neutralBaseImage: '/images/studio-defender-trophy-base.jpg',
+    bodyMaskImage: '/images/studio-defender-trophy-mask.png'
   }
 };
 
@@ -71,22 +71,28 @@ function parseHexLuminance(hex) {
 }
 
 /**
- * Luminance-aware 2-layer blend parameters for neutral metallic studio base plates.
- * Ensures dark paints (Santorini Black, Faroe Green, Carpathian Grey, Tasman Blue)
- * genuinely deepen luminance via `multiply`, Arctic Fuji White lifts via `screen`,
- * and rich chromatic paints keep clearcoat metallic luster via `soft-light`.
+ * Luminance-aware 2-layer blend parameters for neutral metallic base plates.
+ * Derives opacity consistently across both preset swatches and custom SV Bespoke hexes:
+ * - Deep/dark finishes (Santorini Black, Carpathian Grey, Faroe Green, Tasman Blue, dark hex)
+ *   deepen luminance via `multiply`.
+ * - Bright Arctic finishes (Fuji White, bright hex) lift cleanly via `screen`.
+ * - Mid chromatic finishes (Petra Copper, Eastnor Yellow, Pangea Green, mid hex) preserve
+ *   metallic clearcoat sheen via `soft-light`.
  */
 export function computePaintBlendLayers(colorHex, presetId) {
   const lum = parseHexLuminance(colorHex);
+  const isDeepBlack = presetId === 'santorini-black' || lum < 0.14;
+  const isArcticWhite = presetId === 'fuji-white' || lum > 0.78;
+  const isSatinGrey = presetId === 'carpathian-grey';
 
   let bodyOpacity = 0.88;
-  if (presetId === 'santorini-black') bodyOpacity = 0.25;
-  else if (presetId === 'carpathian-grey') bodyOpacity = 0.36;
-  else if (presetId === 'fuji-white') bodyOpacity = 0.28;
+  if (isDeepBlack) bodyOpacity = 0.25;
+  else if (isSatinGrey) bodyOpacity = 0.36;
+  else if (isArcticWhite) bodyOpacity = 0.28;
 
   const isDarkFinish =
-    presetId === 'santorini-black' ||
-    presetId === 'carpathian-grey' ||
+    isDeepBlack ||
+    isSatinGrey ||
     presetId === 'faroe-green' ||
     presetId === 'tasman-blue' ||
     lum < 0.28;
@@ -95,11 +101,11 @@ export function computePaintBlendLayers(colorHex, presetId) {
     return {
       bodyOpacity,
       depthMode: 'multiply',
-      depthOpacity: presetId === 'santorini-black' ? 0.85 : 0.58
+      depthOpacity: isDeepBlack ? 0.85 : 0.58
     };
   }
 
-  if (presetId === 'fuji-white' || lum > 0.78) {
+  if (isArcticWhite) {
     return {
       bodyOpacity,
       depthMode: 'screen',
