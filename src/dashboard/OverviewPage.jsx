@@ -81,6 +81,7 @@ export default function OverviewPage({ dataOverride }) {
       {/* Full-bleed 2D Color-Tinted Studio Build Render */}
       <div className="overview-hero-media">
         <BuildStudioRender
+          modelId={latestBuild.modelId}
           colorHex={latestBuild.colorHex}
           presetId={latestBuild.presetId}
           alt={`${latestBuild.modelName} finished in ${latestBuild.colorName}`}
