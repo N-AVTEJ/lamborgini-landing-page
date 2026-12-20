@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../auth/authContext';
 import { MOCK_SESSION_STORAGE_KEY } from '../auth/authStore';
 import { AppRoutes } from '../App';
+import OrdersPage from '../dashboard/OrdersPage';
 
 function seedAuthSession({
   email = 'vip@defender.uk',
@@ -205,6 +206,83 @@ describe('Dashboard Phase 3 — Test Drives, Orders, My Vehicle, Profile', () =>
           'href',
           '/dashboard/garage'
         );
+      }
+    );
+
+    it('normalizes uppercase/padded order.status ("  IN PRODUCTION  ") via dataOverride', () => {
+      const { container } = render(
+        <MemoryRouter>
+          <OrdersPage
+            dataOverride={{
+              orders: [
+                {
+                  id: 'ord-norm-1',
+                  reference: 'SVO-2026-9001',
+                  modelName: 'DEFENDER OCTA',
+                  colorName: 'GIALLO VIVO',
+                  colorHex: '#ffc000',
+                  trim: 'EDITION ONE',
+                  retailerName: 'SOLIHULL EXPERIENCE TRACK',
+                  status: '  IN PRODUCTION  ',
+                  submittedDateLabel: '01 DEC 2026',
+                  estimatedHandoverLabel: 'EST. Q2 2027',
+                  guidePrice: '£160,800'
+                }
+              ]
+            }}
+          />
+        </MemoryRouter>
+      );
+
+      const card = container.querySelector('[data-testid="order-card-ord-norm-1"]');
+      expect(card).toHaveAttribute('data-order-status', 'in production');
+
+      const steps = Array.from(card.querySelectorAll('.order-hud-stepper .order-hud-step'));
+      expect(steps).toHaveLength(4);
+      expect(steps[0]).toHaveAttribute('data-stage-state', 'completed');
+      expect(steps[1]).toHaveAttribute('data-stage-state', 'completed');
+      expect(steps[2]).toHaveAttribute('data-stage-state', 'active');
+      expect(steps[2]).toHaveAttribute('aria-current', 'step');
+      expect(steps[3]).toHaveAttribute('data-stage-state', 'pending');
+    });
+
+    it.each([undefined, null])(
+      'renders safely with STATUS PENDING and unknown status when order.status is %s',
+      (missingStatus) => {
+        const { container } = render(
+          <MemoryRouter>
+            <OrdersPage
+              dataOverride={{
+                orders: [
+                  {
+                    id: 'ord-missing-1',
+                    reference: 'SVO-2026-9002',
+                    modelName: 'DEFENDER 110 V8',
+                    colorName: 'PANGEA GREEN',
+                    colorHex: '#4b5b48',
+                    trim: 'CARPATHIAN SPEC',
+                    retailerName: 'MAYFAIR PRIVATE CLIENT LOUNGE',
+                    status: missingStatus,
+                    submittedDateLabel: '05 DEC 2026',
+                    estimatedHandoverLabel: 'PENDING',
+                    guidePrice: '£118,450'
+                  }
+                ]
+              }}
+            />
+          </MemoryRouter>
+        );
+
+        const card = container.querySelector('[data-testid="order-card-ord-missing-1"]');
+        expect(card).toHaveAttribute('data-order-status', 'unknown');
+        expect(card).toHaveTextContent('STATUS PENDING');
+
+        const steps = Array.from(card.querySelectorAll('.order-hud-stepper .order-hud-step'));
+        expect(steps).toHaveLength(4);
+        for (const stepEl of steps) {
+          expect(stepEl).toHaveAttribute('data-stage-state', 'pending');
+          expect(stepEl).not.toHaveAttribute('aria-current');
+        }
       }
     );
   });
