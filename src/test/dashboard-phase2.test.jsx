@@ -41,7 +41,7 @@ describe('Dashboard Phase 2 — Overview + Garage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: /^OVERVIEW$/i })).toBeInTheDocument();
     expect(screen.getByTestId('overview-hero-stage')).toBeInTheDocument();
-    expect(container.querySelector('.build-studio-photo')).toHaveAttribute('src', '/images/defender-90-studio.jpg');
+    expect(container.querySelector('.build-studio-photo')).toHaveAttribute('src', '/images/studio-defender-octa-petra.jpg');
     expect(screen.getByRole('heading', { level: 2, name: /DEFENDER OCTA/i })).toBeInTheDocument();
 
     expect(screen.getByTestId('hud-next-service')).toHaveTextContent('NEXT SERVICE: 18 DAYS');
@@ -67,13 +67,25 @@ describe('Dashboard Phase 2 — Overview + Garage', () => {
   });
 
   it('Garage renders saved builds, compares up to 3 side-by-side, enforces cap, and confirms convert-to-enquiry stub', () => {
-    renderDashboardRoute('/dashboard/garage');
+    const { container } = renderDashboardRoute('/dashboard/garage');
 
     expect(screen.getByRole('heading', { level: 1, name: /^GARAGE$/i })).toBeInTheDocument();
     expect(screen.getByTestId('garage-card-octa-01')).toBeInTheDocument();
     expect(screen.getByTestId('garage-card-110-02')).toBeInTheDocument();
     expect(screen.getByTestId('garage-card-90-03')).toBeInTheDocument();
     expect(screen.getByTestId('garage-card-130-04')).toBeInTheDocument();
+
+    // Every saved build in Garage renders its own distinct model photograph (zero duplicates)
+    const garagePhotoSrcs = Array.from(container.querySelectorAll('.build-studio-photo')).map((img) =>
+      img.getAttribute('src')
+    );
+    expect(garagePhotoSrcs).toEqual([
+      '/images/studio-defender-octa-petra.jpg',
+      '/images/defender-110-hero-night.jpg',
+      '/images/defender-90-studio.jpg',
+      '/images/defender-130-outbound.jpg'
+    ]);
+    expect(new Set(garagePhotoSrcs).size).toBe(4);
 
     // Select 3 builds to compare side-by-side
     fireEvent.click(screen.getByRole('button', { name: /compare defender octa/i }));
@@ -83,7 +95,7 @@ describe('Dashboard Phase 2 — Overview + Garage', () => {
     expect(screen.getByTestId('garage-compare-counter')).toHaveTextContent('COMPARE SELECTION: 3 / 3');
     const comparePanel = screen.getByTestId('garage-compare-panel');
     expect(comparePanel).toHaveTextContent('PAINTWORK');
-    expect(comparePanel).toHaveTextContent('GIALLO VIVO');
+    expect(comparePanel).toHaveTextContent('PETRA COPPER');
     expect(comparePanel).toHaveTextContent('PANGEA GREEN');
     expect(comparePanel).toHaveTextContent('TASMAN BLUE');
 
