@@ -75,17 +75,28 @@ describe('Dashboard Phase 2 — Overview + Garage', () => {
     expect(screen.getByTestId('garage-card-90-03')).toBeInTheDocument();
     expect(screen.getByTestId('garage-card-130-04')).toBeInTheDocument();
 
-    // Every saved build in Garage renders its own distinct model photograph (zero duplicates)
+    // Every saved build in Garage renders its own distinct model photograph + model-specific body mask (zero duplicates)
     const garagePhotoSrcs = Array.from(container.querySelectorAll('.build-studio-photo')).map((img) =>
       img.getAttribute('src')
     );
     expect(garagePhotoSrcs).toEqual([
       '/images/studio-defender-octa-petra.jpg',
-      '/images/defender-110-hero-night.jpg',
+      '/images/studio-defender-110-base.jpg',
       '/images/defender-90-studio.jpg',
-      '/images/defender-130-outbound.jpg'
+      '/images/studio-defender-130-base.jpg'
     ]);
     expect(new Set(garagePhotoSrcs).size).toBe(4);
+
+    // Masked Garage cards (110, 90, 130) each apply their own distinct model body mask
+    const garageMasks = Array.from(container.querySelectorAll('.build-studio-body-tint')).map(
+      (el) => el.style.maskImage
+    );
+    expect(garageMasks).toEqual([
+      'url(/images/studio-defender-110-mask.png)',
+      'url(/images/defender-body-mask.png)',
+      'url(/images/studio-defender-130-mask.png)'
+    ]);
+    expect(new Set(garageMasks).size).toBe(3);
 
     // Select 3 builds to compare side-by-side
     fireEvent.click(screen.getByRole('button', { name: /compare defender octa/i }));
