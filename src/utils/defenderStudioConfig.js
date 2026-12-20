@@ -3,7 +3,7 @@ import { DEFENDER_PALETTE } from './defenderPalette';
 
 export { DEFENDER_PALETTE };
 
-export function parseSafeColor(hex, fallback = '#ffc000') {
+export function parseSafeColor(hex, fallback = '#9e5633') {
   if (!hex || typeof hex !== 'string') return new THREE.Color(fallback);
   const trimmed = hex.trim();
   const hexRegex = /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
