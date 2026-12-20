@@ -6,6 +6,7 @@ import { useScrollReveal } from '../utils/useScrollReveal';
 import CockpitSequence from './CockpitSequence';
 import AeroShowreelStage from './AeroShowreelStage';
 import StageErrorBoundary from './StageErrorBoundary';
+import { getDefenderModelMedia } from '../utils/defenderModelMedia';
 
 const StudioConfigurator = lazy(() => import('./StudioConfigurator'));
 
@@ -13,10 +14,10 @@ const MODEL_SHOWROOM_SPECS = {
   'defender-octa': {
     id: 'defender-octa',
     name: 'DEFENDER OCTA',
-    specLabel: 'GIALLO VIVO SPOTLIGHT SPEC',
-    aeroBadge: 'OCTA TROPHY YELLOW SHOWROOM SPEC',
-    defaultPresetId: 'giallo-vivo',
-    defaultHex: '#ffc000',
+    specLabel: 'PETRA COPPER SPOTLIGHT SPEC',
+    aeroBadge: 'OCTA PETRA COPPER SHOWROOM SPEC',
+    defaultPresetId: 'petra-copper',
+    defaultHex: '#9e5633',
     power: { target: 635, subtext: '4.4L TWIN-TURBO MHEV V8 ENGINE' },
     accel: { target: 3.8, subtext: 'DYNAMIC LAUNCH MODE WITH 750 NM TORQUE' },
     topSpeed: { target: 250, subtext: '6D DYNAMICS HYDRAULIC INTERLINKED SUSPENSION' },
@@ -26,10 +27,10 @@ const MODEL_SHOWROOM_SPECS = {
   'defender-110': {
     id: 'defender-110',
     name: 'DEFENDER 110',
-    specLabel: 'CARPATHIAN GREY EXPEDITION SPEC',
+    specLabel: 'PANGEA GREEN EXPEDITION SPEC',
     aeroBadge: 'DEFENDER 110 SUPERCHARGED V8 SPEC',
-    defaultPresetId: 'carpathian-grey',
-    defaultHex: '#35393c',
+    defaultPresetId: 'pangea-green',
+    defaultHex: '#5d6b58',
     power: { target: 525, subtext: '5.0L SUPERCHARGED V8 POWERTRAIN' },
     accel: { target: 5.2, subtext: 'DUAL-SPEED TRANSFER BOX AWD LAUNCH' },
     topSpeed: { target: 240, subtext: 'ELECTRONIC AIR SUSPENSION & TERRAIN RESPONSE 2' },
@@ -42,7 +43,7 @@ const MODEL_SHOWROOM_SPECS = {
     specLabel: 'TASMAN BLUE SHORT WHEELBASE SPEC',
     aeroBadge: 'DEFENDER 90 COMPACT THREE-DOOR SPEC',
     defaultPresetId: 'tasman-blue',
-    defaultHex: '#2e434f',
+    defaultHex: '#3f5866',
     power: { target: 525, subtext: '5.0L SUPERCHARGED V8 POWERTRAIN' },
     accel: { target: 5.2, subtext: 'SHORT-WHEELBASE AGILE LAUNCH DYNAMICS' },
     topSpeed: { target: 240, subtext: '31° BREAKOVER GEOMETRY & AIR SUSPENSION' },
@@ -55,7 +56,7 @@ const MODEL_SHOWROOM_SPECS = {
     specLabel: 'FUJI WHITE EXPEDITION 130 SPEC',
     aeroBadge: 'DEFENDER 130 8-PASSENGER OUTBOUND SPEC',
     defaultPresetId: 'fuji-white',
-    defaultHex: '#f0f2f3',
+    defaultHex: '#eef0f2',
     power: { target: 500, subtext: '5.0L V8 OUTBOUND OVERLAND POWERTRAIN' },
     accel: { target: 5.7, subtext: 'EXTENDED CHASSIS ALL-TERRAIN TRACTION' },
     topSpeed: { target: 220, subtext: '2,516L CARGO ARCHITECTURE & OVERLAND RIG' },
@@ -65,10 +66,10 @@ const MODEL_SHOWROOM_SPECS = {
   'defender-trophy': {
     id: 'defender-trophy',
     name: 'DEFENDER WORKS TROPHY',
-    specLabel: 'GIALLO VIVO WORKS TROPHY SPEC',
+    specLabel: 'EASTNOR YELLOW WORKS TROPHY SPEC',
     aeroBadge: 'LIMITED WORKS V8 EXPEDITION RECREATION',
-    defaultPresetId: 'giallo-vivo',
-    defaultHex: '#ffc000',
+    defaultPresetId: 'eastnor-yellow',
+    defaultHex: '#e0a419',
     power: { target: 405, subtext: '5.0L NATURALLY ASPIRATED WORKS V8' },
     accel: { target: 5.6, subtext: '8-SPEED ZF AUTOMATIC WORKS CALIBRATION' },
     topSpeed: { target: 170, subtext: 'INTEGRATED WINCH & EXPEDITION ROLL CAGE' },
@@ -226,7 +227,7 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
       badge: 'MAGNESIUM BEAM & PIVI PRO'
     },
     studio: {
-      url: '/images/defender-90-studio.jpg',
+      url: getDefenderModelMedia(activeModelSpec.id).signatureImage,
       label: 'SOLIHULL STUDIO STAGE',
       badge: 'CARPATHIAN GREY SATIN FINISH'
     }
@@ -575,6 +576,7 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
                     }
                   >
                     <StudioConfigurator
+                      modelId={activeModelSpec.id}
                       isActive={currentAngle === 'studio'}
                       currentColor={studioColor}
                       onColorChange={(hex) => {
