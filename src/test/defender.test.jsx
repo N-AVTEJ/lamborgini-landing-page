@@ -210,7 +210,7 @@ describe('Showroom Spotlight Stage — "Showroom black with one yellow car under
   it('renders the spotlight stage with technical specification panels', () => {
     render(<ShowroomSpotlightStage />);
     expect(screen.getByRole('heading', { level: 2, name: /SHOWROOM STAGE/i })).toBeInTheDocument();
-    expect(screen.getByText('GIALLO VIVO SPOTLIGHT SPEC')).toBeInTheDocument();
+    expect(screen.getByText('PETRA COPPER SPOTLIGHT SPEC')).toBeInTheDocument();
 
     expect(screen.getByText('635 PS')).toBeInTheDocument();
     expect(screen.getByText('3.8 SEC')).toBeInTheDocument();
