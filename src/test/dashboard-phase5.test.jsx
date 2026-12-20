@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../auth/authContext';
 import { DEMO_CREDENTIALS, MOCK_SESSION_STORAGE_KEY } from '../auth/authStore';
 import { clearPersistedCommissions } from '../mocks/dashboardData';
+import { computePaintBlendLayers, getDefenderModelMedia } from '../utils/defenderModelMedia';
 import { AppRoutes } from '../App';
 
 function renderRoute(initialEntry = '/') {
@@ -143,6 +144,21 @@ describe('Dashboard Phase 5 — Portal Entry, Interior Gallery, Booking Flow & I
     // Step 2 must render Works Trophy rally image (NOT Defender 90!)
     const step2Photo = container.querySelector('[data-testid="booking-exterior-stage"] .build-studio-photo');
     expect(step2Photo).toHaveAttribute('src', '/images/defender-rally-expedition.jpg');
+
+    // Switching Works Trophy to Faroe Green must use ambient-wash (NEVER Defender 90 body mask!)
+    fireEvent.click(screen.getByTestId('book-swatch-faroe-green'));
+    const renderRoot = container.querySelector('[data-testid="booking-exterior-stage"] .build-studio-render');
+    expect(renderRoot).toHaveAttribute('data-model-id', 'defender-trophy');
+    expect(renderRoot).toHaveAttribute('data-render-mode', 'ambient-wash');
+    expect(container.querySelector('[data-testid="booking-exterior-stage"] .build-studio-body-tint')).not.toBeInTheDocument();
+    expect(container.querySelector('[data-testid="booking-exterior-stage"] .build-studio-ambient-wash')).toBeInTheDocument();
+
+    // Switch back to Eastnor Yellow signature spec and verify helper blend modes
+    fireEvent.click(screen.getByTestId('book-swatch-eastnor-yellow'));
+    expect(getDefenderModelMedia('unknown-id').id).toBe('defender-octa');
+    expect(computePaintBlendLayers('#141619', 'santorini-black').depthMode).toBe('multiply');
+    expect(computePaintBlendLayers('#eef0f2', 'fuji-white').depthMode).toBe('screen');
+    expect(computePaintBlendLayers('#9e5633', 'petra-copper').depthMode).toBe('soft-light');
 
     // Complete commission
     fireEvent.click(screen.getByRole('button', { name: /review commission summary/i }));
