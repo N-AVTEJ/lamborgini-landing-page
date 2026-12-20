@@ -1701,6 +1701,10 @@ img, video {
   padding: var(--spacing-24);
 }
 
+.dashboard-inline-panel .auth-input {
+  border-color: var(--color-ash-border);
+}
+
 .dashboard-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -1729,7 +1733,7 @@ img, video {
   width: 100%;
   min-height: var(--tap-target-min);
   background-color: rgba(24, 24, 24, 0.92);
-  border: 1px solid var(--color-graphite-border);
+  border: 1px solid var(--color-ash-border);
   color: var(--color-pearl-white);
   font-family: var(--font-defendertype);
   font-size: 15px;
@@ -1909,9 +1913,13 @@ img, video {
   font-weight: 400;
   letter-spacing: 0.0230em;
   background-color: var(--surface-carbon-deep);
-  border: 1px solid var(--color-graphite-border);
+  border: 1px solid var(--color-ash-border);
   color: var(--color-steel-mid);
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.profile-switch-indicator.is-off {
+  border-color: var(--color-ash-border);
 }
 
 .profile-switch-btn[aria-checked="true"] .profile-switch-indicator {
