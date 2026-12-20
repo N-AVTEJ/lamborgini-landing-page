@@ -48,9 +48,10 @@ describe('Defender 3D Studio Configurator Integration Suite', () => {
       expect(canvas).toHaveAttribute('aria-label', expect.stringContaining('Interactive 3D Land Rover Defender Canvas'));
     });
 
-    it('renders all 5 Land Rover Defender color swatches with accurate hex values', () => {
+    it('renders all 8 official Land Rover Defender color swatches with accurate hex values', () => {
       render(<StudioConfigurator />);
 
+      expect(DEFENDER_PALETTE).toHaveLength(8);
       DEFENDER_PALETTE.forEach((swatch) => {
         const btn = screen.getByRole('button', { name: new RegExp(`Select ${swatch.name}`, 'i') });
         expect(btn).toBeInTheDocument();
@@ -71,7 +72,7 @@ describe('Defender 3D Studio Configurator Integration Suite', () => {
       const pangeaBtn = screen.getByRole('button', { name: /Select PANGEA GREEN/i });
       fireEvent.click(pangeaBtn);
       expect(handleSelectPreset).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'pangea-green', hex: '#4b5b48' })
+        expect.objectContaining({ id: 'pangea-green', hex: '#5d6b58' })
       );
 
       const colorInput = screen.getByLabelText(/choose custom paint color/i);
@@ -87,24 +88,36 @@ describe('Defender 3D Studio Configurator Integration Suite', () => {
       const mockMat2 = new THREE.MeshStandardMaterial({ name: 'petro_cap' });
       const materials = [mockMat1, mockMat2];
 
-      // Giallo Vivo
-      applyDefender3DPaint(materials, '#ffc000', 'giallo-vivo');
-      expect(mockMat1.color.getHexString().toLowerCase()).toBe('ffc000');
-      expect(mockMat1.metalness).toBe(0.65);
-      expect(mockMat1.roughness).toBe(0.20);
-      expect(mockMat2.color.getHexString().toLowerCase()).toBe('ffc000');
+      // Petra Copper (OCTA Launch Signature)
+      applyDefender3DPaint(materials, '#9e5633', 'petra-copper');
+      expect(mockMat1.color.getHexString().toLowerCase()).toBe('9e5633');
+      expect(mockMat1.metalness).toBe(0.68);
+      expect(mockMat1.roughness).toBe(0.22);
+      expect(mockMat2.color.getHexString().toLowerCase()).toBe('9e5633');
+
+      // Faroe Green (OCTA Edition One)
+      applyDefender3DPaint(materials, '#36463b', 'faroe-green');
+      expect(mockMat1.color.getHexString().toLowerCase()).toBe('36463b');
+      expect(mockMat1.metalness).toBe(0.58);
+      expect(mockMat1.roughness).toBe(0.26);
+
+      // Eastnor Yellow (Works Trophy Heritage)
+      applyDefender3DPaint(materials, '#e0a419', 'eastnor-yellow');
+      expect(mockMat1.color.getHexString().toLowerCase()).toBe('e0a419');
+      expect(mockMat1.metalness).toBe(0.35);
+      expect(mockMat1.roughness).toBe(0.24);
 
       // Pangea Green
-      applyDefender3DPaint(materials, '#4b5b48', 'pangea-green');
-      expect(mockMat1.color.getHexString().toLowerCase()).toBe('4b5b48');
+      applyDefender3DPaint(materials, '#5d6b58', 'pangea-green');
+      expect(mockMat1.color.getHexString().toLowerCase()).toBe('5d6b58');
       expect(mockMat1.metalness).toBe(0.50);
       expect(mockMat1.roughness).toBe(0.28);
 
       // Tasman Blue
-      applyDefender3DPaint(materials, '#2e434f', 'tasman-blue');
-      expect(mockMat1.color.getHexString().toLowerCase()).toBe('2e434f');
-      expect(mockMat1.metalness).toBe(0.65);
-      expect(mockMat1.roughness).toBe(0.22);
+      applyDefender3DPaint(materials, '#3f5866', 'tasman-blue');
+      expect(mockMat1.color.getHexString().toLowerCase()).toBe('3f5866');
+      expect(mockMat1.metalness).toBe(0.62);
+      expect(mockMat1.roughness).toBe(0.24);
 
       // Carpathian Grey (Satin finish)
       applyDefender3DPaint(materials, '#35393c', 'carpathian-grey');
@@ -112,9 +125,15 @@ describe('Defender 3D Studio Configurator Integration Suite', () => {
       expect(mockMat1.metalness).toBe(0.35);
       expect(mockMat1.roughness).toBe(0.40);
 
+      // Santorini Black (Deep gloss)
+      applyDefender3DPaint(materials, '#141619', 'santorini-black');
+      expect(mockMat1.color.getHexString().toLowerCase()).toBe('141619');
+      expect(mockMat1.metalness).toBe(0.72);
+      expect(mockMat1.roughness).toBe(0.16);
+
       // Fuji White (High gloss)
-      applyDefender3DPaint(materials, '#f0f2f3', 'fuji-white');
-      expect(mockMat1.color.getHexString().toLowerCase()).toBe('f0f2f3');
+      applyDefender3DPaint(materials, '#eef0f2', 'fuji-white');
+      expect(mockMat1.color.getHexString().toLowerCase()).toBe('eef0f2');
       expect(mockMat1.metalness).toBe(0.20);
       expect(mockMat1.roughness).toBe(0.18);
 
@@ -126,12 +145,12 @@ describe('Defender 3D Studio Configurator Integration Suite', () => {
     });
 
     it('gracefully handles malformed or invalid hex color strings with parseSafeColor fallback', () => {
-      const defaultHex = 'ffc000';
+      const defaultHex = '9e5633';
       expect(parseSafeColor('').getHexString()).toBe(defaultHex);
       expect(parseSafeColor(null).getHexString()).toBe(defaultHex);
       expect(parseSafeColor('invalid-color').getHexString()).toBe(defaultHex);
       expect(parseSafeColor('#').getHexString()).toBe(defaultHex);
-      expect(parseSafeColor('#2e434f').getHexString()).toBe('2e434f');
+      expect(parseSafeColor('#3f5866').getHexString()).toBe('3f5866');
     });
   });
 
@@ -163,7 +182,7 @@ describe('Defender 3D Studio Configurator Integration Suite', () => {
       const tasmanBtn = await screen.findByRole('button', { name: /Select TASMAN BLUE/i });
       fireEvent.click(tasmanBtn);
 
-      expect(screen.getByText('EXPEDITION OCEANIC METALLIC')).toBeInTheDocument();
+      expect(screen.getByText('COASTAL EXPEDITION METALLIC')).toBeInTheDocument();
     });
 
     it('recovers gracefully with visible fallback UI on webglcontextlost and restores on webglcontextrestored', () => {
