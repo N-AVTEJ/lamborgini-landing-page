@@ -83,7 +83,7 @@ describe('Dashboard Phase 5 — Portal Entry, Interior Gallery, Booking Flow & I
     // Step 2: Exterior Studio 2D render swatch swap + Interior 3-angle gallery
     expect(screen.getByTestId('booking-exterior-stage')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('book-swatch-tasman-blue'));
-    expect(screen.getByTestId('booking-exterior-stage')).toHaveAttribute('data-selected-color', '#2e434f');
+    expect(screen.getByTestId('booking-exterior-stage')).toHaveAttribute('data-selected-color', '#3f5866');
 
     fireEvent.click(screen.getByTestId('book-trim-svo-carbon'));
 
@@ -130,5 +130,34 @@ describe('Dashboard Phase 5 — Portal Entry, Interior Gallery, Booking Flow & I
     expect(screen.getByText(/ALLOCATION RECORDS: 5/i)).toBeInTheDocument();
     const firstOrderCard = document.querySelector('[data-order-status="enquiry sent"]');
     expect(firstOrderCard).toBeInTheDocument();
+  });
+
+  it('Per-Model Imagery: Works Trophy commission renders its own rally image in Step 2, Step 3, and post-commission Garage', () => {
+    seedAuthenticatedSession();
+    const { container } = renderRoute('/dashboard/book');
+
+    // Select Defender Works Trophy (rally car)
+    fireEvent.click(screen.getByTestId('book-model-defender-trophy'));
+    fireEvent.click(screen.getByRole('button', { name: /configure exterior & interior/i }));
+
+    // Step 2 must render Works Trophy rally image (NOT Defender 90!)
+    const step2Photo = container.querySelector('[data-testid="booking-exterior-stage"] .build-studio-photo');
+    expect(step2Photo).toHaveAttribute('src', '/images/defender-rally-expedition.jpg');
+
+    // Complete commission
+    fireEvent.click(screen.getByRole('button', { name: /review commission summary/i }));
+    const step3Photo = container.querySelector('[data-testid="booking-step-review"] .build-studio-photo');
+    expect(step3Photo).toHaveAttribute('src', '/images/defender-rally-expedition.jpg');
+
+    fireEvent.click(screen.getByRole('button', { name: /confirm booking/i }));
+    fireEvent.click(screen.getByRole('button', { name: /complete mock reservation/i }));
+    fireEvent.click(screen.getByRole('link', { name: /view in garage/i }));
+
+    // Garage now has 5 builds with 5 completely distinct model images
+    const garagePhotoSrcs = Array.from(container.querySelectorAll('.build-studio-photo')).map((img) =>
+      img.getAttribute('src')
+    );
+    expect(garagePhotoSrcs[0]).toBe('/images/defender-rally-expedition.jpg');
+    expect(new Set(garagePhotoSrcs).size).toBe(5);
   });
 });
