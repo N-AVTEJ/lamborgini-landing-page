@@ -163,7 +163,7 @@ describe('Dashboard Phase 5 — Portal Entry, Interior Gallery, Booking Flow & I
       const tint = container.querySelector('[data-testid="booking-exterior-stage"] .build-studio-body-tint');
       expect(tint).toBeInTheDocument();
       expect(tint).toHaveStyle({ maskImage: model.mask });
-      seenMasks.add(tint.style.maskImage);
+      seenMasks.add(tint.style.maskImage.replace(/["']/g, ''));
 
       if (model.id !== 'defender-trophy') {
         fireEvent.click(screen.getByRole('button', { name: /back to models/i }));
@@ -171,9 +171,16 @@ describe('Dashboard Phase 5 — Portal Entry, Interior Gallery, Booking Flow & I
     }
     expect(seenMasks.size).toBe(5);
 
-    // Verify /frontend-a11y group semantics, active paint spec readout, and polite live announcements
-    expect(screen.getByRole('group', { name: /SVO EXTERIOR PAINTWORK/i })).toBeInTheDocument();
+    // Verify /frontend-a11y group semantics, aria-describedby linkage, active paint spec readout, and polite live announcements
+    const paintworkGroup = screen.getByRole('group', { name: /SVO EXTERIOR PAINTWORK/i });
+    expect(paintworkGroup).toHaveAttribute('aria-describedby', 'booking-active-paint-spec');
     expect(screen.getByRole('group', { name: /TRIM & EQUIPMENT PACKAGE/i })).toBeInTheDocument();
+
+    // Custom hex readout dedupes hex cleanly and shows SVO bespoke spec
+    fireEvent.change(screen.getByLabelText(/custom bespoke paint color/i), { target: { value: '#1a2b3c' } });
+    expect(screen.getByTestId('booking-active-paint-spec')).toHaveTextContent(
+      /SV BESPOKE CUSTOM · SPECIAL VEHICLE OPERATIONS BESPOKE SPEC · #1A2B3C/i
+    );
 
     fireEvent.click(screen.getByTestId('book-swatch-eastnor-yellow'));
     expect(screen.getByTestId('booking-active-paint-spec')).toHaveTextContent(
@@ -203,5 +210,7 @@ describe('Dashboard Phase 5 — Portal Entry, Interior Gallery, Booking Flow & I
     );
     expect(garagePhotoSrcs[0]).toBe('/images/studio-defender-trophy-base.jpg');
     expect(new Set(garagePhotoSrcs).size).toBe(5);
+    const firstGarageMask = container.querySelector('.build-studio-body-tint');
+    expect(firstGarageMask).toHaveStyle({ maskImage: 'url(/images/studio-defender-trophy-mask.png)' });
   });
 });
