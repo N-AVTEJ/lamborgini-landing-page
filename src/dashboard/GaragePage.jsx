@@ -80,18 +80,24 @@ export default function GaragePage({ dataOverride }) {
         </div>
 
         {savedBuilds.length > 0 && (
-          <div
-            data-testid="garage-compare-counter"
-            style={{
-              backgroundColor: 'var(--surface-carbon-deep)',
-              border: '1px solid var(--color-graphite-border)',
-              padding: '10px 14px',
-              fontSize: '11px',
-              letterSpacing: '0.0230em',
-              color: selectedIds.length > 0 ? 'var(--color-giallo-vivo)' : 'var(--color-steel-mid)'
-            }}
-          >
-            COMPARE SELECTION: {selectedIds.length} / 3
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+            <div
+              data-testid="garage-compare-counter"
+              style={{
+                backgroundColor: 'var(--surface-carbon-deep)',
+                border: '1px solid var(--color-graphite-border)',
+                padding: '10px 14px',
+                fontSize: '11px',
+                letterSpacing: '0.0230em',
+                color: selectedIds.length > 0 ? 'var(--color-giallo-vivo)' : 'var(--color-steel-mid)'
+              }}
+            >
+              COMPARE SELECTION: {selectedIds.length} / 3
+            </div>
+            <Link to="/dashboard/book" className="btn-giallo">
+              <span>NEW COMMISSION</span>
+              <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+            </Link>
           </div>
         )}
       </div>

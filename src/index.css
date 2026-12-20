@@ -1975,6 +1975,286 @@ img, video {
   }
 }
 
+/* ============================================================================
+   Dashboard Phase 5 — Portal Entry, Demo Access, Booking Configurator & Invoice
+   Strictly 0px radius, weight 400, hairline borders, print-ready @media print
+   ============================================================================ */
+
+.demo-access-panel {
+  margin-top: 24px;
+  padding: 16px;
+  background-color: rgba(24, 24, 24, 0.92);
+  border: 1px solid var(--color-graphite-border);
+  border-left: 2px solid var(--color-giallo-vivo);
+}
+
+.booking-step-bar {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.booking-model-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--spacing-24);
+}
+
+.booking-model-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface-carbon-deep);
+  border: 1px solid var(--color-graphite-border);
+  padding: 0;
+  width: 100%;
+  transition: border-color 0.2s ease;
+}
+
+.booking-model-card.is-selected {
+  border-color: var(--color-giallo-vivo);
+}
+
+.booking-spec-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--spacing-24);
+  align-items: start;
+}
+
+.booking-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.interior-gallery-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.interior-gallery-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: var(--surface-pure-black);
+  border: 1px solid var(--color-graphite-border);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.interior-gallery-overlay-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+}
+
+.interior-gallery-overlay-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 16px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 65%, transparent 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.interior-gallery-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Printable Commission Invoice */
+.booking-invoice-sheet {
+  background-color: var(--surface-carbon-deep);
+  border: 1px solid var(--color-graphite-border);
+  color: var(--color-pearl-white);
+  padding: var(--spacing-32);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24);
+}
+
+.invoice-muted {
+  color: var(--color-steel-mid);
+}
+
+.invoice-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: var(--spacing-24);
+  border-bottom: 1px solid var(--color-graphite-border);
+}
+
+.invoice-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background-color: var(--color-graphite-border);
+  border: 1px solid var(--color-graphite-border);
+}
+
+.invoice-meta-cell {
+  background-color: var(--surface-carbony);
+  padding: var(--spacing-16);
+  min-width: 0;
+}
+
+.invoice-spec-block {
+  padding: var(--spacing-24);
+  background-color: var(--surface-carbony);
+  border: 1px solid var(--color-graphite-border);
+}
+
+.invoice-ledger {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-graphite-border);
+}
+
+.invoice-ledger-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--color-graphite-border);
+}
+
+.invoice-ledger-row:last-child {
+  border-bottom: none;
+}
+
+.invoice-ledger-row.is-total {
+  background-color: var(--surface-carbony);
+  font-size: 15px;
+  color: var(--color-pearl-white);
+}
+
+.invoice-ledger-row.is-balance {
+  background-color: rgba(255, 192, 0, 0.08);
+  color: var(--color-giallo-vivo);
+  font-size: 15px;
+}
+
+.invoice-footer {
+  font-size: 11px;
+  color: var(--color-steel-mid);
+  letter-spacing: 0.0230em;
+  line-height: 1.5;
+  padding-top: var(--spacing-16);
+  border-top: 1px solid var(--color-graphite-border);
+}
+
+@media (max-width: 960px) {
+  .booking-spec-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-step-bar {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .nav-portal-label {
+    display: none;
+  }
+
+  .booking-step-bar {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .booking-model-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .invoice-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-invoice-sheet {
+    padding: 16px;
+  }
+
+  .invoice-header > div:last-child {
+    text-align: left !important;
+  }
+
+  .interior-gallery-overlay-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media print {
+  body,
+  .dashboard-shell,
+  .dashboard-workspace,
+  .dashboard-main {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: auto !important;
+  }
+
+  .dashboard-rail,
+  .dashboard-mobile-header,
+  .dashboard-topbar,
+  .skip-to-content,
+  .no-print {
+    display: none !important;
+  }
+
+  .booking-invoice-sheet {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #000000 !important;
+    padding: 24px !important;
+    box-shadow: none !important;
+  }
+
+  .invoice-meta-grid,
+  .invoice-spec-block,
+  .invoice-ledger,
+  .invoice-header,
+  .invoice-footer,
+  .invoice-ledger-row {
+    border-color: #000000 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .invoice-meta-cell {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .invoice-muted {
+    color: #313131 !important;
+  }
+
+  .invoice-ledger-row.is-balance {
+    background: #f5f5f5 !important;
+    color: #000000 !important;
+  }
+}
+
+
 
 
 

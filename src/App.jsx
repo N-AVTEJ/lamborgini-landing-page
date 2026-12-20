@@ -18,6 +18,7 @@ import TestDrivesPage from './dashboard/TestDrivesPage';
 import OrdersPage from './dashboard/OrdersPage';
 import MyVehiclePage from './dashboard/MyVehiclePage';
 import ProfilePage from './dashboard/ProfilePage';
+import BookingConfiguratorPage from './dashboard/BookingConfiguratorPage';
 
 function ShowroomPage() {
   const [selectedModelId, setSelectedModelId] = useState('defender-octa');
@@ -74,6 +75,7 @@ export function AppRoutes() {
           <Route path="orders" element={<OrdersPage />} />
           <Route path="my-vehicle" element={<MyVehiclePage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="book" element={<BookingConfiguratorPage />} />
           <Route path="*" element={<Navigate to="overview" replace />} />
         </Route>
       </Route>

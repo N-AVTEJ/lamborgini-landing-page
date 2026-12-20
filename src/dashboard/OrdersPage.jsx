@@ -58,17 +58,27 @@ export default function OrdersPage({ dataOverride }) {
         </div>
 
         {orders.length > 0 && (
-          <div
-            style={{
-              backgroundColor: 'var(--surface-carbon-deep)',
-              border: '1px solid var(--color-graphite-border)',
-              padding: '10px 14px',
-              fontSize: '11px',
-              letterSpacing: '0.0230em',
-              color: 'var(--color-steel-mid)'
-            }}
-          >
-            ALLOCATION RECORDS: {orders.length}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+            <div
+              style={{
+                backgroundColor: 'var(--surface-carbon-deep)',
+                border: '1px solid var(--color-graphite-border)',
+                padding: '10px 14px',
+                fontSize: '11px',
+                letterSpacing: '0.0230em',
+                color: 'var(--color-steel-mid)'
+              }}
+            >
+              ALLOCATION RECORDS: {orders.length}
+            </div>
+            <Link
+              to="/dashboard/book"
+              className="btn-outlined"
+              style={{ color: 'var(--color-pearl-white)', padding: '10px 16px', fontSize: '11px' }}
+            >
+              <span>NEW COMMISSION</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
           </div>
         )}
       </div>
