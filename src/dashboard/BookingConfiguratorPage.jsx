@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, CreditCard, ShieldCheck, Sliders } from 'lucide-react';
 import { useAuth } from '../auth/authStore';
@@ -66,6 +66,25 @@ export default function BookingConfiguratorPage() {
   const activeFinishBadge = activeSwatchSpec
     ? activeSwatchSpec.badge
     : 'SPECIAL VEHICLE OPERATIONS BESPOKE SPEC';
+  const activeFinishDisplayName =
+    selectedPresetId === 'custom' ? 'SV BESPOKE CUSTOM' : selectedColorName;
+  const [liveColorAnnouncement, setLiveColorAnnouncement] = useState(
+    () =>
+      `${MOCK_BOOKABLE_MODELS[0].name} EXTERIOR FINISH SET TO ${DEFENDER_PALETTE[0].name} (${MOCK_BOOKABLE_MODELS[0].defaultHex.toUpperCase()})`
+  );
+
+  // Debounce custom color-picker drags (~250ms) so screen readers aren't flooded on pointer move; announce presets immediately
+  useEffect(() => {
+    const nextMsg = `${selectedModel.name} EXTERIOR FINISH SET TO ${activeFinishDisplayName} (${selectedColorHex.toUpperCase()})`;
+    if (selectedPresetId !== 'custom') {
+      setLiveColorAnnouncement(nextMsg);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setLiveColorAnnouncement(nextMsg);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [selectedModel.name, activeFinishDisplayName, selectedColorHex, selectedPresetId]);
 
   const paintPriceGbp = selectedPresetId === 'custom' ? MOCK_CUSTOM_PAINT_FEE_GBP : 0;
   const estimatedTotalGbp =
@@ -285,7 +304,7 @@ export default function BookingConfiguratorPage() {
             className="sr-only"
             data-testid="booking-color-live-status"
           >
-            {selectedModel.name} EXTERIOR FINISH SET TO {selectedColorName} ({selectedColorHex.toUpperCase()})
+            {liveColorAnnouncement}
           </div>
           {/* Viewer Perspective Toggle */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -465,7 +484,7 @@ export default function BookingConfiguratorPage() {
                     }}
                   />
                   <span>
-                    {selectedColorName} · <span style={{ color: 'var(--color-steel-mid)' }}>{activeFinishBadge}</span> ·{' '}
+                    {activeFinishDisplayName} · <span style={{ color: 'var(--color-steel-mid)' }}>{activeFinishBadge}</span> ·{' '}
                     {selectedColorHex.toUpperCase()}
                   </span>
                 </div>
