@@ -133,47 +133,75 @@ describe('Dashboard Phase 5 — Portal Entry, Interior Gallery, Booking Flow & I
     expect(firstOrderCard).toBeInTheDocument();
   });
 
-  it('Per-Model Imagery: Works Trophy commission renders its own rally image in Step 2, Step 3, and post-commission Garage', () => {
+  it('Per-Model Color Configurator: all 5 models use distinct body masks, announce a11y changes, and preserve Works Trophy in Garage', () => {
     seedAuthenticatedSession();
     const { container } = renderRoute('/dashboard/book');
 
-    // Select Defender Works Trophy (rally car)
-    fireEvent.click(screen.getByTestId('book-model-defender-trophy'));
-    fireEvent.click(screen.getByRole('button', { name: /configure exterior & interior/i }));
+    // Verify every single one of the 5 models enters masked body-panel repainting with its own unique mask
+    const expectedModels = [
+      { id: 'defender-octa', base: '/images/studio-defender-octa-base.jpg', mask: 'url(/images/studio-defender-octa-mask.png)' },
+      { id: 'defender-110', base: '/images/studio-defender-110-base.jpg', mask: 'url(/images/studio-defender-110-mask.png)' },
+      { id: 'defender-90', base: '/images/defender-90-studio.jpg', mask: 'url(/images/defender-body-mask.png)' },
+      { id: 'defender-130', base: '/images/studio-defender-130-base.jpg', mask: 'url(/images/studio-defender-130-mask.png)' },
+      { id: 'defender-trophy', base: '/images/studio-defender-trophy-base.jpg', mask: 'url(/images/studio-defender-trophy-mask.png)' }
+    ];
 
-    // Step 2 must render Works Trophy rally image (NOT Defender 90!)
-    const step2Photo = container.querySelector('[data-testid="booking-exterior-stage"] .build-studio-photo');
-    expect(step2Photo).toHaveAttribute('src', '/images/defender-rally-expedition.jpg');
+    const seenMasks = new Set();
+    for (const model of expectedModels) {
+      fireEvent.click(screen.getByTestId(`book-model-${model.id}`));
+      fireEvent.click(screen.getByRole('button', { name: /configure exterior & interior/i }));
 
-    // Switching Works Trophy to Faroe Green must use ambient-wash (NEVER Defender 90 body mask!)
-    fireEvent.click(screen.getByTestId('book-swatch-faroe-green'));
-    const renderRoot = container.querySelector('[data-testid="booking-exterior-stage"] .build-studio-render');
-    expect(renderRoot).toHaveAttribute('data-model-id', 'defender-trophy');
-    expect(renderRoot).toHaveAttribute('data-render-mode', 'ambient-wash');
-    expect(container.querySelector('[data-testid="booking-exterior-stage"] .build-studio-body-tint')).not.toBeInTheDocument();
-    expect(container.querySelector('[data-testid="booking-exterior-stage"] .build-studio-ambient-wash')).toBeInTheDocument();
+      // Switch to Fuji White and confirm per-model masked body repainting
+      fireEvent.click(screen.getByTestId('book-swatch-fuji-white'));
+      const renderRoot = container.querySelector('[data-testid="booking-exterior-stage"] .build-studio-render');
+      expect(renderRoot).toHaveAttribute('data-model-id', model.id);
+      expect(renderRoot).toHaveAttribute('data-render-mode', 'masked');
 
-    // Switch back to Eastnor Yellow signature spec and verify helper blend modes
+      const photo = container.querySelector('[data-testid="booking-exterior-stage"] .build-studio-photo');
+      expect(photo).toHaveAttribute('src', model.base);
+
+      const tint = container.querySelector('[data-testid="booking-exterior-stage"] .build-studio-body-tint');
+      expect(tint).toBeInTheDocument();
+      expect(tint).toHaveStyle({ maskImage: model.mask });
+      seenMasks.add(tint.style.maskImage);
+
+      if (model.id !== 'defender-trophy') {
+        fireEvent.click(screen.getByRole('button', { name: /back to models/i }));
+      }
+    }
+    expect(seenMasks.size).toBe(5);
+
+    // Verify /frontend-a11y group semantics, active paint spec readout, and polite live announcements
+    expect(screen.getByRole('group', { name: /SVO EXTERIOR PAINTWORK/i })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: /TRIM & EQUIPMENT PACKAGE/i })).toBeInTheDocument();
+
     fireEvent.click(screen.getByTestId('book-swatch-eastnor-yellow'));
+    expect(screen.getByTestId('booking-active-paint-spec')).toHaveTextContent(
+      /EASTNOR YELLOW · WORKS TROPHY HERITAGE SPEC · #E0A419/i
+    );
+    const liveStatus = screen.getByTestId('booking-color-live-status');
+    expect(liveStatus).toHaveAttribute('aria-live', 'polite');
+    expect(liveStatus).toHaveTextContent(/DEFENDER WORKS TROPHY EXTERIOR FINISH SET TO EASTNOR YELLOW \(#E0A419\)/i);
+
+    // Verify luminance-consistent blend helper (including custom dark/light hexes)
     expect(getDefenderModelMedia('unknown-id').id).toBe('defender-octa');
-    expect(computePaintBlendLayers('#141619', 'santorini-black').depthMode).toBe('multiply');
-    expect(computePaintBlendLayers('#eef0f2', 'fuji-white').depthMode).toBe('screen');
+    expect(computePaintBlendLayers('#141619', 'custom')).toMatchObject({ bodyOpacity: 0.25, depthMode: 'multiply', depthOpacity: 0.85 });
+    expect(computePaintBlendLayers('#eef0f2', 'custom')).toMatchObject({ bodyOpacity: 0.28, depthMode: 'screen', depthOpacity: 0.44 });
     expect(computePaintBlendLayers('#9e5633', 'petra-copper').depthMode).toBe('soft-light');
 
-    // Complete commission
+    // Complete Works Trophy commission -> verify in Garage (5 distinct model images + Works Trophy mask)
     fireEvent.click(screen.getByRole('button', { name: /review commission summary/i }));
     const step3Photo = container.querySelector('[data-testid="booking-step-review"] .build-studio-photo');
-    expect(step3Photo).toHaveAttribute('src', '/images/defender-rally-expedition.jpg');
+    expect(step3Photo).toHaveAttribute('src', '/images/studio-defender-trophy-base.jpg');
 
     fireEvent.click(screen.getByRole('button', { name: /confirm booking/i }));
     fireEvent.click(screen.getByRole('button', { name: /complete mock reservation/i }));
     fireEvent.click(screen.getByRole('link', { name: /view in garage/i }));
 
-    // Garage now has 5 builds with 5 completely distinct model images
     const garagePhotoSrcs = Array.from(container.querySelectorAll('.build-studio-photo')).map((img) =>
       img.getAttribute('src')
     );
-    expect(garagePhotoSrcs[0]).toBe('/images/defender-rally-expedition.jpg');
+    expect(garagePhotoSrcs[0]).toBe('/images/studio-defender-trophy-base.jpg');
     expect(new Set(garagePhotoSrcs).size).toBe(5);
   });
 });
