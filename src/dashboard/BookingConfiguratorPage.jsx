@@ -45,7 +45,11 @@ export default function BookingConfiguratorPage() {
   const [selectedModelId, setSelectedModelId] = useState(MOCK_BOOKABLE_MODELS[0].id);
   const [selectedPresetId, setSelectedPresetId] = useState(MOCK_BOOKABLE_MODELS[0].defaultPresetId);
   const [selectedColorHex, setSelectedColorHex] = useState(MOCK_BOOKABLE_MODELS[0].defaultHex);
-  const [selectedColorName, setSelectedColorName] = useState(DEFENDER_PALETTE[0].name);
+  const [selectedColorName, setSelectedColorName] = useState(
+    () =>
+      DEFENDER_PALETTE.find((s) => s.id === MOCK_BOOKABLE_MODELS[0].defaultPresetId)?.name ||
+      DEFENDER_PALETTE[0].name
+  );
   const [selectedTrimId, setSelectedTrimId] = useState(MOCK_TRIM_PACKAGES[0].id);
   const [selectedRetailerId, setSelectedRetailerId] = useState(MOCK_RETAILERS[0].id);
   const [viewerMode, setViewerMode] = useState('exterior'); // 'exterior' | 'interior'
@@ -323,6 +327,7 @@ export default function BookingConfiguratorPage() {
                   }}
                 >
                   <BuildStudioRender
+                    modelId={selectedModel.id}
                     colorHex={selectedColorHex}
                     presetId={selectedPresetId}
                     alt={`${selectedModel.name} finished in ${selectedColorName}`}
@@ -362,7 +367,7 @@ export default function BookingConfiguratorPage() {
                     }}
                   >
                     <span className="overview-hud-chip" style={{ minHeight: 'auto', padding: '6px 10px', color: 'var(--color-steel-mid)' }}>
-                      2D STUDIO RENDER · FULL 360° TURNTABLE LOOP PENDING COMPLETE FRONT-ARC ASSET
+                      SOLIHULL MODEL STUDIO · {selectedModel.name}
                     </span>
                   </div>
                 </div>
@@ -519,6 +524,7 @@ export default function BookingConfiguratorPage() {
             <div className="dashboard-inline-panel" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div style={{ width: '100%', aspectRatio: '16 / 9', border: '1px solid var(--color-graphite-border)', overflow: 'hidden' }}>
                 <BuildStudioRender
+                  modelId={selectedModel.id}
                   colorHex={selectedColorHex}
                   presetId={selectedPresetId}
                   alt={`${selectedModel.name} in ${selectedColorName}`}
