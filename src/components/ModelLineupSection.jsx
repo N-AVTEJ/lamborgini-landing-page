@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useReducedMotion } from '../utils/useReducedMotion';
 import { useScrollReveal } from '../utils/useScrollReveal';
+import { getDefenderModelMedia } from '../utils/defenderModelMedia';
 
 const modelList = [
   {
@@ -12,7 +13,7 @@ const modelList = [
     hp: '635 PS',
     speed: '250 KM/H',
     accel: '3.8 S',
-    image: '/images/defender-octa-yellow-spotlight.jpg',
+    image: getDefenderModelMedia('defender-octa').signatureImage,
     descriptor: '4.4-LITER TWIN-TURBO MHEV V8 WITH HYDRAULIC 6D DYNAMICS AND FLARED WHEEL ARCHES'
   },
   {
@@ -23,7 +24,7 @@ const modelList = [
     hp: '525 PS',
     speed: '240 KM/H',
     accel: '5.2 S',
-    image: '/images/defender-110-hero-night.jpg',
+    image: getDefenderModelMedia('defender-110').signatureImage,
     descriptor: '5.0-LITER SUPERCHARGED V8 WITH DUAL-SPEED TRANSFER BOX AND 900MM WADING CAPABILITY'
   },
   {
@@ -34,7 +35,7 @@ const modelList = [
     hp: '525 PS',
     speed: '240 KM/H',
     accel: '5.2 S',
-    image: '/images/defender-90-studio.jpg',
+    image: getDefenderModelMedia('defender-90').signatureImage,
     descriptor: 'COMPACT THREE-DOOR CHASSIS WITH EXCEPTIONAL BREAKOVER ANGLE AND SUPERCHARGED MUSCLE'
   },
   {
@@ -45,7 +46,7 @@ const modelList = [
     hp: '500 PS',
     speed: '220 KM/H',
     accel: '5.7 S',
-    image: '/images/defender-130-outbound.jpg',
+    image: getDefenderModelMedia('defender-130').signatureImage,
     descriptor: 'EXPANDED 8-PASSENGER ADVENTURE VEHICLE WITH 2,516 LITERS CARGO CAPACITY AND OVERLAND GEAR SYSTEM'
   },
   {
@@ -56,7 +57,7 @@ const modelList = [
     hp: '405 PS',
     speed: '170 KM/H',
     accel: '5.6 S',
-    image: '/images/defender-rally-expedition.jpg',
+    image: getDefenderModelMedia('defender-trophy').signatureImage,
     descriptor: 'PURPOSE-BUILT LIMITED WORKS V8 EXPEDITION RECREATION WITH INTEGRATED WINCH AND UNDERBODY ARMOR'
   }
 ];
