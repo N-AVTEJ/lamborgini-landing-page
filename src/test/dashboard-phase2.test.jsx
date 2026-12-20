@@ -89,7 +89,7 @@ describe('Dashboard Phase 2 — Overview + Garage', () => {
 
     // Masked Garage cards (110, 90, 130) each apply their own distinct model body mask
     const garageMasks = Array.from(container.querySelectorAll('.build-studio-body-tint')).map(
-      (el) => el.style.maskImage
+      (el) => el.style.maskImage.replace(/["']/g, '')
     );
     expect(garageMasks).toEqual([
       'url(/images/studio-defender-110-mask.png)',
