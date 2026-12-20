@@ -72,14 +72,17 @@ describe('Problem 2: Cockpit Scripted Sequence Component', () => {
 });
 
 describe('Problem 3: Studio 2D Configurator Component', () => {
-  it('renders all 5 mandatory Land Rover paint swatches plus custom hex picker', () => {
+  it('renders all 8 official Land Rover Defender paint swatches plus custom hex picker', () => {
     render(<StudioConfigurator />);
 
-    // Mandatory paint swatches
-    expect(screen.getByRole('button', { name: /Select GIALLO VIVO/i })).toBeInTheDocument();
+    // All 8 official Defender factory paint swatches
+    expect(screen.getByRole('button', { name: /Select PETRA COPPER/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Select FAROE GREEN/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Select EASTNOR YELLOW/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Select PANGEA GREEN/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Select TASMAN BLUE/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Select CARPATHIAN GREY/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Select SANTORINI BLACK/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Select FUJI WHITE/i })).toBeInTheDocument();
 
     // Custom Hex color input & button
@@ -94,13 +97,13 @@ describe('Problem 3: Studio 2D Configurator Component', () => {
     fireEvent.click(pangeaBtn);
 
     expect(screen.getAllByText('PANGEA GREEN').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('SOLIHULL HERITAGE SPEC')).toBeInTheDocument();
+    expect(screen.getByText('SOLIHULL HERITAGE METALLIC')).toBeInTheDocument();
 
     const tasmanBtn = screen.getByRole('button', { name: /Select TASMAN BLUE/i });
     fireEvent.click(tasmanBtn);
 
     expect(screen.getAllByText('TASMAN BLUE').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('EXPEDITION OCEANIC METALLIC')).toBeInTheDocument();
+    expect(screen.getByText('COASTAL EXPEDITION METALLIC')).toBeInTheDocument();
   });
 
   it('allows entering a custom hex color code and updates display info', () => {
@@ -113,16 +116,29 @@ describe('Problem 3: Studio 2D Configurator Component', () => {
     expect(screen.getByText('BESPOKE SVO COLOR')).toBeInTheDocument();
   });
 
-  it('renders centered 2D studio photography asset with Solihull studio specification and body panel mask', () => {
-    const { container } = render(<StudioConfigurator />);
-    const photo = container.querySelector('img.studio-vehicle-photo');
-    expect(photo).toBeInTheDocument();
-    expect(photo).toHaveAttribute('src', '/images/defender-90-studio.jpg');
+  it('renders per-model 2D studio photography with exact body panel masks for OCTA and Defender 90', () => {
+    // Default OCTA renders Nano Banana Petra Copper signature photo cleanly
+    const octa = render(<StudioConfigurator modelId="defender-octa" />);
+    const octaPhoto = octa.container.querySelector('img.studio-vehicle-photo');
+    expect(octaPhoto).toBeInTheDocument();
+    expect(octaPhoto).toHaveAttribute('src', '/images/studio-defender-octa-petra.jpg');
     expect(screen.getByText(/SOLIHULL STUDIO SPECIFICATION · 2D BESPOKE COLOR CONFIGURATOR/i)).toBeInTheDocument();
 
-    const bodyTint = container.querySelector('.studio-vehicle-body-tint');
-    expect(bodyTint).toBeInTheDocument();
-    expect(bodyTint).toHaveStyle({ maskImage: 'url(/images/defender-body-mask.png)' });
+    // Switching OCTA to Faroe Green activates OCTA's neutral base plate + pixel-aligned body mask
+    fireEvent.click(screen.getByRole('button', { name: /Select FAROE GREEN/i }));
+    expect(octa.container.querySelector('img.studio-vehicle-photo')).toHaveAttribute('src', '/images/studio-defender-octa-base.jpg');
+    const octaTint = octa.container.querySelector('.studio-vehicle-body-tint');
+    expect(octaTint).toBeInTheDocument();
+    expect(octaTint).toHaveStyle({ maskImage: 'url(/images/studio-defender-octa-mask.png)' });
+    octa.unmount();
+
+    // Defender 90 renders its own 3-door studio photo + Defender 90 body mask
+    const def90 = render(<StudioConfigurator modelId="defender-90" />);
+    const photo90 = def90.container.querySelector('img.studio-vehicle-photo');
+    expect(photo90).toHaveAttribute('src', '/images/defender-90-studio.jpg');
+    const bodyTint90 = def90.container.querySelector('.studio-vehicle-body-tint');
+    expect(bodyTint90).toBeInTheDocument();
+    expect(bodyTint90).toHaveStyle({ maskImage: 'url(/images/defender-body-mask.png)' });
   });
 
   it('correctly updates preset state to custom when choosing a custom hex in Showroom stage', async () => {
@@ -191,7 +207,7 @@ describe('Problem 4: Zero-Blank Crossfade & Shared-Element Transitions', () => {
     const tasmanBtn = await screen.findByRole('button', { name: /Select TASMAN BLUE/i });
     fireEvent.click(tasmanBtn);
 
-    expect(screen.getByText(/CUSTOM HEX: #2E434F/i)).toBeInTheDocument();
+    expect(screen.getByText(/CUSTOM HEX: #3F5866/i)).toBeInTheDocument();
 
     // Switch back to AERO
     const aeroBtn = screen.getByRole('button', { name: /AERO/i });
@@ -201,7 +217,7 @@ describe('Problem 4: Zero-Blank Crossfade & Shared-Element Transitions', () => {
     fireEvent.click(studioBtn);
 
     // Custom color must STILL be preserved!
-    expect(screen.getByText(/CUSTOM HEX: #2E434F/i)).toBeInTheDocument();
+    expect(screen.getByText(/CUSTOM HEX: #3F5866/i)).toBeInTheDocument();
     expect(screen.getByText('EXPEDITION OCEANIC METALLIC')).toBeInTheDocument();
   });
 
