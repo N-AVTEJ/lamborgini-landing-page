@@ -1659,6 +1659,314 @@ img, video {
   }
 }
 
+/* ============================================================================
+   Dashboard Phase 3 — Test Drives, Orders, My Vehicle & Profile
+   Strictly 0px radius, weight 400, hairline borders, >= 44px tap targets
+   ============================================================================ */
+
+.dashboard-quiet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dashboard-quiet-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  background-color: var(--surface-carbon-deep);
+  border: 1px solid var(--color-graphite-border);
+  border-left: 2px solid var(--color-graphite-border);
+  padding: 18px 20px;
+  font-weight: 400;
+}
+
+.dashboard-quiet-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-quiet-row.is-upcoming {
+  border-left-color: var(--color-giallo-vivo);
+}
+
+.dashboard-quiet-row.is-past {
+  border-left-color: var(--color-graphite-border);
+}
+
+.dashboard-inline-panel {
+  background-color: var(--surface-carbon-deep);
+  border: 1px solid var(--color-graphite-border);
+  padding: var(--spacing-24);
+}
+
+.dashboard-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--spacing-16);
+}
+
+.dashboard-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dashboard-field label {
+  font-size: 11px;
+  letter-spacing: 0.0230em;
+  color: var(--color-steel-mid);
+  font-weight: 400;
+}
+
+.dashboard-field input[type="date"] {
+  color-scheme: dark;
+}
+
+.dashboard-select {
+  width: 100%;
+  min-height: var(--tap-target-min);
+  background-color: rgba(24, 24, 24, 0.92);
+  border: 1px solid var(--color-graphite-border);
+  color: var(--color-pearl-white);
+  font-family: var(--font-defendertype);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.0230em;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.dashboard-select:focus-visible {
+  border-color: var(--color-giallo-vivo);
+}
+
+.order-ledger-card {
+  background-color: var(--surface-carbon-deep);
+  border: 1px solid var(--color-graphite-border);
+  padding: var(--spacing-24);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24);
+}
+
+.order-hud-stepper {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.order-hud-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  background-color: var(--surface-carbony);
+  border: 1px solid var(--color-graphite-border);
+}
+
+.order-hud-step > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-hud-step.is-completed {
+  border-color: var(--color-ash-border);
+}
+
+.order-hud-step.is-active {
+  border-color: var(--color-giallo-vivo);
+  background-color: rgba(255, 192, 0, 0.06);
+}
+
+.order-hud-step.is-pending {
+  border-color: var(--color-graphite-border);
+  color: var(--color-steel-mid);
+}
+
+.order-hud-node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-graphite-border);
+  background-color: var(--surface-carbon-deep);
+  color: var(--color-steel-mid);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.0230em;
+}
+
+.order-hud-step.is-completed .order-hud-node {
+  border-color: var(--color-pearl-white);
+  background-color: var(--color-pearl-white);
+  color: var(--color-pure-black);
+}
+
+.order-hud-step.is-active .order-hud-node {
+  border-color: var(--color-giallo-vivo);
+  background-color: var(--color-giallo-vivo);
+  color: var(--color-pure-black);
+}
+
+.order-hud-step.is-pending .order-hud-node {
+  border-color: var(--color-graphite-border);
+  background-color: var(--surface-carbon-deep);
+  color: var(--color-steel-mid);
+}
+
+.order-hud-track {
+  width: 100%;
+  height: 2px;
+  background-color: var(--color-graphite-border);
+}
+
+.order-hud-step.is-completed .order-hud-track {
+  background-color: var(--color-pearl-white);
+}
+
+.order-hud-step.is-active .order-hud-track {
+  background-color: var(--color-giallo-vivo);
+}
+
+.order-hud-step.is-pending .order-hud-track {
+  background-color: var(--color-graphite-border);
+}
+
+.vehicle-dossier-panel {
+  background-color: var(--surface-carbon-deep);
+  border: 1px solid var(--color-graphite-border);
+  border-left: 2px solid var(--color-giallo-vivo);
+  padding: var(--spacing-24);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24);
+}
+
+.profile-credentials-grid .dashboard-status-cell {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-switch-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-graphite-border);
+  background-color: var(--surface-carbon-deep);
+}
+
+.profile-switch-row {
+  border-bottom: 1px solid var(--color-graphite-border);
+}
+
+.profile-switch-row:last-child {
+  border-bottom: none;
+}
+
+.profile-switch-btn {
+  width: 100%;
+  min-height: var(--tap-target-min);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  background-color: transparent;
+  color: var(--color-pearl-white);
+  font-family: var(--font-defendertype);
+  font-weight: 400;
+  letter-spacing: 0.0230em;
+  cursor: pointer;
+}
+
+.profile-switch-btn:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.profile-switch-btn > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-switch-indicator {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.0230em;
+  background-color: var(--surface-carbon-deep);
+  border: 1px solid var(--color-graphite-border);
+  color: var(--color-steel-mid);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.profile-switch-btn[aria-checked="true"] .profile-switch-indicator {
+  background-color: var(--color-giallo-vivo);
+  border: 1px solid var(--color-giallo-vivo);
+  color: var(--color-pure-black);
+}
+
+@media (max-width: 768px) {
+  .dashboard-quiet-row {
+    grid-template-columns: 1fr;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px;
+  }
+
+  .dashboard-inline-panel {
+    padding: 16px;
+  }
+
+  .dashboard-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .order-ledger-card {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .vehicle-dossier-panel {
+    padding: 16px;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .order-hud-stepper {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .order-hud-step {
+    padding: 12px;
+  }
+
+  .profile-credentials-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-switch-btn {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+}
+
 
 
 
