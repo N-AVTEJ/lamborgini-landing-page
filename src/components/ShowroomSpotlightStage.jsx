@@ -488,7 +488,7 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
             style={{
               position: 'relative',
               width: '100%',
-              backgroundColor: '#000000'
+              backgroundColor: 'var(--surface-pure-black)'
             }}
           >
             {/* Perspective Layer 1: AERO Exterior 3/4 Front Showreel */}
@@ -560,7 +560,7 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
                           width: '100%',
                           height: '100%',
                           minHeight: '300px',
-                          backgroundColor: '#0c0c0c',
+                          backgroundColor: 'var(--surface-pure-black)',
                           display: 'flex',
                           flexDirection: 'column',
                           alignItems: 'center',
@@ -738,6 +738,8 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
               {Object.keys(angleImages).map((angleKey) => (
                 <button
                   key={angleKey}
+                  type="button"
+                  aria-pressed={currentAngle === angleKey}
                   onClick={() => {
                     if (angleKey === 'cockpit') {
                       setCockpitDoorPreload('auto');
@@ -780,6 +782,8 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
               ].map((mode) => (
                 <button
                   key={mode.key}
+                  type="button"
+                  aria-pressed={spotlightMode === mode.key}
                   onClick={() => setSpotlightMode(mode.key)}
                   className="btn-outlined spec-chip-tactile"
                   style={{
@@ -799,6 +803,7 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
             {/* Engine Audio Synthesizer Controls */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <button
+                type="button"
                 onClick={handleToggleEngine}
                 className="btn-outlined spec-chip-tactile"
                 style={{
@@ -808,7 +813,7 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
                   alignItems: 'center',
                   gap: '8px',
                   borderColor: engineRunning ? 'var(--color-pearl-white)' : 'var(--color-steel-mid)',
-                  color: '#ffffff',
+                  color: 'var(--color-pearl-white)',
                   cursor: 'pointer'
                 }}
               >
@@ -818,6 +823,7 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
 
               {engineRunning && (
                 <button
+                  type="button"
                   onClick={handleRevThrottle}
                   className="btn-outlined spec-chip-tactile"
                   style={{
@@ -912,7 +918,7 @@ export default function ShowroomSpotlightStage({ selectedModelId = 'defender-oct
               LIGHTWEIGHT EXTREME-STIFFNESS ALUMINUM MONOCOQUE · 29 KNM/DEG TORSIONAL RIGIDITY · 3X STRONGER THAN BODY-ON-FRAME
             </div>
           </div>
-          <a href="#event-banner" className="btn-ghost" style={{ fontSize: '12px', color: '#ffffff' }}>
+          <a href="#event-banner" className="btn-ghost" style={{ fontSize: '12px', color: 'var(--color-pearl-white)' }}>
             <span>DISCOVER D7X ARCHITECTURE</span>
             <ArrowRight size={14} />
           </a>
