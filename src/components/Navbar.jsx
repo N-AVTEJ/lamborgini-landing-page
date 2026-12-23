@@ -32,7 +32,11 @@ export default function Navbar({ onSelectModel } = {}) {
       const el = document.getElementById(sectionId);
       if (!el) return;
       if (shouldScroll && typeof el.scrollIntoView === 'function') {
-        el.scrollIntoView({ behavior: 'smooth' });
+        const prefersReducedMotion =
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
       }
       if (typeof el.focus === 'function') {
         el.focus({ preventScroll: true });
