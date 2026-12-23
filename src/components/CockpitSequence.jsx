@@ -212,7 +212,7 @@ export default function CockpitSequence({
         width: '100%',
         height: '100%',
         overflow: 'hidden',
-        backgroundColor: '#000000'
+        backgroundColor: 'var(--surface-pure-black)'
       }}
     >
       {/* Background Media Layers: Videos or Static Poster when explicitly disabled */}
@@ -371,6 +371,7 @@ export default function CockpitSequence({
       {/* Floating Tactical Overlay: Replay Control & Spec Badges */}
       <div className="cockpit-hud-controls">
         <button
+          type="button"
           onClick={handleReplay}
           className="btn-outlined spec-chip-tactile cockpit-replay-btn"
           title="Replay scripted cockpit power-up sequence"
