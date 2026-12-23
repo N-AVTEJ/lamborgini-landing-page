@@ -417,6 +417,8 @@ export default function ModelLineupSection({ onSelectModel }) {
           {filters.map((flt) => (
             <button
               key={flt}
+              type="button"
+              aria-pressed={activeFilter === flt}
               onClick={() => {
                 if (flt !== activeFilter) {
                   setActiveFilter(flt);
