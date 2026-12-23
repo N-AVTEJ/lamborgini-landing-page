@@ -166,10 +166,9 @@ export default function StoryGridSection() {
               </div>
             </div>
 
-            <a
-              href="#story-grid-articles"
+            <button
+              type="button"
               onClick={(e) => {
-                e.preventDefault();
                 triggerRef.current = e.currentTarget;
                 setActiveStoryIndex(0);
               }}
@@ -177,8 +176,8 @@ export default function StoryGridSection() {
               style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '380ms' }}
             >
               <span>DISCOVER EDITORIALS</span>
-              <ArrowRight size={14} />
-            </a>
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
           </div>
         </div>
 
