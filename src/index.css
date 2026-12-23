@@ -1373,6 +1373,7 @@ img, video {
 
   .dashboard-main {
     padding: var(--spacing-24) 16px;
+    scroll-margin-top: 64px;
   }
 }
 
