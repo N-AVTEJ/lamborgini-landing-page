@@ -2,9 +2,11 @@ import React, { useState, useRef } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useAuth, DEMO_CREDENTIALS } from '../auth/authStore';
+import { useReducedMotion } from '../utils/useReducedMotion';
 
 export default function LoginPage() {
   const { isAuthenticated, loginWithPassword, requestMagicLink, verifyMagicLink } = useAuth();
+  const prefersReducedMotion = useReducedMotion();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -71,6 +73,7 @@ export default function LoginPage() {
 
   const handleSsoStub = (provider) => {
     setErrorMessage('');
+    setMagicLinkState(null);
     setStatusMessage(
       `${provider} SIGN-IN IS STANDBY-ONLY IN THIS PREVIEW. ENTER YOUR EMAIL FOR A MAGIC LINK.`
     );
@@ -120,12 +123,12 @@ export default function LoginPage() {
             }}
           >
             <svg width="28" height="28" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-              <polygon points="50,4 96,22 96,78 50,96 4,78 4,22" stroke="#ffffff" strokeWidth="4" fill="#202020" />
-              <rect x="22" y="32" width="56" height="36" stroke="#ffffff" strokeWidth="3.5" fill="none" />
-              <line x1="22" y1="50" x2="78" y2="50" stroke="#ffffff" strokeWidth="3" />
-              <line x1="42" y1="32" x2="42" y2="68" stroke="#ffffff" strokeWidth="3" />
-              <line x1="58" y1="32" x2="58" y2="68" stroke="#ffffff" strokeWidth="3" />
-              <circle cx="50" cy="50" r="3" fill="#ffc000" />
+              <polygon points="50,4 96,22 96,78 50,96 4,78 4,22" stroke="var(--color-pearl-white)" strokeWidth="4" fill="var(--color-carbony-black)" />
+              <rect x="22" y="32" width="56" height="36" stroke="var(--color-pearl-white)" strokeWidth="3.5" fill="none" />
+              <line x1="22" y1="50" x2="78" y2="50" stroke="var(--color-pearl-white)" strokeWidth="3" />
+              <line x1="42" y1="32" x2="42" y2="68" stroke="var(--color-pearl-white)" strokeWidth="3" />
+              <line x1="58" y1="32" x2="58" y2="68" stroke="var(--color-pearl-white)" strokeWidth="3" />
+              <circle cx="50" cy="50" r="3" fill="var(--color-giallo-vivo)" />
             </svg>
             <span>DEFENDER</span>
           </div>
@@ -134,18 +137,26 @@ export default function LoginPage() {
 
       {/* Full-bleed Hero Footage Background */}
       <div className="auth-bg-stage" aria-hidden="true">
-        <video
-          className="auth-bg-video"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/videos/hero-coastal-road-poster.jpg"
-        >
-          <source src="/videos/hero-coastal-road.webm" type="video/webm" />
-          <source src="/videos/hero-coastal-road.mp4" type="video/mp4" />
-        </video>
+        {prefersReducedMotion ? (
+          <img
+            src="/videos/hero-coastal-road-poster.jpg"
+            alt=""
+            className="auth-bg-video"
+          />
+        ) : (
+          <video
+            className="auth-bg-video"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster="/videos/hero-coastal-road-poster.jpg"
+          >
+            <source src="/videos/hero-coastal-road.webm" type="video/webm" />
+            <source src="/videos/hero-coastal-road.mp4" type="video/mp4" />
+          </video>
+        )}
         <div className="auth-bg-vignette" />
       </div>
 
@@ -379,6 +390,7 @@ export default function LoginPage() {
                     setEmail(DEMO_CREDENTIALS.email);
                     setPassword(DEMO_CREDENTIALS.pass);
                     setErrorMessage('');
+                    setMagicLinkState(null);
                     setStatusMessage('DEMO CREDENTIALS LOADED. SELECT SIGN IN WITH PASSWORD OR SEND MAGIC LINK.');
                   }}
                   className="btn-outlined"
