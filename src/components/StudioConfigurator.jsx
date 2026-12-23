@@ -1193,7 +1193,7 @@ export default function StudioConfigurator({
                     cursor: 'pointer'
                   }}
                 >
-                  <RotateCw size={11} />
+                  <RotateCw size={11} aria-hidden="true" />
                   <span>RESET</span>
                 </button>
               </div>
