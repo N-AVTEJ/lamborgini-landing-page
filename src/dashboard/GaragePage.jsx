@@ -42,7 +42,7 @@ export default function GaragePage({ dataOverride }) {
   };
 
   const handleConvertToEnquiry = (buildId) => {
-    setEnquiredIds((prev) => ({ ...prev, [buildId]: true }));
+    setEnquiredIds((prev) => (prev[buildId] ? prev : { ...prev, [buildId]: true }));
   };
 
   const selectedBuilds = savedBuilds.filter((b) => selectedIds.includes(b.id));
@@ -232,7 +232,7 @@ export default function GaragePage({ dataOverride }) {
                         onClick={() => toggleCompare(build.id)}
                         disabled={isCompareDisabled}
                         aria-pressed={isSelected}
-                        aria-label={`${isSelected ? 'Remove' : 'Compare'} ${build.modelName}`}
+                        aria-label={isSelected ? `Comparing ${build.modelName} — remove from comparison` : `Compare ${build.modelName}`}
                         className="btn-outlined"
                         style={{
                           flex: '1 1 150px',
