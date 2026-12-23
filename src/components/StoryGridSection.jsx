@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useScrollReveal } from '../utils/useScrollReveal';
 
 const editorialStories = [
@@ -9,6 +9,11 @@ const editorialStories = [
     category: 'EXPEDITION & RALLY',
     title: 'DEFENDER OCTA: RECORD TRANS-DESERT RALLY RAID ACROSS THE DAKAR CORRIDOR',
     summary: 'Special Vehicle Operations proves extreme durability with 6D Dynamics interlinked hydraulic suspension across 5,000 km of brutal wilderness.',
+    body: [
+      'Engineered in Solihull and calibrated across 13,960 additional extreme-terrain tests, Defender OCTA pairs a 635 PS 4.4-liter Twin-Turbo MHEV V8 with hydraulically interlinked 6D Dynamics pitch-and-roll control.',
+      'Across 5,000 kilometers of washboard desert corridors, soft dune crests, and rock-strewn wadis, OCTA Mode decouples anti-roll stiffness dynamically to maximize wheel articulation while delivering dedicated off-road ABS braking calibration on loose gravel.',
+      'Flared arches, upgraded Brembo 400mm front discs, and reinforced underbody armor allow teams to sustain rally-raid pace without sacrificing cabin composure.'
+    ],
     image: '/images/defender-rally-expedition.jpg'
   },
   {
@@ -17,6 +22,11 @@ const editorialStories = [
     category: 'MATERIAL INNOVATION',
     title: 'TACTICAL LUXURY: INSIDE THE REDESIGNED DEFENDER HIGH-DURABILITY COCKPIT',
     summary: 'Engineered with Ultrafabrics, powder-coated magnesium structural cross-beam, and integrated Pivi Pro navigation for limitless exploration.',
+    body: [
+      'Every touchpoint inside the Defender cabin is conceived as exposed architectural hardware rather than decorative trim. The structural magnesium cross-car beam doubles as a grab handle and rigid chassis brace.',
+      'Seat bolsters feature high-durability Ultrafabrics PU and Kvadrat textile options tested for abrasion, mud, and moisture resistance, paired with Body and Soul Seat tactile audio technology on Defender OCTA.',
+      'At the center of the console, the curved Pivi Pro interface surfaces ClearSight Ground View, live terrain articulation telemetry, and wade-sensing depth readouts in a single glance.'
+    ],
     image: '/images/defender-interior-cockpit.jpg'
   },
   {
@@ -25,6 +35,11 @@ const editorialStories = [
     category: 'HERITAGE & CLASSIC WORKS',
     title: 'SOLIHULL CLASSIC WORKS: 75 YEARS OF DEFENDER HERITAGE RESTORATION',
     summary: 'Master technicians at the Solihull historical facility restore original Series I and Defender Works V8 Trophy icons using factory heritage archives.',
+    body: [
+      'Inside Land Rover Classic Works near Solihull, master coachbuilders reconstruct original Series I and Classic Defender chassis using archived factory blueprints and period-correct hand-formed aluminum panels.',
+      'Each Defender Works V8 Trophy commission blends authentic heritage geometry with a 405 PS 5.0-liter naturally aspirated V8, 8-speed ZF automatic transmission, and expedition-ready winch, roll cage, and heavy-duty suspension.',
+      'Every restored vehicle enters the Solihull provenance ledger with full mechanical certification and direct concierge technical support.'
+    ],
     image: '/images/defender-classic-heritage.jpg'
   }
 ];
@@ -34,10 +49,36 @@ export default function StoryGridSection() {
     threshold: 0.15,
     rootMargin: '0px 0px -16% 0px'
   });
+  const [activeStoryIndex, setActiveStoryIndex] = useState(null);
+  const triggerRef = useRef(null);
+  const closeBtnRef = useRef(null);
+
+  const activeStory = activeStoryIndex !== null ? editorialStories[activeStoryIndex] : null;
+
+  const closeStory = useCallback(() => {
+    setActiveStoryIndex(null);
+    queueMicrotask(() => {
+      triggerRef.current?.focus();
+    });
+  }, []);
+
+  useEffect(() => {
+    if (activeStoryIndex === null) return;
+    closeBtnRef.current?.focus();
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeStory();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeStoryIndex, closeStory]);
 
   return (
     <section
       id="story-grid"
+      tabIndex={-1}
       className="surface-canvas"
       style={{
         width: '100%',
@@ -84,7 +125,12 @@ export default function StoryGridSection() {
             </div>
 
             <a
-              href="#footer"
+              href="#story-grid-articles"
+              onClick={(e) => {
+                e.preventDefault();
+                triggerRef.current = e.currentTarget;
+                setActiveStoryIndex(0);
+              }}
               className="section-action reveal-action"
               style={{ color: 'var(--color-carbony-black)', '--reveal-delay': '380ms' }}
             >
@@ -95,8 +141,8 @@ export default function StoryGridSection() {
         </div>
 
         {/* Three-Column Story Grid: Three equal-width columns with 24px gap, no card chrome */}
-        <div className="story-grid-3">
-          {editorialStories.map((story) => (
+        <div id="story-grid-articles" className="story-grid-3">
+          {editorialStories.map((story, idx) => (
             <article
               key={story.id}
               className="story-card-interactive"
@@ -171,10 +217,15 @@ export default function StoryGridSection() {
                 {story.summary}
               </p>
 
-              {/* Ghost Link Button */}
+              {/* Ghost Action Button opening Editorial Reader */}
               <div>
-                <a
-                  href="#event-banner"
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    triggerRef.current = e.currentTarget;
+                    setActiveStoryIndex(idx);
+                  }}
+                  aria-label={`Read story: ${story.title}`}
                   className="btn-ghost"
                   style={{
                     fontSize: '12px',
@@ -182,13 +233,145 @@ export default function StoryGridSection() {
                   }}
                 >
                   <span>READ STORY</span>
-                  <ArrowRight size={14} />
-                </a>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </button>
               </div>
             </article>
           ))}
         </div>
       </div>
+
+      {/* Editorial Story Reader Dialog */}
+      {activeStory && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="story-reader-title"
+          data-testid="story-reader-dialog"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeStory();
+          }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1200,
+            backgroundColor: 'rgba(0, 0, 0, 0.88)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '24px',
+            overflowY: 'auto'
+          }}
+        >
+          <div
+            className="surface-carbon-deep"
+            style={{
+              width: '100%',
+              maxWidth: '780px',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              border: '1px solid var(--color-graphite-border)',
+              backgroundColor: 'var(--surface-carbon-deep)',
+              color: 'var(--color-pearl-white)'
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '16px',
+                padding: '16px 24px',
+                borderBottom: '1px solid var(--color-graphite-border)'
+              }}
+            >
+              <span style={{ fontSize: '11px', color: 'var(--color-steel-mid)', letterSpacing: '0.0230em' }}>
+                {activeStory.date} · {activeStory.category}
+              </span>
+              <button
+                ref={closeBtnRef}
+                type="button"
+                onClick={closeStory}
+                aria-label="Close editorial story"
+                className="btn-outlined"
+                style={{ padding: '8px 14px', fontSize: '11px', color: 'var(--color-pearl-white)' }}
+              >
+                <X size={15} aria-hidden="true" />
+                <span>CLOSE</span>
+              </button>
+            </div>
+
+            <div style={{ width: '100%', aspectRatio: '16 / 9', overflow: 'hidden', borderBottom: '1px solid var(--color-graphite-border)' }}>
+              <img
+                src={activeStory.image}
+                alt={activeStory.title}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            </div>
+
+            <div style={{ padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <h3
+                id="story-reader-title"
+                style={{
+                  fontSize: 'clamp(22px, 3vw, 32px)',
+                  lineHeight: 1.15,
+                  color: 'var(--color-pearl-white)',
+                  fontWeight: 400
+                }}
+              >
+                {activeStory.title}
+              </h3>
+
+              {activeStory.body.map((paragraph, pIdx) => (
+                <p
+                  key={pIdx}
+                  style={{
+                    fontSize: '14px',
+                    lineHeight: 1.6,
+                    color: 'var(--color-pearl-white)',
+                    letterSpacing: '0.0230em'
+                  }}
+                >
+                  {paragraph}
+                </p>
+              ))}
+
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  paddingTop: '20px',
+                  marginTop: '8px',
+                  borderTop: '1px solid var(--color-graphite-border)'
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveStoryIndex((prev) => (prev - 1 + editorialStories.length) % editorialStories.length)
+                  }
+                  className="btn-outlined"
+                  style={{ fontSize: '11px', padding: '10px 14px', color: 'var(--color-pearl-white)' }}
+                >
+                  <ArrowLeft size={14} aria-hidden="true" />
+                  <span>PREVIOUS STORY</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveStoryIndex((prev) => (prev + 1) % editorialStories.length)}
+                  className="btn-outlined"
+                  style={{ fontSize: '11px', padding: '10px 14px', color: 'var(--color-pearl-white)' }}
+                >
+                  <span>NEXT STORY</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
