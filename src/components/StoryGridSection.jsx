@@ -2,6 +2,16 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useScrollReveal } from '../utils/useScrollReveal';
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function getFocusableElements(container) {
+  if (!container) return [];
+  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+    (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true'
+  );
+}
+
 const editorialStories = [
   {
     id: 'defender-rally',
@@ -51,9 +61,11 @@ export default function StoryGridSection() {
   });
   const [activeStoryIndex, setActiveStoryIndex] = useState(null);
   const triggerRef = useRef(null);
+  const dialogRef = useRef(null);
   const closeBtnRef = useRef(null);
 
-  const activeStory = activeStoryIndex !== null ? editorialStories[activeStoryIndex] : null;
+  const isDialogOpen = activeStoryIndex !== null;
+  const activeStory = isDialogOpen ? editorialStories[activeStoryIndex] : null;
 
   const closeStory = useCallback(() => {
     setActiveStoryIndex(null);
@@ -62,18 +74,48 @@ export default function StoryGridSection() {
     });
   }, []);
 
+  // Move initial focus to Close button only when opening the dialog (not when stepping Next/Previous story)
   useEffect(() => {
-    if (activeStoryIndex === null) return;
+    if (!isDialogOpen) return;
     closeBtnRef.current?.focus();
+  }, [isDialogOpen]);
+
+  // Trap Tab/Shift+Tab inside the aria-modal dialog and dismiss on Escape
+  useEffect(() => {
+    if (!isDialogOpen) return;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         closeStory();
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        const focusables = getFocusableElements(dialog);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const current = document.activeElement;
+
+        if (e.shiftKey) {
+          if (current === first || !dialog.contains(current)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (current === last || !dialog.contains(current)) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeStoryIndex, closeStory]);
+  }, [isDialogOpen, closeStory]);
 
   return (
     <section
@@ -244,6 +286,7 @@ export default function StoryGridSection() {
       {/* Editorial Story Reader Dialog */}
       {activeStory && (
         <div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="story-reader-title"
