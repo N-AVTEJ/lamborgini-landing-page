@@ -131,6 +131,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Offset anchor scroll targets beneath the fixed 64px primary navbar */
+#models,
+#showroom-spotlight,
+#story-grid,
+#event-banner,
+#footer-wltp {
+  scroll-margin-top: 64px;
+}
+
 /* Skip to main content link — first focusable control on page */
 .skip-to-content {
   position: fixed;
