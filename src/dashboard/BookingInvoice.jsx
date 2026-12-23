@@ -40,7 +40,7 @@ export default function BookingInvoice({ invoice }) {
               <line x1="22" y1="50" x2="78" y2="50" stroke="currentColor" strokeWidth="3" />
               <line x1="42" y1="32" x2="42" y2="68" stroke="currentColor" strokeWidth="3" />
               <line x1="58" y1="32" x2="58" y2="68" stroke="currentColor" strokeWidth="3" />
-              <circle cx="50" cy="50" r="3" fill="#ffc000" />
+              <circle cx="50" cy="50" r="3" fill="var(--color-giallo-vivo)" />
             </svg>
             <div>
               <div style={{ fontSize: '18px', letterSpacing: '0.06em' }}>LAND ROVER DEFENDER</div>
