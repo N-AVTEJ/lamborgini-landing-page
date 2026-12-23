@@ -1,9 +1,10 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../auth/authContext';
 import { MOCK_SESSION_STORAGE_KEY } from '../auth/authStore';
+import { clearPersistedCommissions } from '../mocks/dashboardData';
 import { AppRoutes } from '../App';
 
 function seedSession() {
@@ -33,6 +34,7 @@ function renderRoute(initialEntry = '/') {
 describe('Full-Site QA Regression Suite', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    clearPersistedCommissions();
     vi.restoreAllMocks();
   });
 
@@ -121,5 +123,105 @@ describe('Full-Site QA Regression Suite', () => {
       'src',
       '/videos/hero-coastal-road-poster.jpg'
     );
+  });
+
+  it('traps Tab/Shift+Tab inside Editorial Story Reader and preserves focus when stepping Next/Previous story', async () => {
+    renderRoute('/');
+    const readBtns = screen.getAllByRole('button', { name: /read story:/i });
+    readBtns[0].focus();
+    fireEvent.click(readBtns[0]);
+
+    const dialog = screen.getByTestId('story-reader-dialog');
+    const closeBtn = within(dialog).getByRole('button', { name: /close editorial story/i });
+    const nextBtn = within(dialog).getByRole('button', { name: /next story/i });
+
+    expect(document.activeElement).toBe(closeBtn);
+
+    // Shift+Tab on first focusable wraps to last (NEXT STORY)
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(nextBtn);
+
+    // Tab on last focusable wraps to first (CLOSE)
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: false });
+    expect(document.activeElement).toBe(closeBtn);
+
+    // Clicking NEXT STORY updates the story without yanking focus back to CLOSE
+    nextBtn.focus();
+    fireEvent.click(nextBtn);
+    expect(dialog).toHaveTextContent(/TACTICAL LUXURY/i);
+    expect(document.activeElement).toBe(nextBtn);
+
+    // Escape closes dialog and restores focus to the originating trigger
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByTestId('story-reader-dialog')).not.toBeInTheDocument();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(readBtns[0]);
+  });
+
+  it('syncs Navbar Menu and Search model selection to both Models filter and Showroom Spotlight, and resets search query', () => {
+    renderRoute('/');
+
+    // Menu drawer selection of DEFENDER 90 filters #models to DEFENDER 90 and updates Showroom
+    fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
+    const menuDialog = screen.getByRole('dialog', { name: /main navigation menu/i });
+    fireEvent.click(within(menuDialog).getByRole('link', { name: /DEFENDER 90/i }));
+
+    const modelsSection = document.getElementById('models');
+    expect(within(modelsSection).getByRole('button', { name: /^DEFENDER 90$/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(modelsSection.querySelectorAll('.vehicle-tile-interactive')).toHaveLength(1);
+    expect(screen.getByTestId('showroom-active-model')).toHaveTextContent(/DEFENDER 90/i);
+
+    // Search selection of DEFENDER 110 updates filter, updates Showroom, and resets query when reopened
+    fireEvent.click(screen.getByRole('button', { name: /open search dialog/i }));
+    const searchInput = screen.getByRole('textbox', { name: /search defender catalog/i });
+    fireEvent.change(searchInput, { target: { value: '110' } });
+    const searchDialog = screen.getByRole('dialog', { name: /search catalog/i });
+    fireEvent.click(within(searchDialog).getByRole('button', { name: /DEFENDER 110/i }));
+
+    expect(within(modelsSection).getByRole('button', { name: /^DEFENDER 110$/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('showroom-active-model')).toHaveTextContent(/DEFENDER 110/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /open search dialog/i }));
+    expect(screen.getByRole('textbox', { name: /search defender catalog/i })).toHaveValue('');
+  });
+
+  it('scrolls and focuses #showroom-spotlight when arriving via /#showroom-spotlight from Overview empty state', async () => {
+    seedSession();
+    const scrollSpy = vi.fn();
+    const origScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollSpy;
+
+    try {
+      renderRoute('/dashboard/overview?empty=1');
+      fireEvent.click(screen.getByRole('link', { name: /open studio configurator/i }));
+      await Promise.resolve();
+
+      const spotlight = document.getElementById('showroom-spotlight');
+      expect(spotlight).toBeInTheDocument();
+      expect(scrollSpy).toHaveBeenCalled();
+      expect(document.activeElement).toBe(spotlight);
+    } finally {
+      Element.prototype.scrollIntoView = origScrollIntoView;
+    }
+  });
+
+  it('does not duplicate custom hex codes on Booking Step 3 Review or Step 5 Printable Invoice', () => {
+    seedSession();
+    renderRoute('/dashboard/book');
+
+    fireEvent.click(screen.getByRole('button', { name: /configure exterior & interior/i }));
+    fireEvent.change(screen.getByLabelText(/custom bespoke paint color/i), { target: { value: '#2a6b4e' } });
+    fireEvent.click(screen.getByRole('button', { name: /review commission summary/i }));
+
+    const reviewStep = screen.getByTestId('booking-step-review');
+    expect(reviewStep).toHaveTextContent(/SV BESPOKE #2A6B4E/i);
+    expect(reviewStep.textContent).not.toContain('#2A6B4E (#2A6B4E)');
+
+    fireEvent.click(screen.getByRole('button', { name: /confirm booking/i }));
+    fireEvent.click(screen.getByRole('button', { name: /complete mock reservation/i }));
+
+    const invoice = screen.getByTestId('booking-invoice');
+    expect(invoice).toHaveTextContent(/SV BESPOKE #2A6B4E/i);
+    expect(invoice.textContent).not.toContain('#2A6B4E (#2A6B4E)');
   });
 });
