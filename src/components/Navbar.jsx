@@ -542,6 +542,7 @@ export default function Navbar({ onSelectModel } = {}) {
                         if (item.modelId && onSelectModel) {
                           onSelectModel(item.modelId);
                         }
+                        setSearchQuery('');
                         closeSearch(false);
                         focusSectionTarget(item.targetId || 'models', true);
                       }}
