@@ -616,7 +616,10 @@ export default function BookingConfiguratorPage() {
                   {selectedModel.name}
                 </h2>
                 <div style={{ fontSize: '12px', color: 'var(--color-steel-mid)' }}>
-                  {selectedColorName} ({selectedColorHex.toUpperCase()}) · {selectedTrim.name} · {selectedTrim.wheels}
+                  {selectedColorName.toUpperCase().includes(selectedColorHex.toUpperCase())
+                    ? selectedColorName
+                    : `${selectedColorName} (${selectedColorHex.toUpperCase()})`}{' '}
+                  · {selectedTrim.name} · {selectedTrim.wheels}
                 </div>
               </div>
 
