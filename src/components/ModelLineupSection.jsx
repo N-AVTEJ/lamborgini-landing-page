@@ -266,8 +266,13 @@ function VehicleTile({ model, onSelectModel }) {
   );
 }
 
-export default function ModelLineupSection({ onSelectModel }) {
-  const [activeFilter, setActiveFilter] = useState('ALL');
+export default function ModelLineupSection({
+  onSelectModel,
+  activeFilter: controlledFilter,
+  onFilterChange
+} = {}) {
+  const [internalFilter, setInternalFilter] = useState('ALL');
+  const activeFilter = controlledFilter !== undefined ? controlledFilter : internalFilter;
   const [filterChangeCount, setFilterChangeCount] = useState(0);
   const [sectionScroll, setSectionScroll] = useState(0);
   const sectionRef = useRef(null);
@@ -421,7 +426,11 @@ export default function ModelLineupSection({ onSelectModel }) {
               aria-pressed={activeFilter === flt}
               onClick={() => {
                 if (flt !== activeFilter) {
-                  setActiveFilter(flt);
+                  if (onFilterChange) {
+                    onFilterChange(flt);
+                  } else {
+                    setInternalFilter(flt);
+                  }
                   setFilterChangeCount((c) => c + 1);
                 }
               }}
