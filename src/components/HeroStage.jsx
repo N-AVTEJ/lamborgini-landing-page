@@ -269,7 +269,7 @@ export default function HeroStage({ forceReducedMotion } = {}) {
               ))}
             </div>
 
-            {/* Hexagonal Pause Button outlined in #ffffff */}
+            {/* Hexagonal Pause Button outlined in pearl white */}
             <button
               type="button"
               onClick={() => setIsPaused(!isPaused)}
@@ -290,13 +290,13 @@ export default function HeroStage({ forceReducedMotion } = {}) {
               <svg width="44" height="44" viewBox="0 0 40 40" style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
                 <polygon
                   points="20,2 36,11 36,29 20,38 4,29 4,11"
-                  stroke="#ffffff"
+                  stroke="var(--color-pearl-white)"
                   strokeWidth="1.5"
                   fill="transparent"
                 />
               </svg>
-              <span style={{ position: 'relative', zIndex: 2, color: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                {isPaused ? <Play size={14} fill="#ffffff" /> : <Pause size={14} fill="#ffffff" />}
+              <span style={{ position: 'relative', zIndex: 2, color: 'var(--color-pearl-white)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                {isPaused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
               </span>
             </button>
           </div>
