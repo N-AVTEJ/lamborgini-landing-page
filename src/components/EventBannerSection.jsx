@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link, useInRouterContext } from 'react-router-dom';
 import { ArrowRight, Trophy } from 'lucide-react';
 import { useReducedMotion } from '../utils/useReducedMotion';
 import { useScrollReveal } from '../utils/useScrollReveal';
@@ -26,6 +27,7 @@ function safePlay(video) {
  * Padding: 40px top/bottom.
  */
 export default function EventBannerSection({ forceMount = false, forceReducedMotion }) {
+  const inRouter = useInRouterContext();
   const systemReducedMotion = useReducedMotion();
   const prefersReducedMotion = forceReducedMotion !== undefined ? forceReducedMotion : systemReducedMotion;
   const { ref: contentRevealRef, isRevealed: isContentRevealed } = useScrollReveal({
@@ -75,6 +77,7 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
     <section
       id="event-banner"
       ref={sectionRef}
+      tabIndex={-1}
       aria-label="Defender Expedition Event Banner"
       style={{
         position: 'relative',
@@ -214,17 +217,31 @@ export default function EventBannerSection({ forceMount = false, forceReducedMot
 
             {/* Giallo CTA Button Below */}
             <div className="reveal-action" style={{ '--reveal-delay': '420ms' }}>
-              <a
-                href="#footer"
-                className="btn-giallo"
-                style={{
-                  fontSize: '14px',
-                  padding: '16px 24px'
-                }}
-              >
-                <span>REQUEST EXPEDITION INVITATION</span>
-                <ArrowRight size={16} strokeWidth={2} />
-              </a>
+              {inRouter ? (
+                <Link
+                  to="/dashboard/test-drives"
+                  className="btn-giallo"
+                  style={{
+                    fontSize: '14px',
+                    padding: '16px 24px'
+                  }}
+                >
+                  <span>REQUEST EXPEDITION INVITATION</span>
+                  <ArrowRight size={16} strokeWidth={2} />
+                </Link>
+              ) : (
+                <a
+                  href="/dashboard/test-drives"
+                  className="btn-giallo"
+                  style={{
+                    fontSize: '14px',
+                    padding: '16px 24px'
+                  }}
+                >
+                  <span>REQUEST EXPEDITION INVITATION</span>
+                  <ArrowRight size={16} strokeWidth={2} />
+                </a>
+              )}
             </div>
           </div>
 
