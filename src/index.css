@@ -281,16 +281,22 @@ img, video {
 }
 
 .surface-carbony {
+  --color-steel-mid: #a3a3a3;
+  --focus-ring-color: var(--color-giallo-vivo);
   background-color: var(--surface-carbony);
   color: var(--color-pearl-white);
 }
 
 .surface-carbon-deep {
+  --color-steel-mid: #a3a3a3;
+  --focus-ring-color: var(--color-giallo-vivo);
   background-color: var(--surface-carbon-deep);
   color: var(--color-pearl-white);
 }
 
 .surface-pure-black {
+  --color-steel-mid: #a3a3a3;
+  --focus-ring-color: var(--color-giallo-vivo);
   background-color: var(--surface-pure-black);
   color: var(--color-pearl-white);
 }
@@ -360,7 +366,7 @@ img, video {
   padding: 16px 24px;
   border: none;
   cursor: pointer;
-  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
 }
 
@@ -368,12 +374,10 @@ img, video {
   background-color: var(--color-giallo-ombra);
   color: var(--color-pure-black);
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 10px 24px rgba(255, 192, 0, 0.28) !important;
 }
 
 .btn-giallo:active {
   transform: translateY(1px) scale(0.985);
-  box-shadow: 0 4px 10px rgba(255, 192, 0, 0.15) !important;
 }
 
 /* Ghost Link Button */
@@ -432,7 +436,7 @@ img, video {
   text-transform: uppercase;
   padding: 12px 20px;
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
   will-change: transform;
 }
 
@@ -440,19 +444,16 @@ img, video {
   border-color: var(--color-pearl-white);
   background-color: rgba(255, 255, 255, 0.08);
   transform: translateY(-2px) scale(1.015);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45) !important;
 }
 
 .btn-outlined:active {
   transform: translateY(1px) scale(0.985);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3) !important;
 }
 
 .surface-canvas .btn-outlined:hover,
 .surface-marble .btn-outlined:hover {
   border-color: var(--color-pure-black);
   background-color: rgba(0, 0, 0, 0.05);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12) !important;
 }
 
 /* Three-Column Story Grid */
@@ -635,21 +636,19 @@ img, video {
 .telemetry-card {
   position: relative;
   border: 1px solid var(--color-graphite-border);
-  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
 }
 
 .telemetry-card:hover {
   border-color: var(--color-pearl-white);
-  background-color: #222222;
+  background-color: var(--surface-carbony);
   transform: translateY(-3px) scale(1.015);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55) !important;
   z-index: 2;
 }
 
 .telemetry-card:active {
   transform: translateY(-1px) scale(0.995);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4) !important;
 }
 
 .telemetry-hairline-accent {
@@ -669,7 +668,7 @@ img, video {
 /* Vehicle Tile Interactive Hover Lighting & Tactile Depth */
 .vehicle-tile-interactive {
   position: relative;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
   border: 1px solid transparent;
   will-change: transform;
 }
@@ -693,12 +692,10 @@ img, video {
 .vehicle-tile-interactive:hover {
   border-color: var(--color-graphite-border);
   transform: translateY(-4px) scale(1.01);
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.12) !important;
 }
 
 .vehicle-tile-interactive:active {
   transform: translateY(-1px) scale(0.995);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08) !important;
 }
 
 .vehicle-tile-img-wrap {
@@ -735,18 +732,16 @@ img, video {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
   will-change: transform;
 }
 
 .spec-chip-tactile:hover {
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4) !important;
 }
 
 .spec-chip-tactile:active {
   transform: translateY(1px) scale(0.985);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
 }
 
 /* Reduced motion preference global contract */
@@ -1376,10 +1371,15 @@ img, video {
    Dashboard Phase 2 — Overview Full-Bleed Stage & Garage Compare Layout
    ============================================================================ */
 
+.dashboard-main:has(.overview-hero-stage) {
+  max-width: none;
+  padding: 0;
+}
+
 .overview-hero-stage {
   position: relative;
-  width: calc(100% + var(--spacing-64));
-  margin: calc(var(--spacing-48) * -1) calc(var(--spacing-32) * -1);
+  width: 100%;
+  margin: 0;
   min-height: calc(100vh - 64px);
   background-color: var(--surface-pure-black);
   overflow: hidden;
@@ -1424,6 +1424,15 @@ img, video {
   color: var(--color-pearl-white);
   font-size: 11px;
   letter-spacing: 0.0230em;
+}
+
+.overview-hud-chip-link {
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.overview-hud-chip-link:hover {
+  border-color: var(--color-giallo-vivo);
+  background-color: rgba(24, 24, 24, 0.96);
 }
 
 .overview-hud-chip-cta {
@@ -1521,8 +1530,8 @@ img, video {
 
 @media (max-width: 768px) {
   .overview-hero-stage {
-    width: calc(100% + 32px);
-    margin: calc(var(--spacing-24) * -1) -16px;
+    width: 100%;
+    margin: 0;
     min-height: calc(100vh - 116px);
     padding: 16px;
     gap: 24px;
@@ -2206,8 +2215,8 @@ img, video {
   .dashboard-shell,
   .dashboard-workspace,
   .dashboard-main {
-    background: #ffffff !important;
-    color: #000000 !important;
+    background: var(--color-pearl-white) !important;
+    color: var(--color-pure-black) !important;
     padding: 0 !important;
     margin: 0 !important;
     min-height: auto !important;
@@ -2222,9 +2231,9 @@ img, video {
   }
 
   .booking-invoice-sheet {
-    background: #ffffff !important;
-    color: #000000 !important;
-    border: 1px solid #000000 !important;
+    background: var(--color-pearl-white) !important;
+    color: var(--color-pure-black) !important;
+    border: 1px solid var(--color-pure-black) !important;
     padding: 24px !important;
     box-shadow: none !important;
   }
@@ -2235,23 +2244,23 @@ img, video {
   .invoice-header,
   .invoice-footer,
   .invoice-ledger-row {
-    border-color: #000000 !important;
-    background: #ffffff !important;
-    color: #000000 !important;
+    border-color: var(--color-pure-black) !important;
+    background: var(--color-pearl-white) !important;
+    color: var(--color-pure-black) !important;
   }
 
   .invoice-meta-cell {
-    background: #ffffff !important;
-    color: #000000 !important;
+    background: var(--color-pearl-white) !important;
+    color: var(--color-pure-black) !important;
   }
 
   .invoice-muted {
-    color: #313131 !important;
+    color: var(--color-anvil) !important;
   }
 
   .invoice-ledger-row.is-balance {
-    background: #f5f5f5 !important;
-    color: #000000 !important;
+    background: var(--color-marble-gray) !important;
+    color: var(--color-pure-black) !important;
   }
 }
 
