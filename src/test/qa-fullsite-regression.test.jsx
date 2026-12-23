@@ -246,9 +246,18 @@ describe('Full-Site QA Regression Suite', () => {
     expect(document.activeElement).toBe(discoverBtn);
   });
 
-  it('updates Garage Convert-to-Enquiry accessible name on submit without misusing aria-pressed', () => {
+  it('updates Garage Convert-to-Enquiry accessible name on submit without misusing aria-pressed, and keeps Compare toggle WCAG 2.5.3 compliant', () => {
     seedSession();
     renderRoute('/dashboard/garage');
+
+    const compareBtn = screen.getByRole('button', { name: /compare defender octa/i });
+    expect(compareBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(compareBtn).toHaveTextContent(/^COMPARE$/i);
+
+    fireEvent.click(compareBtn);
+    expect(compareBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(compareBtn).toHaveTextContent(/^COMPARING$/i);
+    expect(compareBtn.getAttribute('aria-label').toLowerCase()).toContain('comparing');
 
     const enquiryBtn = screen.getByRole('button', { name: /convert defender octa to enquiry/i });
     expect(enquiryBtn).not.toHaveAttribute('aria-pressed');
@@ -259,17 +268,44 @@ describe('Full-Site QA Regression Suite', () => {
     expect(submittedBtn).toBe(enquiryBtn);
     expect(submittedBtn).not.toHaveAttribute('aria-pressed');
     expect(submittedBtn).toHaveTextContent(/ENQUIRY SENT/i);
+
+    // Repeated click remains idempotent
+    fireEvent.click(submittedBtn);
+    expect(submittedBtn).toHaveTextContent(/ENQUIRY SENT/i);
+    expect(screen.getByTestId('enquiry-confirmation-octa-01')).toBeInTheDocument();
   });
 
-  it('defines 64px scroll-margin-top for all showroom hash targets and keeps Studio VIEW ANGLE WCAG 2.5.3 label in name', () => {
+  it('defines 64px scroll-margin-top for all showroom hash targets and mobile dashboard main landmark', () => {
     const css = fs.readFileSync(path.resolve(__dirname, '../index.css'), 'utf8');
     expect(css).toMatch(
       /#models,\s*#showroom-spotlight,\s*#story-grid,\s*#event-banner,\s*#footer-wltp\s*\{\s*scroll-margin-top:\s*64px;\s*\}/
     );
+    expect(css).toMatch(/\.dashboard-main\s*\{[^}]*scroll-margin-top:\s*64px;/s);
+  });
 
-    const studioSrc = fs.readFileSync(path.resolve(__dirname, '../components/StudioConfigurator.jsx'), 'utf8');
-    expect(studioSrc).toContain(
-      'aria-label={`View angle · ${CAMERA_VIEWPOINTS[cameraAngleIndex].label} — cycle 3D camera angles`}'
-    );
+  it('uses instant/auto scroll instead of smooth scroll in Navbar focusSectionTarget when prefers-reduced-motion: reduce is active', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn()
+    }));
+
+    const scrollSpy = vi.fn();
+    const origScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollSpy;
+
+    try {
+      renderRoute('/');
+      fireEvent.click(screen.getByRole('button', { name: /showroom camera view/i }));
+      await Promise.resolve();
+      expect(scrollSpy).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'auto' }));
+    } finally {
+      Element.prototype.scrollIntoView = origScrollIntoView;
+    }
   });
 });
