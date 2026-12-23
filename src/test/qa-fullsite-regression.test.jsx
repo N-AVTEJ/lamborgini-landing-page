@@ -1,4 +1,6 @@
 import React from 'react';
+import fs from 'node:fs';
+import path from 'node:path';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
@@ -223,5 +225,51 @@ describe('Full-Site QA Regression Suite', () => {
     const invoice = screen.getByTestId('booking-invoice');
     expect(invoice).toHaveTextContent(/SV BESPOKE #2A6B4E/i);
     expect(invoice.textContent).not.toContain('#2A6B4E (#2A6B4E)');
+  });
+
+  it('renders DISCOVER EDITORIALS as a semantic button that opens the story reader and restores focus on Escape', async () => {
+    renderRoute('/');
+    const discoverBtn = screen.getByRole('button', { name: /DISCOVER EDITORIALS/i });
+    expect(discoverBtn.tagName).toBe('BUTTON');
+    expect(discoverBtn).toHaveAttribute('type', 'button');
+
+    discoverBtn.focus();
+    fireEvent.click(discoverBtn);
+
+    const dialog = screen.getByTestId('story-reader-dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveTextContent(/DEFENDER OCTA/i);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByTestId('story-reader-dialog')).not.toBeInTheDocument();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(discoverBtn);
+  });
+
+  it('updates Garage Convert-to-Enquiry accessible name on submit without misusing aria-pressed', () => {
+    seedSession();
+    renderRoute('/dashboard/garage');
+
+    const enquiryBtn = screen.getByRole('button', { name: /convert defender octa to enquiry/i });
+    expect(enquiryBtn).not.toHaveAttribute('aria-pressed');
+
+    fireEvent.click(enquiryBtn);
+
+    const submittedBtn = screen.getByRole('button', { name: /enquiry sent for defender octa/i });
+    expect(submittedBtn).toBe(enquiryBtn);
+    expect(submittedBtn).not.toHaveAttribute('aria-pressed');
+    expect(submittedBtn).toHaveTextContent(/ENQUIRY SENT/i);
+  });
+
+  it('defines 64px scroll-margin-top for all showroom hash targets and keeps Studio VIEW ANGLE WCAG 2.5.3 label in name', () => {
+    const css = fs.readFileSync(path.resolve(__dirname, '../index.css'), 'utf8');
+    expect(css).toMatch(
+      /#models,\s*#showroom-spotlight,\s*#story-grid,\s*#event-banner,\s*#footer-wltp\s*\{\s*scroll-margin-top:\s*64px;\s*\}/
+    );
+
+    const studioSrc = fs.readFileSync(path.resolve(__dirname, '../components/StudioConfigurator.jsx'), 'utf8');
+    expect(studioSrc).toContain(
+      'aria-label={`View angle · ${CAMERA_VIEWPOINTS[cameraAngleIndex].label} — cycle 3D camera angles`}'
+    );
   });
 });
