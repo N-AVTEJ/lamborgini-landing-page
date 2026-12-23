@@ -1160,7 +1160,7 @@ export default function StudioConfigurator({
                   onClick={handleCycleCameraView}
                   className="btn-outlined spec-chip-tactile"
                   title={`Cycle Camera Viewpoints (${CAMERA_VIEWPOINTS[cameraAngleIndex].label})`}
-                  aria-label="Cycle 3D camera angles"
+                  aria-label={`View angle · ${CAMERA_VIEWPOINTS[cameraAngleIndex].label} — cycle 3D camera angles`}
                   style={{
                     padding: '6px 10px',
                     display: 'inline-flex',
@@ -1172,7 +1172,7 @@ export default function StudioConfigurator({
                     cursor: 'pointer'
                   }}
                 >
-                  <Compass size={11} color="var(--color-giallo-vivo)" />
+                  <Compass size={11} color="var(--color-giallo-vivo)" aria-hidden="true" />
                   <span>VIEW ANGLE · {CAMERA_VIEWPOINTS[cameraAngleIndex].label}</span>
                 </button>
 
