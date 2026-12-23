@@ -109,7 +109,9 @@ export default function BookingInvoice({ invoice }) {
                 }}
               />
               <span>
-                {invoice.colorName} ({invoice.colorHex.toUpperCase()})
+                {invoice.colorName.toUpperCase().includes(invoice.colorHex.toUpperCase())
+                  ? invoice.colorName
+                  : `${invoice.colorName} (${invoice.colorHex.toUpperCase()})`}
               </span>
             </span>
             <span className="invoice-muted">·</span>
