@@ -12,7 +12,7 @@ function getFocusableElements(container) {
   );
 }
 
-export default function Navbar() {
+export default function Navbar({ onSelectModel } = {}) {
   const { isAuthenticated } = useOptionalAuth();
   const inRouter = useInRouterContext();
   const portalPath = isAuthenticated ? '/dashboard/overview' : '/login';
@@ -122,27 +122,27 @@ export default function Navbar() {
     {
       category: 'MODELS',
       links: [
-        { name: 'DEFENDER OCTA', desc: '4.4L TWIN-TURBO V8 MHEV — 635 PS / 250 KM/H' },
-        { name: 'DEFENDER 110', desc: '5-DOOR EXPEDITION BENCHMARK — 525 PS V8' },
-        { name: 'DEFENDER 90', desc: 'AGILE 3-DOOR SHORT WHEELBASE ROCK CRAWLER' },
-        { name: 'DEFENDER 130', desc: '8-PASSENGER GRAND EXPEDITION EXPLORER' },
-        { name: 'DEFENDER TROPHY', desc: 'LIMITED WORKS V8 EXPEDITION RECREATION' }
+        { name: 'DEFENDER OCTA', desc: '4.4L TWIN-TURBO V8 MHEV — 635 PS / 250 KM/H', targetId: 'models', modelId: 'defender-octa' },
+        { name: 'DEFENDER 110', desc: '5-DOOR EXPEDITION BENCHMARK — 525 PS V8', targetId: 'models', modelId: 'defender-110' },
+        { name: 'DEFENDER 90', desc: 'AGILE 3-DOOR SHORT WHEELBASE ROCK CRAWLER', targetId: 'models', modelId: 'defender-90' },
+        { name: 'DEFENDER 130', desc: '8-PASSENGER GRAND EXPEDITION EXPLORER', targetId: 'models', modelId: 'defender-130' },
+        { name: 'DEFENDER TROPHY', desc: 'LIMITED WORKS V8 EXPEDITION RECREATION', targetId: 'models', modelId: 'defender-trophy' }
       ]
     },
     {
       category: 'EXPEDITIONS & CAPABILITY',
       links: [
-        { name: 'DEFENDER EXPEDITION TROPHY', desc: 'THE WORLD\'S TOUGHEST OVERLAND TRIALS' },
-        { name: '6D DYNAMICS', desc: 'HYDRAULIC INTERLINKED SUSPENSION TECH' },
-        { name: 'TERRAIN RESPONSE 2', desc: 'ALL-SURFACE ALL-WHEEL DRIVE INTELLIGENCE' }
+        { name: 'DEFENDER EXPEDITION TROPHY', desc: 'THE WORLD\'S TOUGHEST OVERLAND TRIALS', targetId: 'event-banner' },
+        { name: '6D DYNAMICS', desc: 'HYDRAULIC INTERLINKED SUSPENSION TECH', targetId: 'showroom-spotlight' },
+        { name: 'TERRAIN RESPONSE 2', desc: 'ALL-SURFACE ALL-WHEEL DRIVE INTELLIGENCE', targetId: 'showroom-spotlight' }
       ]
     },
     {
       category: 'HERITAGE & BESPOKE',
       links: [
-        { name: 'SOLIHULL CLASSIC WORKS', desc: '75 YEARS OF DEFENDER 4X4 HERITAGE' },
-        { name: 'SV BESPOKE', desc: 'COMMISSIONED PERSONALIZATION STUDIO' },
-        { name: 'DEFENDER ARCHIVE', desc: 'SERIES I TO MODERN EXPEDITION ICONS' }
+        { name: 'SOLIHULL CLASSIC WORKS', desc: '75 YEARS OF DEFENDER 4X4 HERITAGE', targetId: 'story-grid' },
+        { name: 'SV BESPOKE', desc: 'COMMISSIONED PERSONALIZATION STUDIO', targetId: 'showroom-spotlight' },
+        { name: 'DEFENDER ARCHIVE', desc: 'SERIES I TO MODERN EXPEDITION ICONS', targetId: 'story-grid' }
       ]
     }
   ];
@@ -205,8 +205,8 @@ export default function Navbar() {
               cursor: 'pointer'
             }}
           >
-            {menuOpen ? <X size={20} color="#ffffff" strokeWidth={1.5} /> : <Menu size={20} color="#ffffff" strokeWidth={1.5} />}
-            <span style={{ fontSize: '12px', letterSpacing: '0.0230em', color: '#ffffff' }}>
+            {menuOpen ? <X size={20} color="var(--color-pearl-white)" strokeWidth={1.5} /> : <Menu size={20} color="var(--color-pearl-white)" strokeWidth={1.5} />}
+            <span style={{ fontSize: '12px', letterSpacing: '0.0230em', color: 'var(--color-pearl-white)' }}>
               {menuOpen ? 'CLOSE' : 'MENU'}
             </span>
           </button>
@@ -220,7 +220,7 @@ export default function Navbar() {
             className="nav-control-btn"
             style={{
               gap: '10px',
-              color: '#ffffff',
+              color: 'var(--color-pearl-white)',
               padding: '0 8px'
             }}
             aria-label="Defender Homepage"
@@ -228,13 +228,13 @@ export default function Navbar() {
             {/* Authentic Defender Geometric Shield Vector */}
             <svg width="30" height="30" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               {/* Outer Defender Octagonal/Geometric Shield */}
-              <polygon points="50,4 96,22 96,78 50,96 4,78 4,22" stroke="#ffffff" strokeWidth="4" fill="#202020" />
+              <polygon points="50,4 96,22 96,78 50,96 4,78 4,22" stroke="var(--color-pearl-white)" strokeWidth="4" fill="var(--color-carbony-black)" />
               {/* Inner Bold Geometric 4x4 Grid Icon */}
-              <rect x="22" y="32" width="56" height="36" rx="0" stroke="#ffffff" strokeWidth="3.5" fill="none" />
-              <line x1="22" y1="50" x2="78" y2="50" stroke="#ffffff" strokeWidth="3" />
-              <line x1="42" y1="32" x2="42" y2="68" stroke="#ffffff" strokeWidth="3" />
-              <line x1="58" y1="32" x2="58" y2="68" stroke="#ffffff" strokeWidth="3" />
-              <circle cx="50" cy="50" r="3" fill="#ffc000" />
+              <rect x="22" y="32" width="56" height="36" rx="0" stroke="var(--color-pearl-white)" strokeWidth="3.5" fill="none" />
+              <line x1="22" y1="50" x2="78" y2="50" stroke="var(--color-pearl-white)" strokeWidth="3" />
+              <line x1="42" y1="32" x2="42" y2="68" stroke="var(--color-pearl-white)" strokeWidth="3" />
+              <line x1="58" y1="32" x2="58" y2="68" stroke="var(--color-pearl-white)" strokeWidth="3" />
+              <circle cx="50" cy="50" r="3" fill="var(--color-giallo-vivo)" />
             </svg>
             <span style={{ fontSize: '16px', letterSpacing: '0.08em', fontWeight: 400 }} className="brand-text">
               DEFENDER
@@ -253,13 +253,13 @@ export default function Navbar() {
                 className="nav-control-btn nav-portal-link"
                 style={{
                   gap: '8px',
-                  color: '#ffffff',
+                  color: 'var(--color-pearl-white)',
                   fontSize: '12px',
                   letterSpacing: '0.0230em',
                   padding: '0 10px'
                 }}
               >
-                <User size={16} color="#ffffff" strokeWidth={1.5} aria-hidden="true" />
+                <User size={16} color="var(--color-pearl-white)" strokeWidth={1.5} aria-hidden="true" />
                 <span className="nav-portal-label">{portalLabel}</span>
               </Link>
             ) : (
@@ -269,13 +269,13 @@ export default function Navbar() {
                 className="nav-control-btn nav-portal-link"
                 style={{
                   gap: '8px',
-                  color: '#ffffff',
+                  color: 'var(--color-pearl-white)',
                   fontSize: '12px',
                   letterSpacing: '0.0230em',
                   padding: '0 10px'
                 }}
               >
-                <User size={16} color="#ffffff" strokeWidth={1.5} aria-hidden="true" />
+                <User size={16} color="var(--color-pearl-white)" strokeWidth={1.5} aria-hidden="true" />
                 <span className="nav-portal-label">{portalLabel}</span>
               </a>
             )}
@@ -292,11 +292,11 @@ export default function Navbar() {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#ffffff',
+                color: 'var(--color-pearl-white)',
                 cursor: 'pointer'
               }}
             >
-              <Camera size={19} color="#ffffff" strokeWidth={1.5} />
+              <Camera size={19} color="var(--color-pearl-white)" strokeWidth={1.5} />
             </button>
 
             <button
@@ -312,11 +312,11 @@ export default function Navbar() {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#ffffff',
+                color: 'var(--color-pearl-white)',
                 cursor: 'pointer'
               }}
             >
-              <Search size={19} color="#ffffff" strokeWidth={1.5} />
+              <Search size={19} color="var(--color-pearl-white)" strokeWidth={1.5} />
             </button>
           </div>
         </nav>
@@ -375,10 +375,13 @@ export default function Navbar() {
                     {sec.links.map((link, lIdx) => (
                       <li key={lIdx} style={{ marginBottom: '24px' }}>
                         <a
-                          href="#models"
+                          href={`#${link.targetId || 'models'}`}
                           onClick={() => {
+                            if (link.modelId && onSelectModel) {
+                              onSelectModel(link.modelId);
+                            }
                             closeMenu(false);
-                            focusSectionTarget('models', false);
+                            focusSectionTarget(link.targetId || 'models', false);
                           }}
                           style={{ display: 'block', minHeight: '44px', color: 'var(--color-pearl-white)' }}
                         >
@@ -498,7 +501,7 @@ export default function Navbar() {
                 onClick={() => closeSearch(true)}
                 aria-label="Close search"
                 className="nav-control-btn"
-                style={{ color: '#ffffff', background: 'none', border: 'none', cursor: 'pointer' }}
+                style={{ color: 'var(--color-pearl-white)', background: 'none', border: 'none', cursor: 'pointer' }}
               >
                 <X size={24} />
               </button>
@@ -518,7 +521,7 @@ export default function Navbar() {
                   minHeight: '44px',
                   backgroundColor: 'var(--color-carbon-deep)',
                   border: '1px solid var(--color-graphite-border)',
-                  color: '#ffffff',
+                  color: 'var(--color-pearl-white)',
                   fontSize: '18px',
                   fontFamily: 'var(--font-defendertype)',
                   letterSpacing: '0.0230em',
@@ -536,8 +539,11 @@ export default function Navbar() {
                       key={idx}
                       type="button"
                       onClick={() => {
+                        if (item.modelId && onSelectModel) {
+                          onSelectModel(item.modelId);
+                        }
                         closeSearch(false);
-                        focusSectionTarget('models', true);
+                        focusSectionTarget(item.targetId || 'models', true);
                       }}
                       style={{
                         display: 'block',
@@ -550,7 +556,7 @@ export default function Navbar() {
                         cursor: 'pointer'
                       }}
                     >
-                      <span style={{ display: 'block', fontSize: '18px', color: '#ffffff', marginBottom: '4px' }}>{item.name}</span>
+                      <span style={{ display: 'block', fontSize: '18px', color: 'var(--color-pearl-white)', marginBottom: '4px' }}>{item.name}</span>
                       <span style={{ display: 'block', fontSize: '12px', color: 'var(--color-steel-mid)' }}>{item.desc}</span>
                     </button>
                   ))
