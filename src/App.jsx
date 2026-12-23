@@ -30,7 +30,7 @@ function ShowroomPage() {
       </a>
 
       {/* 1. Primary Site Navigation Bar (Fixed 64px, Carbony Black #202020) */}
-      <Navbar />
+      <Navbar onSelectModel={setSelectedModelId} />
 
       <main id="main-content" tabIndex={-1} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         {/* 2. Hero Stage: Full-bleed cinematic opener, dark canvas #202020 */}
@@ -56,7 +56,7 @@ function ShowroomPage() {
       </main>
 
       {/* 8. Full-width Dark Footer: Carbon Deep #181818 */}
-      <Footer />
+      <Footer onSelectModel={setSelectedModelId} />
     </div>
   );
 }
@@ -74,9 +74,10 @@ export function AppRoutes() {
           <Route path="test-drives" element={<TestDrivesPage />} />
           <Route path="orders" element={<OrdersPage />} />
           <Route path="my-vehicle" element={<MyVehiclePage />} />
+          <Route path="vehicle" element={<Navigate to="/dashboard/my-vehicle" replace />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="book" element={<BookingConfiguratorPage />} />
-          <Route path="*" element={<Navigate to="overview" replace />} />
+          <Route path="*" element={<Navigate to="/dashboard/overview" replace />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
