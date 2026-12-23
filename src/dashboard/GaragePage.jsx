@@ -255,9 +255,8 @@ export default function GaragePage({ dataOverride }) {
 
                       <button
                         type="button"
-                        aria-pressed={isEnquired}
                         onClick={() => handleConvertToEnquiry(build.id)}
-                        aria-label={`Convert ${build.modelName} to enquiry`}
+                        aria-label={isEnquired ? `Enquiry sent for ${build.modelName}` : `Convert ${build.modelName} to enquiry`}
                         className="btn-outlined"
                         style={{
                           flex: '1 1 170px',
