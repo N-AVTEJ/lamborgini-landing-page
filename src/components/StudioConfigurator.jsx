@@ -795,7 +795,7 @@ export default function StudioConfigurator({
       style={{
         position: 'relative',
         width: '100%',
-        backgroundColor: '#0c0c0c',
+        backgroundColor: 'var(--surface-pure-black)',
         display: 'flex',
         flexDirection: 'column'
       }}
@@ -1079,7 +1079,7 @@ export default function StudioConfigurator({
             <div style={{ fontSize: '10px', color: 'var(--color-pearl-white)', letterSpacing: '0.04em' }}>
               INITIALIZING 3D DEFENDER · {loadingProgress}%
             </div>
-            <div style={{ width: '140px', height: '2px', backgroundColor: '#222222', overflow: 'hidden' }}>
+            <div style={{ width: '140px', height: '2px', backgroundColor: 'var(--surface-carbony)', overflow: 'hidden' }}>
               <div
                 style={{
                   width: `${loadingProgress}%`,
@@ -1156,9 +1156,10 @@ export default function StudioConfigurator({
             {show3DLayer && (
               <div className="studio-hud-camera-controls" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                 <button
+                  type="button"
                   onClick={handleCycleCameraView}
                   className="btn-outlined spec-chip-tactile"
-                  title="Cycle Camera Viewpoints"
+                  title={`Cycle Camera Viewpoints (${CAMERA_VIEWPOINTS[cameraAngleIndex].label})`}
                   aria-label="Cycle 3D camera angles"
                   style={{
                     padding: '6px 10px',
@@ -1172,10 +1173,11 @@ export default function StudioConfigurator({
                   }}
                 >
                   <Compass size={11} color="var(--color-giallo-vivo)" />
-                  <span>VIEW ANGLE</span>
+                  <span>VIEW ANGLE · {CAMERA_VIEWPOINTS[cameraAngleIndex].label}</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={handleResetCamera}
                   className="btn-outlined spec-chip-tactile"
                   title="Reset Camera to Front 3/4 Stance"
@@ -1255,6 +1257,8 @@ export default function StudioConfigurator({
             return (
               <button
                 key={swatch.id}
+                type="button"
+                aria-pressed={isSelected}
                 onClick={() => handleSelectPreset(swatch)}
                 className="btn-outlined spec-chip-tactile"
                 aria-label={`Select ${swatch.name}`}
@@ -1275,8 +1279,7 @@ export default function StudioConfigurator({
                     height: '14px',
                     backgroundColor: swatch.hex,
                     display: 'inline-block',
-                    border: '1px solid rgba(255, 255, 255, 0.3)',
-                    boxShadow: isSelected ? `0 0 10px ${swatch.hex}` : 'none'
+                    border: isSelected ? '1px solid var(--color-pearl-white)' : '1px solid rgba(255, 255, 255, 0.3)'
                   }}
                 />
                 <span style={{ fontSize: '11px' }}>{swatch.name}</span>
@@ -1289,6 +1292,7 @@ export default function StudioConfigurator({
         {/* Right: Custom Hex Color Picker */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <button
+            type="button"
             onClick={() => colorInputRef.current?.click()}
             className="btn-outlined spec-chip-tactile"
             style={{
