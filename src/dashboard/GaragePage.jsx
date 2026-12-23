@@ -160,7 +160,7 @@ export default function GaragePage({ dataOverride }) {
 
                   <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px', flex: 1 }}>
                     <div style={{ fontSize: '11px', color: 'var(--color-steel-mid)', letterSpacing: '0.0230em' }}>
-                      SAVED {build.savedDaysAgo} DAYS AGO · {build.savedDateLabel}
+                      SAVED {build.savedDaysAgo} {build.savedDaysAgo === 1 ? 'DAY' : 'DAYS'} AGO · {build.savedDateLabel}
                     </div>
 
                     <div>
@@ -255,6 +255,7 @@ export default function GaragePage({ dataOverride }) {
 
                       <button
                         type="button"
+                        aria-pressed={isEnquired}
                         onClick={() => handleConvertToEnquiry(build.id)}
                         aria-label={`Convert ${build.modelName} to enquiry`}
                         className="btn-outlined"
