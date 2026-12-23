@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HeroStage from './components/HeroStage';
 import ModelLineupSection from './components/ModelLineupSection';
@@ -20,8 +20,43 @@ import MyVehiclePage from './dashboard/MyVehiclePage';
 import ProfilePage from './dashboard/ProfilePage';
 import BookingConfiguratorPage from './dashboard/BookingConfiguratorPage';
 
+const MODEL_FILTER_BY_ID = {
+  'defender-octa': 'DEFENDER OCTA',
+  'defender-110': 'DEFENDER 110',
+  'defender-90': 'DEFENDER 90',
+  'defender-130': 'DEFENDER 130',
+  'defender-trophy': 'DEFENDER TROPHY'
+};
+
 function ShowroomPage() {
   const [selectedModelId, setSelectedModelId] = useState('defender-octa');
+  const [modelLineupFilter, setModelLineupFilter] = useState('ALL');
+  const location = useLocation();
+
+  const handleNavbarSelectModel = useCallback((modelId) => {
+    setSelectedModelId(modelId);
+    const mappedFilter = MODEL_FILTER_BY_ID[modelId];
+    if (mappedFilter) {
+      setModelLineupFilter(mappedFilter);
+    }
+  }, []);
+
+  // Scroll & focus hash-fragment targets on cross-route navigation (e.g. /#showroom-spotlight from Dashboard empty states)
+  useEffect(() => {
+    if (!location.hash) return;
+    const targetId = location.hash.slice(1);
+    if (!targetId) return;
+    queueMicrotask(() => {
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+      if (typeof targetEl.scrollIntoView === 'function') {
+        targetEl.scrollIntoView({ behavior: 'auto' });
+      }
+      if (typeof targetEl.focus === 'function') {
+        targetEl.focus({ preventScroll: true });
+      }
+    });
+  }, [location.hash]);
 
   return (
     <div className="defender-app" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -30,14 +65,18 @@ function ShowroomPage() {
       </a>
 
       {/* 1. Primary Site Navigation Bar (Fixed 64px, Carbony Black #202020) */}
-      <Navbar onSelectModel={setSelectedModelId} />
+      <Navbar onSelectModel={handleNavbarSelectModel} />
 
       <main id="main-content" tabIndex={-1} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         {/* 2. Hero Stage: Full-bleed cinematic opener, dark canvas #202020 */}
         <HeroStage />
 
         {/* 3. Light Editorial Band: #ffffff Page Canvas with Models Grid */}
-        <ModelLineupSection onSelectModel={setSelectedModelId} />
+        <ModelLineupSection
+          onSelectModel={setSelectedModelId}
+          activeFilter={modelLineupFilter}
+          onFilterChange={setModelLineupFilter}
+        />
 
         {/* 4. Flagship Dark Product Showcase: "Showroom black with one yellow car under spotlights" */}
         <ShowroomSpotlightStage selectedModelId={selectedModelId} />
