@@ -11,7 +11,8 @@ export default function OverviewPage({ dataOverride }) {
     dataOverride ||
     getDashboardSnapshot({
       empty: params.get('empty') === '1',
-      noBooking: params.get('nobooking') === '1'
+      noBooking: params.get('nobooking') === '1',
+      noVehicle: params.get('novehicle') === '1'
     });
 
   const { savedBuilds, upcomingTestDrive, vehicleService } = snapshot;
@@ -91,16 +92,28 @@ export default function OverviewPage({ dataOverride }) {
 
       {/* 3 Telemetry-Style HUD Chips (Cockpit/Studio HUD language) */}
       <div className="overview-hud-rail" aria-label="Vehicle Telemetry Summary">
-        <div className="overview-hud-chip" data-testid="hud-next-service">
+        <Link
+          to="/dashboard/my-vehicle"
+          className="overview-hud-chip overview-hud-chip-link"
+          data-testid="hud-next-service"
+        >
           <Wrench size={13} color="var(--color-giallo-vivo)" aria-hidden="true" />
-          <span>NEXT SERVICE: {vehicleService.nextServiceDays} DAYS</span>
-        </div>
+          <span>
+            {vehicleService
+              ? `NEXT SERVICE: ${vehicleService.nextServiceDays} DAYS`
+              : 'NEXT SERVICE: NO VEHICLE REGISTERED'}
+          </span>
+        </Link>
 
         {upcomingTestDrive ? (
-          <div className="overview-hud-chip" data-testid="hud-test-drive">
+          <Link
+            to="/dashboard/test-drives"
+            className="overview-hud-chip overview-hud-chip-link"
+            data-testid="hud-test-drive"
+          >
             <Calendar size={13} color="var(--color-giallo-vivo)" aria-hidden="true" />
             <span>TEST DRIVE: {upcomingTestDrive.dateTimeLabel}</span>
-          </div>
+          </Link>
         ) : (
           <Link
             to="/dashboard/test-drives"
@@ -113,12 +126,16 @@ export default function OverviewPage({ dataOverride }) {
           </Link>
         )}
 
-        <div className="overview-hud-chip" data-testid="hud-build-saved">
+        <Link
+          to="/dashboard/garage"
+          className="overview-hud-chip overview-hud-chip-link"
+          data-testid="hud-build-saved"
+        >
           <Clock size={13} color="var(--color-giallo-vivo)" aria-hidden="true" />
           <span>
             BUILD SAVED: {latestBuild.savedDaysAgo} {latestBuild.savedDaysAgo === 1 ? 'DAY' : 'DAYS'} AGO
           </span>
-        </div>
+        </Link>
       </div>
 
       {/* Bottom-left Build Identity Overlay */}
@@ -164,10 +181,25 @@ export default function OverviewPage({ dataOverride }) {
           style={{
             fontSize: '13px',
             color: 'var(--color-steel-mid)',
-            letterSpacing: '0.0230em'
+            letterSpacing: '0.0230em',
+            marginBottom: '20px'
           }}
         >
           {latestBuild.trim}
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+          <Link to="/dashboard/book" className="btn-giallo">
+            <span>NEW COMMISSION</span>
+            <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+          </Link>
+          <Link
+            to="/dashboard/garage"
+            className="btn-outlined"
+            style={{ color: 'var(--color-pearl-white)', backgroundColor: 'rgba(20, 20, 20, 0.72)' }}
+          >
+            <span>OPEN GARAGE</span>
+          </Link>
         </div>
       </div>
     </section>
