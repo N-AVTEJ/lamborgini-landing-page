@@ -50,7 +50,7 @@ function ShowroomPage() {
       const targetEl = document.getElementById(targetId);
       if (!targetEl) return;
       if (typeof targetEl.scrollIntoView === 'function') {
-        targetEl.scrollIntoView({ behavior: 'auto' });
+        targetEl.scrollIntoView({ behavior: 'instant', block: 'start' });
       }
       if (typeof targetEl.focus === 'function') {
         targetEl.focus({ preventScroll: true });
